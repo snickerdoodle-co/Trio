@@ -463,11 +463,11 @@ extension Home.RootView {
         /// - TRUE:  show the pump bolus
         /// - FALSE:  do not show a progress bar at all
         if let bolusTotal = state.lastPumpBolus?.bolus?.amount {
-            let bolusFraction = progress * (bolusTotal as Decimal)
+            let bolusFraction = progress * bolusTotal.decimalValue
             let bolusString =
                 (bolusProgressFormatter.string(from: bolusFraction as NSNumber) ?? "0")
-                    + String(localized: " of ", comment: "Bolus string partial message: 'x U of y U' in home view") +
-                    (Formatter.decimalFormatterWithThreeFractionDigits.string(from: bolusTotal as NSNumber) ?? "0")
+                    + String(localized: " of ", comment: "Bolus string partial message: 'x U of y U' in home view")
+                    + bolusTotal.decimalValue.formatted(.insulin)
                     + String(localized: " U", comment: "Insulin unit")
             let bolusLabel = state
                 .bolusStatus == .inProgress ? String(localized: "Bolusing") : String(localized: "Initiating…")
@@ -553,7 +553,7 @@ extension Home.RootView {
 
             // `max` keeps the range valid if this renders after the fire date but before expiry clears it.
             Text(timerInterval: Date.now ... max(Date.now, reminder.fireDate), countsDown: true)
-                .font(.title3.monospacedDigit())
+                .font(.title3.monospacedDigit().bold())
                 .foregroundStyle(.orange)
                 .accessibilityLabel(Text("Time until you can eat"))
 
@@ -562,6 +562,7 @@ extension Home.RootView {
             } label: {
                 Image(systemName: "stop.fill")
                     .font(.system(size: 25))
+                    .foregroundColor(.primary)
             }
             .accessibilityLabel(Text("Stop meal-time reminder"))
         }

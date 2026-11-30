@@ -7,6 +7,25 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0442FE3B1484188E99D6C63A /* WatchSensorDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B483041582C127672C14965 /* WatchSensorDetailsView.swift */; };
+		35DDC431B593FB9D134FE64A /* RetiredReaderCentral.swift in Sources */ = {isa = PBXBuildFile; fileRef = 041E6BC39592BC67C17C5668 /* RetiredReaderCentral.swift */; };
+		750A55F14DFC2F0514139834 /* WatchSensorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5947E3927E20761845D01EF4 /* WatchSensorView.swift */; };
+		A1AC30999787E3C16A914F46 /* WatchPhoneSigns.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EA1CD4582BCBB1BAD3B4B16 /* WatchPhoneSigns.swift */; };
+		6DB239F60D84E2BF0F88FE0A /* WatchAlarms.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16132DBB6036BA76209A305A /* WatchAlarms.swift */; };
+		435ECBB4023AD86AC337C832 /* ComplicationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D4C45A50BAC7D10420D2FC3 /* ComplicationState.swift */; };
+		C7EDCBACD8A9A209A63B65B2 /* ComplicationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 723767D9B94FD9EB3147FB02 /* ComplicationViews.swift */; };
+		7A5BD0208A9CF7B03B36D58F /* WatchCGMHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F8E81BA8DA7D2F8E2B9CBE6 /* WatchCGMHost.swift */; };
+		048CA2283EEEBC812AA8D41C /* WatchDeviceManagers.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF68432E5378E0C88DAAD65F /* WatchDeviceManagers.swift */; };
+		CBFC800D08D25467AC75914C /* WatchComplicationValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF9478E349DC2A7A06A77EDF /* WatchComplicationValue.swift */; };
+		64E22046626152375E79E0F8 /* ComplicationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D4C45A50BAC7D10420D2FC3 /* ComplicationState.swift */; };
+		6597A96D3AAA17819154228E /* ComplicationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 723767D9B94FD9EB3147FB02 /* ComplicationViews.swift */; };
+		E40519F85C0CE5759505BB60 /* Decimal+rounding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCE75B42D4B3917009E9453 /* Decimal+rounding.swift */; };
+		5C5A5136D103BA014A25BB2A /* Decimal+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3871F39E25ED895A0013ECB5 /* Decimal+Extensions.swift */; };
+		9994679DCF0B7B59BA31492C /* Formatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3811DE5425C9D4D500A708ED /* Formatters.swift */; };
+		04C9CF2F6D0BD650656F5FC5 /* WatchComplicationValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF9478E349DC2A7A06A77EDF /* WatchComplicationValue.swift */; };
+		0DF3F20405E546975B1E2DD6 /* ComplicationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D4C45A50BAC7D10420D2FC3 /* ComplicationState.swift */; };
+		DDF0032A30C00E825F4225E2 /* ComplicationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 723767D9B94FD9EB3147FB02 /* ComplicationViews.swift */; };
+		56360BCF7788041598BD83D3 /* WatchComplicationValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF9478E349DC2A7A06A77EDF /* WatchComplicationValue.swift */; };
 		0EE3091BCB5620EA4AA5A757 /* TherapyProfileRemoteValuesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4827A4B7DD2D3BFD529DE267 /* TherapyProfileRemoteValuesTests.swift */; };
 		1994FB53A99174972EF458B0 /* TrioRemoteControlProfileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1042483A35E77F38E714A9C2 /* TrioRemoteControlProfileTests.swift */; };
 		662B8B7A520F2A09917A1F48 /* TrioRemoteControl+Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35347DB1DA2F240DA37B5571 /* TrioRemoteControl+Profile.swift */; };
@@ -42,6 +61,7 @@
 		23BC6810CD4E614321C5AA72 /* ScheduledProfileSwitchStored+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0669F3EC1F8E65B633A86062 /* ScheduledProfileSwitchStored+CoreDataClass.swift */; };
 		F7361D20819BCD0FC873359F /* TherapyProfileSwitchStored+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = D55D7250C668CF0271872F1B /* TherapyProfileSwitchStored+CoreDataProperties.swift */; };
 		427F942885860F08A6DAAEF8 /* TherapyProfileSwitchStored+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E0499D9EBA46A6FFE262D30 /* TherapyProfileSwitchStored+CoreDataClass.swift */; };
+		6D58D168F03780DA23CB2E52 /* QuickPickTreatmentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7DA23B64976670AC36D9E84 /* QuickPickTreatmentsTests.swift */; };
 		477F2885616B2839D22FF0A4 /* PumpStatusStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C7EA1FA38A1728182C949F4 /* PumpStatusStorageTests.swift */; };
 		3A627606ABC518974CC60B55 /* PumpStatusStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0E3EA2038BADFBCBC8801A4 /* PumpStatusStorage.swift */; };
 		4AB6E54D1659F6137A70BF74 /* PumpStatusStored+helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EE4D8D4BA1BD69A89CA1C13 /* PumpStatusStored+helper.swift */; };
@@ -53,6 +73,8 @@
 		03B15F4F3077CD6100DFEBE4 /* SyaiKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 03B15F4A3077CD4B00DFEBE4 /* SyaiKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		03DE042795C2AFA00C2CCE9E /* WatchLogRingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA5E2B256AC7F8447B1F1C3 /* WatchLogRingTests.swift */; };
 		041D1E995A6AE92E9289DC49 /* TreatmentsDataFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D1A7CA8C10C4403D4BBFA7 /* TreatmentsDataFlow.swift */; };
+		0564226A038878780EF834EE /* AlertColdStartReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73955E4A9E02D75D56359D21 /* AlertColdStartReplay.swift */; };
+		0AEE7647C251481C935F78A4 /* GlucosePercentileByDayPDFChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0865B3A9AD5E4C11972DEE8E /* GlucosePercentileByDayPDFChart.swift */; };
 		0D9A5E34A899219C5C4CDFAF /* HistoryStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9455FA2D92E77A6C4AFED8A3 /* HistoryStateModel.swift */; };
 		10DAA318F47843A4B894173D /* ContainerResolutionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98546920BB7247B0AC73449A /* ContainerResolutionTests.swift */; };
 		10C13662926D99DC9EDB0990 /* DeviceLogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260A8D718D2B6656B925FD08 /* DeviceLogStore.swift */; };
@@ -96,14 +118,15 @@
 		19F95FF529F10FCF00314DDC /* StatProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F95FF429F10FCF00314DDC /* StatProvider.swift */; };
 		19F95FF729F10FEE00314DDC /* StatStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F95FF629F10FEE00314DDC /* StatStateModel.swift */; };
 		19F95FFA29F1102A00314DDC /* StatRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F95FF929F1102A00314DDC /* StatRootView.swift */; };
+		1B542772CCDD47F2A841798D /* InsulinTDDPDFChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227961C75B8B4E9793CB4BFA /* InsulinTDDPDFChart.swift */; };
 		1BBB001DAD60F3B8CEA4B1C7 /* ISFEditorStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505E09DC17A0C3D0AF4B66FE /* ISFEditorStateModel.swift */; };
 		1D845DF2E3324130E1D95E67 /* HistoryProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60744C3E9BB3652895C908CC /* HistoryProvider.swift */; };
 		23888883D4EA091C88480FF2 /* TreatmentsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19984D62EFC0035A9E9644D /* TreatmentsProvider.swift */; };
 		25726254CCC5496EB7BD95C8 /* CGMSensorStateLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41BEC89F0411CF3EF0F6A61B /* CGMSensorStateLog.swift */; };
+		320D030F724170A637F06D50 /* BuildFile in Sources */ = {isa = PBXBuildFile; };
 		27DE1FE3427339F87A4D1892 /* LaunchID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24AF0AA0328EA5E4016BD4D6 /* LaunchID.swift */; };
 		2C9535979A6E92EE0EC83255 /* RedactorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 704720C410E0C4F7D10B184B /* RedactorTests.swift */; };
 		2D5DFD6C90037128EA3DF5A9 /* DeviceLogStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 161D44BBD9BB82CE0AF6B4EC /* DeviceLogStoreTests.swift */; };
-		320D030F724170A637F06D50 /* (null) in Sources */ = {isa = PBXBuildFile; };
 		32DC31248CF9E5D252CB85DF /* AppAttestClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB83AD877D530A73EA814672 /* AppAttestClient.swift */; };
 		34FE8396746DEA09AC163FBD /* ReportDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86102A94E45ED0F04390C951 /* ReportDraft.swift */; };
 		3811DE0B25C9D32F00A708ED /* BaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3811DE0725C9D32E00A708ED /* BaseView.swift */; };
@@ -147,7 +170,6 @@
 		3821ED4C25DD18BA00BC42AD /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3821ED4B25DD18BA00BC42AD /* Constants.swift */; };
 		382C133725F13A1E00715CE1 /* InsulinSensitivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382C133625F13A1E00715CE1 /* InsulinSensitivities.swift */; };
 		382C134B25F14E3700715CE1 /* BGTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382C134A25F14E3700715CE1 /* BGTargets.swift */; };
-		3833B46D26012030003021B3 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = 3833B46C26012030003021B3 /* Algorithms */; };
 		383420D625FFE38C002D46C1 /* LoopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 383420D525FFE38C002D46C1 /* LoopView.swift */; };
 		383420D925FFEB3F002D46C1 /* Popup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 383420D825FFEB3F002D46C1 /* Popup.swift */; };
 		383948D625CD4D8900E91849 /* FileStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 383948D525CD4D8900E91849 /* FileStorage.swift */; };
@@ -214,7 +236,6 @@
 		E0F5C5534791F6BB9A237891 /* TrioLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69EF64E9534E4822199EA279 /* TrioLogger.swift */; };
 		E73259BE7A7D1AFB93D6B8DF /* CarbEntryMutationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A2F107674CF1D9C0A2A9ACF /* CarbEntryMutationService.swift */; };
 		38B17B6625DD90E0005CAE3D /* SwiftDate in Frameworks */ = {isa = PBXBuildFile; productRef = 38B17B6525DD90E0005CAE3D /* SwiftDate */; };
-		38B4F3AF25E2979F00E76A18 /* IndexedCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B4F3AE25E2979F00E76A18 /* IndexedCollection.swift */; };
 		38B4F3C325E2A20B00E76A18 /* PumpSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B4F3C225E2A20B00E76A18 /* PumpSetupView.swift */; };
 		38B4F3C625E5017E00E76A18 /* NotificationCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B4F3C525E5017E00E76A18 /* NotificationCenter.swift */; };
 		38B4F3CA25E502E200E76A18 /* SwiftNotificationCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B4F3C825E502E100E76A18 /* SwiftNotificationCenter.swift */; };
@@ -261,6 +282,7 @@
 		38FCF3FD25E997A80078B0D1 /* PumpHistoryStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FCF3FC25E997A80078B0D1 /* PumpHistoryStorage.swift */; };
 		38FE826A25CC82DB001FF17A /* NetworkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FE826925CC82DB001FF17A /* NetworkService.swift */; };
 		38FE826D25CC8461001FF17A /* NightscoutAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FE826C25CC8461001FF17A /* NightscoutAPI.swift */; };
+		2B91F1D677F324845C24EC10 /* NightscoutObjectIdStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48B984A2B4544B0A20B297C9 /* NightscoutObjectIdStore.swift */; };
 		38FEF3FA2737E42000574A46 /* BaseStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FEF3F92737E42000574A46 /* BaseStateModel.swift */; };
 		38FEF3FC2737E53800574A46 /* MainStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FEF3FB2737E53800574A46 /* MainStateModel.swift */; };
 		38FEF3FE2738083E00574A46 /* CGMSettingsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FEF3FD2738083E00574A46 /* CGMSettingsProvider.swift */; };
@@ -445,6 +467,7 @@
 		5A2325542BFCBF66003518CA /* NightscoutFetchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2325532BFCBF65003518CA /* NightscoutFetchView.swift */; };
 		5A2325582BFCC168003518CA /* NightscoutConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2325572BFCC168003518CA /* NightscoutConnectView.swift */; };
 		5D16287A969E64D18CE40E44 /* PumpConfigStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F60E97100041040446F44E7 /* PumpConfigStateModel.swift */; };
+		6304CC3280554DC28A2B8C59 /* ExportSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1718DA686EA4E8F87B0A729 /* ExportSetup.swift */; };
 		5E12FE0E2EBC0000000000B1 /* LibreLoop.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E12FE0E2EBC0000000000A1 /* LibreLoop.framework */; };
 		5E12FE0E2EBC0000000000B2 /* LibreLoopUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E12FE0E2EBC0000000000A2 /* LibreLoopUI.framework */; };
 		5E12FE0E2EBC0000000000C1 /* LibreLoop.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5E12FE0E2EBC0000000000A1 /* LibreLoop.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -454,6 +477,7 @@
 		642F76A05A4FF530463A9FD0 /* NightscoutConfigRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8782B44544F38F2B2D82C38E /* NightscoutConfigRootView.swift */; };
 		65070A332BFDCB83006F213F /* TidepoolStartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65070A322BFDCB83006F213F /* TidepoolStartView.swift */; };
 		6632A0DC746872439A858B44 /* ISFEditorDataFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79BDA519C9B890FD9A5DFCF3 /* ISFEditorDataFlow.swift */; };
+		68C740CD1E234F7D86D9698B /* PDFReportContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDC22EFD3F0E4C368F84B116 /* PDFReportContent.swift */; };
 		69A31254F2451C20361D172F /* TreatmentsStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223EC0494F55A91E3EA69EF4 /* TreatmentsStateModel.swift */; };
 		69B9A368029F7EB39F525422 /* CarbRatioEditorStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64AA5E04A2761F6EEA6568E1 /* CarbRatioEditorStateModel.swift */; };
 		6B1A8D192B14D91600E76752 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6B1A8D182B14D91600E76752 /* WidgetKit.framework */; };
@@ -467,12 +491,137 @@
 		AC096399E4D2F4950BA8E5CF /* LiveActivityGlucoseStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E2CF3BABA4BF1C48CC96FD7 /* LiveActivityGlucoseStyle.swift */; };
 		39714DB1CF5B2C1F8D990CED /* LiveActivityGlucoseStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E2CF3BABA4BF1C48CC96FD7 /* LiveActivityGlucoseStyle.swift */; };
 		8B74AA51DC49429FB9F19159 /* LiveActivitySimpleWidgetConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD6672C97F2AB74125F46DD5 /* LiveActivitySimpleWidgetConfiguration.swift */; };
+		001E5DF0860840FDB193C0CC /* Autosens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388E5A5F25B6F2310019842D /* Autosens.swift */; };
+		002C0558E9476309E350BE0E /* ForecastResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAE876F2E480BE100FCA8D2 /* ForecastResults.swift */; };
+		00D09C4FD8EE370111FF5224 /* DynamicISF.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2A3BC02E2B19C600658FB9 /* DynamicISF.swift */; };
+		036EA2964CBB2BB8390AA204 /* DecimalExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA8D1B22DDB870F0006191F /* DecimalExtensions.swift */; };
+		038336D51D9F3AA0FEA520B4 /* RileyLinkBLEKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA55274C26A300843DB3 /* RileyLinkBLEKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		050B319DDC5407CF2AC67FA4 /* CarbImpactParams.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA192E08AB9F00DA677C /* CarbImpactParams.swift */; };
+		052A42F35C0392E6AD625B17 /* Date+MinutesFromMidnight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2A32D4AEA5D00CE213C /* Date+MinutesFromMidnight.swift */; };
+		08250E424EF66E99823FBA36 /* PumpSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3883583325EEB38000E024B2 /* PumpSettings.swift */; };
+		0AAAC44111298494D6B6B0C2 /* UntetheredViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 307F95E02AD95DB27D3A0263 /* UntetheredViews.swift */; };
+		0C07B0DAE834E9B934D195F6 /* OrefPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCEB19A6ED03C5248D45FB0 /* OrefPipeline.swift */; };
+		0F890A5F6FA49726B5E5ED9A /* MealHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD9E6DA12D59A12200514CEC /* MealHistory.swift */; };
+		1155E2C9AA6C36158C3F6425 /* BGTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382C134A25F14E3700715CE1 /* BGTargets.swift */; };
+		1839EB2C31586EF659F1A665 /* DosingMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD6B7CB32C7B71F700B75030 /* DosingMode.swift */; };
+		1B224F7BCE80605DA80028FB /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2AF2D4AEA6600CE213C /* Profile.swift */; };
+		1B7D5022EEB5C13F8F6989D2 /* RileyLinkKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA56274C26A300843DB3 /* RileyLinkKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		1CA0B08F7DEC2CCC381B41FB /* TDD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F77852D7E52ED005ED9FA /* TDD.swift */; };
+		1CF5CD33B34874B0E3E6D4A1 /* BasalProfileEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388358C725EEF6D200E024B2 /* BasalProfileEntry.swift */; };
+		1F2C9A573A8F71896B0BDEC1 /* AdjustedGlucoseTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA152E0780A500DA677C /* AdjustedGlucoseTargets.swift */; };
+		20376F0813EF8E5FE99B11F0 /* MealCob.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBB76A92E01C7070040977D /* MealCob.swift */; };
+		21731C3D45AA4C2F000FD076 /* DeterminationError.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA072E076CAA00DA677C /* DeterminationError.swift */; };
+		2256B543F24765516AF9528D /* AutosensGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B139EF22DF06CDC00D40797 /* AutosensGenerator.swift */; };
+		2892395110EEB425472BB8A2 /* GlucoseStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA012E074F0F00DA677C /* GlucoseStatus.swift */; };
+		2C48E3E970D170AEF678CE2F /* Override.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC2EA462C3045AD00E5BBD0 /* Override.swift */; };
+		302BE24A0059CF9BD5E477EF /* MealGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD9E6DA42D5A66B500514CEC /* MealGenerator.swift */; };
+		34C5EAA177F01F0FA078EAA6 /* TempBasal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38A0364125ED069400FCBB52 /* TempBasal.swift */; };
+		360938352A6D8B8D3D9CA5A7 /* OmnipodKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B6E925122EB3932A0076D719 /* OmnipodKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		3761D2177857672C992A7793 /* DetermineBasal+Helpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA052E07667000DA677C /* DetermineBasal+Helpers.swift */; };
+		388650C8AE7294CBA939B67A /* RileyLinkKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA56274C26A300843DB3 /* RileyLinkKit.framework */; };
+		3C059EBF2CE5A4A346EA44E6 /* TherapySettingsUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDCAE8322D78D49C00B1BB51 /* TherapySettingsUtil.swift */; };
+		3EA9ED3B5EA2B06051098894 /* AlgorithmLoggingShim.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51097A648B5FA6D3210B0D14 /* AlgorithmLoggingShim.swift */; };
+		3F43916B772958743955D25E /* UntetheredWatchManager+Loop.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8535A7C77C96A85512D5319 /* UntetheredWatchManager+Loop.swift */; };
+		41C9F75540CA1FF3A6F9156E /* UntetheredRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C973E733E528B7A9E70D90 /* UntetheredRecord.swift */; };
+		7A1E00D1C0FFEE0000000012 /* UntetheredNightscout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000011 /* UntetheredNightscout.swift */; };
+		7A1E00D1C0FFEE0000000013 /* UntetheredNightscout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000011 /* UntetheredNightscout.swift */; };
+		7A1E00D1C0FFEE0000000015 /* WatchNightscoutUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000014 /* WatchNightscoutUploader.swift */; };
+		42F683F3D0CE9C640828F588 /* CarbRatios.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38A9260425F012D8009E3739 /* CarbRatios.swift */; };
+		4BF7D76441CF04B04134061D /* DetermineBasalGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30B9C62E06257300DA677C /* DetermineBasalGenerator.swift */; };
+		4F6DEEA00A753C4322AA232D /* G7SensorKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B4BA75E2D8DBD690069D5B8 /* G7SensorKit.framework */; };
+		5239F5C9E7FE55B128E16F1B /* UntetheredDeviceManagers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71217E2B7E28E30291910EDF /* UntetheredDeviceManagers.swift */; };
+		52F50085E3A3671223025A43 /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388E5A5B25B6F0770019842D /* JSON.swift */; };
+		54443702786C2D9137231CE7 /* LoopKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA4C274C26A300843DB3 /* LoopKit.framework */; };
+		546709CF93D2E4E4801B0C55 /* G7SensorKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 3B4BA75E2D8DBD690069D5B8 /* G7SensorKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		54A5A239E3E68EB227C2E3BF /* UntetheredAudit.swift in Sources */ = {isa = PBXBuildFile; fileRef = A815925DB49E34B07E469B9A /* UntetheredAudit.swift */; };
+		4B0108B581F216EC2F9AF807 /* UntetheredAlgorithm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C393F93D669F4F89FA5ADCA /* UntetheredAlgorithm.swift */; };
+		5C9DB84442E2BAE6AD00DB28 /* BloodGlucose.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3870FF4225EC13F40088248F /* BloodGlucose.swift */; };
+		5E0C8163C8EDE464AF97F80C /* IobGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C262D68E1E3004E9273 /* IobGenerator.swift */; };
+		5EB438A9342B23346377051A /* TempBasalFunctions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAC929C2E56A84E00B853DA /* TempBasalFunctions.swift */; };
+		6171E9E0F69AFC89B2116119 /* ConvenienceExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38192E0C261BAF980094D973 /* ConvenienceExtensions.swift */; };
+		64EE533F2675793CDD3F1435 /* ForecastResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30B9CB2E062A7000DA677C /* ForecastResult.swift */; };
+		65D2E7B28D7F13C30E29E9D5 /* PumpHistoryEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38A13D3125E28B4B00EAA382 /* PumpHistoryEvent.swift */; };
+		669D4CEC10D2C1B7DBC35537 /* Formatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3811DE5425C9D4D500A708ED /* Formatters.swift */; };
+		6DDFAFFB531286D235C18C08 /* JavascriptOptional.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD29E2D4AEA5100CE213C /* JavascriptOptional.swift */; };
+		6E9BAD0AA06FCA26FB3BE0B8 /* UntetheredRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C973E733E528B7A9E70D90 /* UntetheredRecord.swift */; };
+		70F2E2A542AFDDCD2A11864B /* UntetheredSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61789ED90A7D300F20DD6D50 /* UntetheredSession.swift */; };
+		7210DF8376B4A42E9A94DDE9 /* Rounding.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD6B7CB12C7B6F0800B75029 /* Rounding.swift */; };
+		7273884D3634E7D970DABE55 /* MealTotal.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD9E6DA62D5A694900514CEC /* MealTotal.swift */; };
+		76B38D32388B1260F787C444 /* Profile+Autosens.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA0D2E076FFC00DA677C /* Profile+Autosens.swift */; };
+		778BD81C4A714EB6CED2AE81 /* Decimal+rounding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCE75B42D4B3917009E9453 /* Decimal+rounding.swift */; };
+		7C53447CD95179F69938CCAC /* IobResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C2E2D68E220004E9273 /* IobResult.swift */; };
+		7D7CC1DB6D7C20A4732F1E4E /* InsulinSensitivities+Convert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCE75B22D4B38A0009E9453 /* InsulinSensitivities+Convert.swift */; };
+		7DC1173FA0D4A8BF949B7B3F /* ComputedInsulinSensitivities+Getter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA172E078F8100DA677C /* ComputedInsulinSensitivities+Getter.swift */; };
+		7F885363AAA60DF2C3A309E9 /* UntetheredMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5ED52A29E0C748FDC7625AA /* UntetheredMessage.swift */; };
+		805AF9EBA259FA8EC3E9943B /* UntetheredPhoneManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2574DA85B1E2B0640CA5D1B4 /* UntetheredPhoneManager.swift */; };
+		819FCFBF06940465A014CB84 /* PumpHistoryEvent+Duplicates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4550522D862BF200551B0D /* PumpHistoryEvent+Duplicates.swift */; };
+		820F14AC35C20EE8A4097C5B /* ComputedPumpHistoryEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C2D2D68E220004E9273 /* ComputedPumpHistoryEvent.swift */; };
+		82885259927416F457B75CA5 /* LoopKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA4C274C26A300843DB3 /* LoopKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		82BEF5A4EE93B49EFA536B2C /* UntetheredAudit.swift in Sources */ = {isa = PBXBuildFile; fileRef = A815925DB49E34B07E469B9A /* UntetheredAudit.swift */; };
+		54B35D984BB1B2E45DF5BA6D /* UntetheredAlgorithm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C393F93D669F4F89FA5ADCA /* UntetheredAlgorithm.swift */; };
+		83ECA26CCD64F7F084C15753 /* Isf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2932D4AEA3C00CE213C /* Isf.swift */; };
+		853C9A0122E4DE83BE6F6D71 /* IobError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C252D68E1E3004E9273 /* IobError.swift */; };
+		856C846DA69A2E2ED2410C24 /* ProfileGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2952D4AEA3C00CE213C /* ProfileGenerator.swift */; };
+		87C557E1A947A277DB2BC4CA /* UntetheredStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46503E57F74FC1CCF19C1FAD /* UntetheredStore.swift */; };
+		8ADC7389FC6E1180F3ECD25A /* PumpHistory+copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C312D68E233004E9273 /* PumpHistory+copy.swift */; };
+		8B2F6EDA35F6E56380E2D986 /* TimeInterval+Convenience.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C5E1F4A7B91E2F3C5D6E71 /* TimeInterval+Convenience.swift */; };
+		8B5C7EE9457B2C68BC5DB007 /* UntetheredMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5ED52A29E0C748FDC7625AA /* UntetheredMessage.swift */; };
+		8C82B2E8CC15617FE51D5680 /* IobHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C272D68E1E3004E9273 /* IobHistory.swift */; };
+		8FA475260A697F87BCECA748 /* OrefPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCEB19A6ED03C5248D45FB0 /* OrefPipeline.swift */; };
+		924690824100C5FBC168254A /* InsulinSensitivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382C133625F13A1E00715CE1 /* InsulinSensitivities.swift */; };
+		9EA1A4ADFA9C59E36221607F /* ComputedInsulinSensitivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2AD2D4AEA6600CE213C /* ComputedInsulinSensitivities.swift */; };
+		A0AB32D8C5DA0E7444CE7430 /* BolusCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9D6A065662BC1B46E82744 /* BolusCalculator.swift */; };
+		A1A0522DB0DC2D4E5BD462CB /* OmnipodKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B6E925122EB3932A0076D719 /* OmnipodKit.framework */; };
+		A25B789D062D930624D4B9F7 /* Targets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2962D4AEA3C00CE213C /* Targets.swift */; };
+		A6538168525A463D63710A0A /* DosingEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAE876D2E47F12900FCA8D2 /* DosingEngine.swift */; };
+		ACDF411A2ED46D508AE1730F /* CarbsEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38D0B3D825EC07C400CB6E88 /* CarbsEntry.swift */; };
+		AD142859E4898BC9B97D4FAC /* Determination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 583684072BD195A700070A60 /* Determination.swift */; };
+		B3AC54122218A0D2BB8E1D96 /* BolusCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9D6A065662BC1B46E82744 /* BolusCalculator.swift */; };
+		B84250A5F2DB33AE12F1CD03 /* ProfileError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2942D4AEA3C00CE213C /* ProfileError.swift */; };
+		BEFF8624F9C614B466DF20B6 /* TempTargetCalculations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49239B422EEA27AD00469145 /* TempTargetCalculations.swift */; };
+		C59BB00A1EAD1BA9C3229ECF /* ForecastGenerator+Forecasts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30B9CD2E062AA300DA677C /* ForecastGenerator+Forecasts.swift */; };
+		C61BF93A63804BE071D04789 /* UntetheredTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34245E04814390E7536BC5D /* UntetheredTests.swift */; };
+		E5A56C7259B227DECD34B898 /* UntetheredProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C59A7740855000158B02F77 /* UntetheredProtocolTests.swift */; };
+		336BF83AC46756579D7DDFFA /* UntetheredPumpHistoryParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C9D3742188075FAB6535FDF /* UntetheredPumpHistoryParityTests.swift */; };
+		DD5FE13409741BDD93B7EFCC /* UntetheredParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28235655C8A6621A69BAAB68 /* UntetheredParityTests.swift */; };
+		C8B418741996FD85E05FBD86 /* String+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38E98A3625F5509500C0CED0 /* String+Extensions.swift */; };
+		C8E03AC9821A5AD6C3E2389E /* DoubleApproximateMatching.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5F45B52D6A239000F70982 /* DoubleApproximateMatching.swift */; };
+		CB3DBDBC1D06884B40C7BD0F /* Basal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2912D4AEA3C00CE213C /* Basal.swift */; };
+		CC832AEC357717199C9F22E3 /* UntetheredWatchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 039044F1D8050D3841425B70 /* UntetheredWatchViews.swift */; };
+		CD309632375A21F9F42F0B4F /* Profile+TherapySettingGetter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA112E07763E00DA677C /* Profile+TherapySettingGetter.swift */; };
+		CD3E39A4847F26816F0D87C7 /* JSONBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD1EA2D4912A600CE213C /* JSONBridge.swift */; };
+		D5AFC61DDE67CE41E7CE9695 /* TimeExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C322D68E233004E9273 /* TimeExtensions.swift */; };
+		D7F94EBB08BEE64DFA53800A /* Decimal+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3871F39E25ED895A0013ECB5 /* Decimal+Extensions.swift */; };
+		D88E1BC6C8A1D2BFB8AA51BA /* IobCalculation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C242D68E1E3004E9273 /* IobCalculation.swift */; };
+		DB4D4634567688BF82084FAF /* ForecastGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30B9C92E062A3300DA677C /* ForecastGenerator.swift */; };
+		DEE8294C639B8A920F14949B /* AutosensError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF424C62DF480550017CFD9 /* AutosensError.swift */; };
+		E00D940D746ED9458F4711A7 /* RileyLinkBLEKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA55274C26A300843DB3 /* RileyLinkBLEKit.framework */; };
+		E361BB27C4BAB2DDF1E451DC /* ComputedBGTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2A72D4AEA6600CE213C /* ComputedBGTargets.swift */; };
+		E41D1BAC36231103A06AF324 /* TrioCustomOrefVariables.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1935363F28496F7D001E0B16 /* TrioCustomOrefVariables.swift */; };
+		EAB60535CE1FDC59AFC38597 /* Preferences+DosingMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD6B7CB32C7B71F700B75031 /* Preferences+DosingMode.swift */; };
+		EAEF5FE75E7327F3862B8696 /* UntetheredWatchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4E50D79109E81DBA4462C8 /* UntetheredWatchManager.swift */; };
+		EB04F8C820959AC970760B7B /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3895E4C525B9E00D00214B37 /* Preferences.swift */; };
+		F1D0055E9AB80DD61A194048 /* IOBEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38887CCD25F5725200944304 /* IOBEntry.swift */; };
+		F642C750AE3685E320B99D4E /* TempTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3871F39B25ED892B0013ECB5 /* TempTarget.swift */; };
+		F706371F56FB551EC8600342 /* UntetheredSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61789ED90A7D300F20DD6D50 /* UntetheredSession.swift */; };
+		7A1E00D1C0FFEE0000000002 /* UntetheredPhoneState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000001 /* UntetheredPhoneState.swift */; };
+		FF8D3DEB082D095AAD0F4EFD /* Carbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2922D4AEA3C00CE213C /* Carbs.swift */; };
+		ECFBBF00FA1E2B41520E35E1 /* GlucoseSmoothing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B448CF467188976CDCE24F8E /* GlucoseSmoothing.swift */; };
+		82D99A740442FA92910A2962 /* GlucoseSmoothing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B448CF467188976CDCE24F8E /* GlucoseSmoothing.swift */; };
+		FB577530C9B3657AC5E8A6C3 /* TDDCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB460F337DA644C5F2D601E8 /* TDDCalculator.swift */; };
+		09DD4E09B62591AF9B6CE1A9 /* TDDCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB460F337DA644C5F2D601E8 /* TDDCalculator.swift */; };
+		B5F098A2A8F58AF5F19BF8F8 /* ScheduledBasalInference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11AC0DE00000000000000B /* ScheduledBasalInference.swift */; };
+		D359FE186C1ABD15FE6244C1 /* CryptoSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 1734161747FAD0C7802255FC /* CryptoSwift */; };
+		A7F29D1C31622C109DEE6EF9 /* DynamicGlucoseColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD940BAB2CA75889000830A5 /* DynamicGlucoseColor.swift */; };
+		E03DADCB05E495CFB7B5CEA8 /* GlucoseColorScheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD940BA92CA7585D000830A5 /* GlucoseColorScheme.swift */; };
+		8D88DED1CEE4D2609CB2063B /* StartUntetheredIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 898B03E37D7CA6944AA033F9 /* StartUntetheredIntent.swift */; };
 		6BCF84DE2B16843A003AD46E /* LiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BCF84DC2B16843A003AD46E /* LiveActivityAttributes.swift */; };
 		6EADD581738D64431902AC0A /* (null) in Sources */ = {isa = PBXBuildFile; };
+		70626159394D4A2EAE7534FE /* ReportPresetSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C40E9F8C6CEB4A308060A821 /* ReportPresetSetup.swift */; };
 		71D44AAB2CA5F5EA0036EE9E /* AlertPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71D44AAA2CA5F5EA0036EE9E /* AlertPermissionsChecker.swift */; };
 		72F1BD388F42FCA6C52E4500 /* ConfigEditorProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44080E4709E3AE4B73054563 /* ConfigEditorProvider.swift */; };
+		745DE5731CAFAA455ADE9987 /* HomeRootView+Refresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6B0D72EF99686C1469EC17 /* HomeRootView+Refresh.swift */; };
 		782BE9AEFDD94938A6F3EFE9 /* NightscoutImportRoundTripTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EFF860E684B4C9488D438DD /* NightscoutImportRoundTripTests.swift */; };
-		786AEA38261B1A85BBF6DF40 /* MealTimeReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F59AA573CCF9E6C80F1E42E2 /* MealTimeReminderService.swift */; };
 		786B6E8A8E294AE883581154 /* QuickPickTreatmentsConfigDataFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D543DE17E0054AF0821411BB /* QuickPickTreatmentsConfigDataFlow.swift */; };
 		7A11AC0DE000000000000020 /* HomeStatsPanelFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11AC0DE000000000000120 /* HomeStatsPanelFace.swift */; };
 		7A11AC0DE000000000000030 /* UIHostingController+KeyboardSafeArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11AC0DE000000000000130 /* UIHostingController+KeyboardSafeArea.swift */; };
@@ -488,33 +637,36 @@
 		7A11AC0DE000000000000113 /* MultiUsePanelState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11AC0DE000000000000013 /* MultiUsePanelState.swift */; };
 		7A11AC0DE000000000000114 /* ManualGlucoseEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11AC0DE000000000000014 /* ManualGlucoseEntryView.swift */; };
 		7A11AC0DE000000000000115 /* MultiUsePanelStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11AC0DE000000000000015 /* MultiUsePanelStateTests.swift */; };
+		7BCFACB97C821041BA43A114 /* ManualTempBasalRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C377490C77661D75E8C50649 /* ManualTempBasalRootView.swift */; };
 		7A11AC0DE000000000000116 /* GlassChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11AC0DE000000000000016 /* GlassChrome.swift */; };
 		7A11AC0DE00000000000011D /* PumpEventPredicateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11AC0DE00000000000001D /* PumpEventPredicateTests.swift */; };
 		7A11AC0DE000000000000171 /* GlassActionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11AC0DE000000000000170 /* GlassActionSheet.swift */; };
 		7F7B756BE8543965D9FDF1A2 /* HistoryDataFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A401509D21F7F35D4E109EDA /* HistoryDataFlow.swift */; };
 		87F4D02B8D4D4D329BA291D2 /* QuickPickTreatmentsConfigStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91711E7CA54747EFAD6540EE /* QuickPickTreatmentsConfigStateModel.swift */; };
 		88AB39B23C9552BD6E0C9461 /* ISFEditorRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBB3BAE7494CB771ABAC7B8B /* ISFEditorRootView.swift */; };
+		8A1FDB0F8F204562AE279B38 /* StatPDFExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E990CD1DE0254085B2DF1C2A /* StatPDFExporter.swift */; };
 		8A91342A2D63D9A1007F8874 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A9134292D63D9A1007F8874 /* Localizable.xcstrings */; };
 		8A91342C2D63D9A2007F8874 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A91342B2D63D9A2007F8874 /* InfoPlist.xcstrings */; };
 		8B759CFCF47B392BB365C251 /* BasalProfileEditorDataFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F94DD2853CF42BA4E30616 /* BasalProfileEditorDataFlow.swift */; };
 		9702FF92A09C53942F20D7EA /* TargetsEditorRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DD795BA46B193644D48138C /* TargetsEditorRootView.swift */; };
 		9825E5E923F0B8FA80C8C7C7 /* NightscoutConfigStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A48AE3AC813A49A517846A /* NightscoutConfigStateModel.swift */; };
 		98641AF4F92123DA668AB931 /* CarbRatioEditorRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0BDC6993C1087310EDFC428 /* CarbRatioEditorRootView.swift */; };
+		9EF830BA68774C318E48DEE7 /* ReportChartType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCB1C4B675D4B39BA0DAF8D /* ReportChartType.swift */; };
+		A03A3B2EFC8F4F82948B6ABC /* GlucoseDistributionByDayPDFChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E30588AFFF04042B9F5AC30 /* GlucoseDistributionByDayPDFChart.swift */; };
 		A33352ED40476125EBAC6EE0 /* CarbRatioEditorDataFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E22146D3DF4853786C78132 /* CarbRatioEditorDataFlow.swift */; };
 		AABB00022C54389F00211FAC /* TreatmentsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB00012C54389F00211FAC /* TreatmentsSettingsView.swift */; };
 		AC19EF2C94084B5BA0175D1D /* SettingsSearchHighlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48B83503461B4F8D97B30115 /* SettingsSearchHighlight.swift */; };
 		AD3D2CD42CD01B9EB8F26522 /* PumpConfigDataFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF65DA88F972B56090AD6AC3 /* PumpConfigDataFlow.swift */; };
-		AF37EDA0081ADB3C8ECAA4D5 /* MealTimeReminderMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C898B01F40421A1F8CF9F5F9 /* MealTimeReminderMetadata.swift */; };
 		B015AFE32E500000000D7351 /* BolusSafetyValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B015AFE12E500000000D7351 /* BolusSafetyValidator.swift */; };
 		B015AFE52E500000000D7351 /* BolusSafetyValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B015AFE42E500000000D7351 /* BolusSafetyValidatorTests.swift */; };
+		B550DF2E53E840FFBBEE19C1 /* InsulinBolusPDFChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 610AA4C16F7145C0B6FC0147 /* InsulinBolusPDFChart.swift */; };
 		E1B0A5D00000000000000002 /* EnactBolusAmountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1B0A5D00000000000000001 /* EnactBolusAmountTests.swift */; };
 		B015AFF32E600000000D7351 /* AdjustmentManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B015AFF12E600000000D7351 /* AdjustmentManager.swift */; };
 		B015AFF52E600000000D7351 /* AdjustmentManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B015AFF42E600000000D7351 /* AdjustmentManagerTests.swift */; };
 		B63C9D934FC54853BC4EF29A /* NightscoutUploadSerializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10E61A0885164081B57C357C /* NightscoutUploadSerializer.swift */; };
 		B6E925132EB3932A0076D719 /* OmnipodKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B6E925122EB3932A0076D719 /* OmnipodKit.framework */; };
 		B6E925142EB3932A0076D719 /* OmnipodKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B6E925122EB3932A0076D719 /* OmnipodKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		B7C465E9472624D8A2BE2A6A /* (null) in Sources */ = {isa = PBXBuildFile; };
-		B958F1B72BA0711600484851 /* MKRingProgressView in Frameworks */ = {isa = PBXBuildFile; productRef = B958F1B62BA0711600484851 /* MKRingProgressView */; };
+		B7C465E9472624D8A2BE2A6A /* BuildFile in Sources */ = {isa = PBXBuildFile; };
 		BA00D96F7B2FF169A06FB530 /* CGMSettingsStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C018D1680307A31C9ED7120 /* CGMSettingsStateModel.swift */; };
 		BB5227A51D9D4377A1A70BA6 /* TempTargetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B8F3B0E159844FD8746DFC0 /* TempTargetData.swift */; };
 		BD04ECCE2D29952A008C5FEB /* BolusProgressOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD04ECCD2D299522008C5FEB /* BolusProgressOverlay.swift */; };
@@ -686,13 +838,8 @@
 		BD249D882D42FC0000412DEB /* BolusStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD249D872D42FBFB00412DEB /* BolusStatsView.swift */; };
 		BD249D8A2D42FC1200412DEB /* GlucosePercentileChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD249D892D42FC0E00412DEB /* GlucosePercentileChart.swift */; };
 		BD249D8C2D42FC2C00412DEB /* GlucoseDistributionChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD249D8B2D42FC2500412DEB /* GlucoseDistributionChart.swift */; };
-		8A1FDB0F8F204562AE279B38 /* StatPDFExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E990CD1DE0254085B2DF1C2A /* StatPDFExporter.swift */; };
 		E01D388D1E0F4EE692AA8F4D /* StatPDFReportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E02611957B2F410C8B666FEA /* StatPDFReportView.swift */; };
 		FA42F917796547D98B0D5A6F /* StatExportMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B93730071F48FBBB14BD54 /* StatExportMenuView.swift */; };
-		0AEE7647C251481C935F78A4 /* GlucosePercentileByDayPDFChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0865B3A9AD5E4C11972DEE8E /* GlucosePercentileByDayPDFChart.swift */; };
-		A03A3B2EFC8F4F82948B6ABC /* GlucoseDistributionByDayPDFChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E30588AFFF04042B9F5AC30 /* GlucoseDistributionByDayPDFChart.swift */; };
-		1B542772CCDD47F2A841798D /* InsulinTDDPDFChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227961C75B8B4E9793CB4BFA /* InsulinTDDPDFChart.swift */; };
-		B550DF2E53E840FFBBEE19C1 /* InsulinBolusPDFChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 610AA4C16F7145C0B6FC0147 /* InsulinBolusPDFChart.swift */; };
 		02F9F6D77C744064A84499EC /* MealsPDFChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29D88CA823E44925B05569EE /* MealsPDFChart.swift */; };
 		17A95D14C9FBC83CB033516E /* TherapySchedulePDFContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FCCC475E3AC4B4CABA4234D /* TherapySchedulePDFContent.swift */; };
 		BD249D8E2D42FC3900412DEB /* LoopBarChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD249D8D2D42FC3600412DEB /* LoopBarChartView.swift */; };
@@ -704,10 +851,6 @@
 		BD249D9B2D42FCDB00412DEB /* LoopChartSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD249D9A2D42FCD800412DEB /* LoopChartSetup.swift */; };
 		BD249D9D2D42FCF500412DEB /* MealStatsSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD249D9C2D42FCF300412DEB /* MealStatsSetup.swift */; };
 		BD249D9F2D42FD0600412DEB /* StackedChartSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD249D9E2D42FD0200412DEB /* StackedChartSetup.swift */; };
-		6304CC3280554DC28A2B8C59 /* ExportSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1718DA686EA4E8F87B0A729 /* ExportSetup.swift */; };
-		9EF830BA68774C318E48DEE7 /* ReportChartType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCB1C4B675D4B39BA0DAF8D /* ReportChartType.swift */; };
-		68C740CD1E234F7D86D9698B /* PDFReportContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDC22EFD3F0E4C368F84B116 /* PDFReportContent.swift */; };
-		70626159394D4A2EAE7534FE /* ReportPresetSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C40E9F8C6CEB4A308060A821 /* ReportPresetSetup.swift */; };
 		BD249DA12D42FD1200412DEB /* TDDSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD249DA02D42FD1000412DEB /* TDDSetup.swift */; };
 		BD249DA72D42FE4600412DEB /* Calendar+GlucoseStatsChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD249DA62D42FE3800412DEB /* Calendar+GlucoseStatsChart.swift */; };
 		BD2B464E0745FBE7B79913F4 /* NightscoutConfigProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF768BD6264FF7D71D66767 /* NightscoutConfigProvider.swift */; };
@@ -841,7 +984,6 @@
 		CE1856F72ADC4869007E39C7 /* CarbPresetIntentRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE1856F62ADC4869007E39C7 /* CarbPresetIntentRequest.swift */; };
 		CE1F6DD92BADF4620064EB8D /* PluginManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE1F6DD82BADF4620064EB8D /* PluginManagerTests.swift */; };
 		DC01A00E2E9F100000000005 /* DeviceCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC01A00D2E9F100000000004 /* DeviceCatalogTests.swift */; };
-		10DAA318F47843A4B894173D /* ContainerResolutionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98546920BB7247B0AC73449A /* ContainerResolutionTests.swift */; };
 		940584C38CB62676214A2107 /* RemoteMealMutationPayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AF74BBFE9F7B8CA9187C4DB /* RemoteMealMutationPayloadTests.swift */; };
 		CE1F6DDB2BAE08B60064EB8D /* TidepoolManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE1F6DDA2BAE08B60064EB8D /* TidepoolManager.swift */; };
 		CE1F6DE72BAF1A180064EB8D /* BuildDetails.plist in Resources */ = {isa = PBXBuildFile; fileRef = CE1F6DE62BAF1A180064EB8D /* BuildDetails.plist */; };
@@ -960,6 +1102,8 @@
 		DD30BA182E078F8900DA677C /* ComputedInsulinSensitivities+Getter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA172E078F8100DA677C /* ComputedInsulinSensitivities+Getter.swift */; };
 		DD30BA1A2E08AB9F00DA677C /* CarbImpactParams.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA192E08AB9F00DA677C /* CarbImpactParams.swift */; };
 		DD32CF982CC82463003686D6 /* TrioRemoteControl+Bolus.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD32CF972CC82460003686D6 /* TrioRemoteControl+Bolus.swift */; };
+		A726D1FAAC1B4AF0D9327209 /* TrioRemoteControl+TreatmentGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F44AFEBF9C4B265E4BF8919 /* TrioRemoteControl+TreatmentGuard.swift */; };
+		BD52DB14B9963F4074A8D9B5 /* RemoteTreatmentGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5891F5708D7C534E22CAA17E /* RemoteTreatmentGuard.swift */; };
 		DD32CF9A2CC8247B003686D6 /* TrioRemoteControl+Meal.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD32CF992CC8246F003686D6 /* TrioRemoteControl+Meal.swift */; };
 		E8C6B60FFBA9D89DE3BCCA99 /* WatchLogEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5D79872B74ADDBDD11682D0 /* WatchLogEntry.swift */; };
 		EAE1104EF2313F9A0041C746 /* LoggingVolumeStressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4F4087B27F7D5819A37272 /* LoggingVolumeStressTests.swift */; };
@@ -1139,7 +1283,6 @@
 		E974172296125A5AE99E634C /* PumpConfigRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AD22C985B79A2F0D2EA3D9D /* PumpConfigRootView.swift */; };
 		F5CA3DB1F9DC8B05792BBFAA /* CGMSettingsDataFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B5C0607505A38F256BF99A /* CGMSettingsDataFlow.swift */; };
 		F5F7E6C1B7F098F59EB67EC5 /* TargetsEditorDataFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA49538D56989D8DA6FCF538 /* TargetsEditorDataFlow.swift */; };
-		F758303C08A2C69318A7A5BF /* MealTimeReminderMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C898B01F40421A1F8CF9F5F9 /* MealTimeReminderMetadata.swift */; };
 		F816825E28DB441200054060 /* HeartBeatManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F816825D28DB441200054060 /* HeartBeatManager.swift */; };
 		F816826028DB441800054060 /* BluetoothTransmitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F816825F28DB441800054060 /* BluetoothTransmitter.swift */; };
 		F90692AA274B7AAE0037068D /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F90692A9274B7AAE0037068D /* HealthKitManager.swift */; };
@@ -1158,164 +1301,13 @@
 		FE41E4D629463EE20047FD55 /* NightscoutPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE41E4D529463EE20047FD55 /* NightscoutPreferences.swift */; };
 		FE66D16B291F74F8005D6F77 /* Bundle+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE66D16A291F74F8005D6F77 /* Bundle+Extensions.swift */; };
 		FEFFA7A22929FE49007B8193 /* UIDevice+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEFFA7A12929FE49007B8193 /* UIDevice+Extensions.swift */; };
+		786AEA38261B1A85BBF6DF40 /* MealTimeReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F59AA573CCF9E6C80F1E42E2 /* MealTimeReminderService.swift */; };
+		AF37EDA0081ADB3C8ECAA4D5 /* MealTimeReminderMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C898B01F40421A1F8CF9F5F9 /* MealTimeReminderMetadata.swift */; };
+		F758303C08A2C69318A7A5BF /* MealTimeReminderMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C898B01F40421A1F8CF9F5F9 /* MealTimeReminderMetadata.swift */; };
 		D7C0FFEE0000000000000036 /* TrioWatchAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000035 /* TrioWatchAppDelegate.swift */; };
-		001E5DF0860840FDB193C0CC /* Autosens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388E5A5F25B6F2310019842D /* Autosens.swift */; };
-		002C0558E9476309E350BE0E /* ForecastResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAE876F2E480BE100FCA8D2 /* ForecastResults.swift */; };
-		00D09C4FD8EE370111FF5224 /* DynamicISF.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2A3BC02E2B19C600658FB9 /* DynamicISF.swift */; };
-		036EA2964CBB2BB8390AA204 /* DecimalExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA8D1B22DDB870F0006191F /* DecimalExtensions.swift */; };
-		038336D51D9F3AA0FEA520B4 /* RileyLinkBLEKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA55274C26A300843DB3 /* RileyLinkBLEKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		050B319DDC5407CF2AC67FA4 /* CarbImpactParams.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA192E08AB9F00DA677C /* CarbImpactParams.swift */; };
-		052A42F35C0392E6AD625B17 /* Date+MinutesFromMidnight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2A32D4AEA5D00CE213C /* Date+MinutesFromMidnight.swift */; };
-		08250E424EF66E99823FBA36 /* PumpSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3883583325EEB38000E024B2 /* PumpSettings.swift */; };
-		0AAAC44111298494D6B6B0C2 /* UntetheredViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 307F95E02AD95DB27D3A0263 /* UntetheredViews.swift */; };
-		0C07B0DAE834E9B934D195F6 /* OrefPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCEB19A6ED03C5248D45FB0 /* OrefPipeline.swift */; };
-		0F890A5F6FA49726B5E5ED9A /* MealHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD9E6DA12D59A12200514CEC /* MealHistory.swift */; };
-		1155E2C9AA6C36158C3F6425 /* BGTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382C134A25F14E3700715CE1 /* BGTargets.swift */; };
-		1839EB2C31586EF659F1A665 /* DosingMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD6B7CB32C7B71F700B75030 /* DosingMode.swift */; };
-		1B224F7BCE80605DA80028FB /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2AF2D4AEA6600CE213C /* Profile.swift */; };
-		1B7D5022EEB5C13F8F6989D2 /* RileyLinkKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA56274C26A300843DB3 /* RileyLinkKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		1CA0B08F7DEC2CCC381B41FB /* TDD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F77852D7E52ED005ED9FA /* TDD.swift */; };
-		1CF5CD33B34874B0E3E6D4A1 /* BasalProfileEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388358C725EEF6D200E024B2 /* BasalProfileEntry.swift */; };
-		1F2C9A573A8F71896B0BDEC1 /* AdjustedGlucoseTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA152E0780A500DA677C /* AdjustedGlucoseTargets.swift */; };
-		20376F0813EF8E5FE99B11F0 /* MealCob.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBB76A92E01C7070040977D /* MealCob.swift */; };
-		21731C3D45AA4C2F000FD076 /* DeterminationError.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA072E076CAA00DA677C /* DeterminationError.swift */; };
-		2256B543F24765516AF9528D /* AutosensGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B139EF22DF06CDC00D40797 /* AutosensGenerator.swift */; };
-		2892395110EEB425472BB8A2 /* GlucoseStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA012E074F0F00DA677C /* GlucoseStatus.swift */; };
-		2C48E3E970D170AEF678CE2F /* Override.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC2EA462C3045AD00E5BBD0 /* Override.swift */; };
-		302BE24A0059CF9BD5E477EF /* MealGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD9E6DA42D5A66B500514CEC /* MealGenerator.swift */; };
-		34C5EAA177F01F0FA078EAA6 /* TempBasal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38A0364125ED069400FCBB52 /* TempBasal.swift */; };
-		360938352A6D8B8D3D9CA5A7 /* OmnipodKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B6E925122EB3932A0076D719 /* OmnipodKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		3761D2177857672C992A7793 /* DetermineBasal+Helpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA052E07667000DA677C /* DetermineBasal+Helpers.swift */; };
-		388650C8AE7294CBA939B67A /* RileyLinkKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA56274C26A300843DB3 /* RileyLinkKit.framework */; };
-		3C059EBF2CE5A4A346EA44E6 /* TherapySettingsUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDCAE8322D78D49C00B1BB51 /* TherapySettingsUtil.swift */; };
-		3EA9ED3B5EA2B06051098894 /* AlgorithmLoggingShim.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51097A648B5FA6D3210B0D14 /* AlgorithmLoggingShim.swift */; };
-		3F43916B772958743955D25E /* UntetheredWatchManager+Loop.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8535A7C77C96A85512D5319 /* UntetheredWatchManager+Loop.swift */; };
-		41C9F75540CA1FF3A6F9156E /* UntetheredRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C973E733E528B7A9E70D90 /* UntetheredRecord.swift */; };
-		7A1E00D1C0FFEE0000000012 /* UntetheredNightscout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000011 /* UntetheredNightscout.swift */; };
-		7A1E00D1C0FFEE0000000013 /* UntetheredNightscout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000011 /* UntetheredNightscout.swift */; };
-		7A1E00D1C0FFEE0000000015 /* WatchNightscoutUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000014 /* WatchNightscoutUploader.swift */; };
-		42F683F3D0CE9C640828F588 /* CarbRatios.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38A9260425F012D8009E3739 /* CarbRatios.swift */; };
-		4BF7D76441CF04B04134061D /* DetermineBasalGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30B9C62E06257300DA677C /* DetermineBasalGenerator.swift */; };
-		4F6DEEA00A753C4322AA232D /* G7SensorKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B4BA75E2D8DBD690069D5B8 /* G7SensorKit.framework */; };
-		5239F5C9E7FE55B128E16F1B /* WatchDeviceManagers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71217E2B7E28E30291910EDF /* WatchDeviceManagers.swift */; };
-		52F50085E3A3671223025A43 /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388E5A5B25B6F0770019842D /* JSON.swift */; };
-		54443702786C2D9137231CE7 /* LoopKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA4C274C26A300843DB3 /* LoopKit.framework */; };
-		546709CF93D2E4E4801B0C55 /* G7SensorKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 3B4BA75E2D8DBD690069D5B8 /* G7SensorKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		7A1E00D1C0FFEE0000000002 /* UntetheredPhoneState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000001 /* UntetheredPhoneState.swift */; };
-		54A5A239E3E68EB227C2E3BF /* UntetheredAudit.swift in Sources */ = {isa = PBXBuildFile; fileRef = A815925DB49E34B07E469B9A /* UntetheredAudit.swift */; };
-		4B0108B581F216EC2F9AF807 /* UntetheredAlgorithm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C393F93D669F4F89FA5ADCA /* UntetheredAlgorithm.swift */; };
-		5C9DB84442E2BAE6AD00DB28 /* BloodGlucose.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3870FF4225EC13F40088248F /* BloodGlucose.swift */; };
-		5E0C8163C8EDE464AF97F80C /* IobGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C262D68E1E3004E9273 /* IobGenerator.swift */; };
-		5EB438A9342B23346377051A /* TempBasalFunctions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAC929C2E56A84E00B853DA /* TempBasalFunctions.swift */; };
-		6171E9E0F69AFC89B2116119 /* ConvenienceExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38192E0C261BAF980094D973 /* ConvenienceExtensions.swift */; };
-		64EE533F2675793CDD3F1435 /* ForecastResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30B9CB2E062A7000DA677C /* ForecastResult.swift */; };
-		65D2E7B28D7F13C30E29E9D5 /* PumpHistoryEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38A13D3125E28B4B00EAA382 /* PumpHistoryEvent.swift */; };
-		669D4CEC10D2C1B7DBC35537 /* Formatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3811DE5425C9D4D500A708ED /* Formatters.swift */; };
-		6DDFAFFB531286D235C18C08 /* JavascriptOptional.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD29E2D4AEA5100CE213C /* JavascriptOptional.swift */; };
-		6E9BAD0AA06FCA26FB3BE0B8 /* UntetheredRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C973E733E528B7A9E70D90 /* UntetheredRecord.swift */; };
-		70F2E2A542AFDDCD2A11864B /* UntetheredSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61789ED90A7D300F20DD6D50 /* UntetheredSession.swift */; };
-		7210DF8376B4A42E9A94DDE9 /* Rounding.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD6B7CB12C7B6F0800B75029 /* Rounding.swift */; };
-		7273884D3634E7D970DABE55 /* MealTotal.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD9E6DA62D5A694900514CEC /* MealTotal.swift */; };
-		76B38D32388B1260F787C444 /* Profile+Autosens.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA0D2E076FFC00DA677C /* Profile+Autosens.swift */; };
-		778BD81C4A714EB6CED2AE81 /* Decimal+rounding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCE75B42D4B3917009E9453 /* Decimal+rounding.swift */; };
-		7C53447CD95179F69938CCAC /* IobResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C2E2D68E220004E9273 /* IobResult.swift */; };
-		7D7CC1DB6D7C20A4732F1E4E /* InsulinSensitivities+Convert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCE75B22D4B38A0009E9453 /* InsulinSensitivities+Convert.swift */; };
-		7DC1173FA0D4A8BF949B7B3F /* ComputedInsulinSensitivities+Getter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA172E078F8100DA677C /* ComputedInsulinSensitivities+Getter.swift */; };
-		7F885363AAA60DF2C3A309E9 /* UntetheredMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5ED52A29E0C748FDC7625AA /* UntetheredMessage.swift */; };
-		805AF9EBA259FA8EC3E9943B /* UntetheredPhoneManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2574DA85B1E2B0640CA5D1B4 /* UntetheredPhoneManager.swift */; };
-		819FCFBF06940465A014CB84 /* PumpHistoryEvent+Duplicates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4550522D862BF200551B0D /* PumpHistoryEvent+Duplicates.swift */; };
-		820F14AC35C20EE8A4097C5B /* ComputedPumpHistoryEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C2D2D68E220004E9273 /* ComputedPumpHistoryEvent.swift */; };
-		82885259927416F457B75CA5 /* LoopKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA4C274C26A300843DB3 /* LoopKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		82BEF5A4EE93B49EFA536B2C /* UntetheredAudit.swift in Sources */ = {isa = PBXBuildFile; fileRef = A815925DB49E34B07E469B9A /* UntetheredAudit.swift */; };
-		54B35D984BB1B2E45DF5BA6D /* UntetheredAlgorithm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C393F93D669F4F89FA5ADCA /* UntetheredAlgorithm.swift */; };
-		83ECA26CCD64F7F084C15753 /* Isf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2932D4AEA3C00CE213C /* Isf.swift */; };
-		853C9A0122E4DE83BE6F6D71 /* IobError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C252D68E1E3004E9273 /* IobError.swift */; };
-		856C846DA69A2E2ED2410C24 /* ProfileGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2952D4AEA3C00CE213C /* ProfileGenerator.swift */; };
-		87C557E1A947A277DB2BC4CA /* UntetheredStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46503E57F74FC1CCF19C1FAD /* UntetheredStore.swift */; };
-		8ADC7389FC6E1180F3ECD25A /* PumpHistory+copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C312D68E233004E9273 /* PumpHistory+copy.swift */; };
-		8B2F6EDA35F6E56380E2D986 /* TimeInterval+Convenience.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C5E1F4A7B91E2F3C5D6E71 /* TimeInterval+Convenience.swift */; };
-		8B5C7EE9457B2C68BC5DB007 /* UntetheredMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5ED52A29E0C748FDC7625AA /* UntetheredMessage.swift */; };
-		8C82B2E8CC15617FE51D5680 /* IobHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C272D68E1E3004E9273 /* IobHistory.swift */; };
-		8FA475260A697F87BCECA748 /* OrefPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCEB19A6ED03C5248D45FB0 /* OrefPipeline.swift */; };
-		924690824100C5FBC168254A /* InsulinSensitivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382C133625F13A1E00715CE1 /* InsulinSensitivities.swift */; };
-		9EA1A4ADFA9C59E36221607F /* ComputedInsulinSensitivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2AD2D4AEA6600CE213C /* ComputedInsulinSensitivities.swift */; };
-		A0AB32D8C5DA0E7444CE7430 /* BolusCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9D6A065662BC1B46E82744 /* BolusCalculator.swift */; };
-		A1A0522DB0DC2D4E5BD462CB /* OmnipodKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B6E925122EB3932A0076D719 /* OmnipodKit.framework */; };
-		A25B789D062D930624D4B9F7 /* Targets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2962D4AEA3C00CE213C /* Targets.swift */; };
-		A6538168525A463D63710A0A /* DosingEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAE876D2E47F12900FCA8D2 /* DosingEngine.swift */; };
-		ACDF411A2ED46D508AE1730F /* CarbsEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38D0B3D825EC07C400CB6E88 /* CarbsEntry.swift */; };
-		AD142859E4898BC9B97D4FAC /* Determination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 583684072BD195A700070A60 /* Determination.swift */; };
-		B3AC54122218A0D2BB8E1D96 /* BolusCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9D6A065662BC1B46E82744 /* BolusCalculator.swift */; };
-		B84250A5F2DB33AE12F1CD03 /* ProfileError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2942D4AEA3C00CE213C /* ProfileError.swift */; };
-		BEFF8624F9C614B466DF20B6 /* TempTargetCalculations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49239B422EEA27AD00469145 /* TempTargetCalculations.swift */; };
-		C59BB00A1EAD1BA9C3229ECF /* ForecastGenerator+Forecasts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30B9CD2E062AA300DA677C /* ForecastGenerator+Forecasts.swift */; };
-		C61BF93A63804BE071D04789 /* UntetheredTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34245E04814390E7536BC5D /* UntetheredTests.swift */; };
-		E1CE51203B075418C45B20C3 /* UntetheredProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 858CC9F6032DBF6F4F7F7262 /* UntetheredProtocolTests.swift */; };
-		336BF83AC46756579D7DDFFA /* UntetheredPumpHistoryParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C9D3742188075FAB6535FDF /* UntetheredPumpHistoryParityTests.swift */; };
-		DD5FE13409741BDD93B7EFCC /* UntetheredParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28235655C8A6621A69BAAB68 /* UntetheredParityTests.swift */; };
-		C8B418741996FD85E05FBD86 /* String+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38E98A3625F5509500C0CED0 /* String+Extensions.swift */; };
-		C8E03AC9821A5AD6C3E2389E /* DoubleApproximateMatching.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5F45B52D6A239000F70982 /* DoubleApproximateMatching.swift */; };
-		CB3DBDBC1D06884B40C7BD0F /* Basal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2912D4AEA3C00CE213C /* Basal.swift */; };
-		CC832AEC357717199C9F22E3 /* UntetheredWatchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 039044F1D8050D3841425B70 /* UntetheredWatchViews.swift */; };
-		CD309632375A21F9F42F0B4F /* Profile+TherapySettingGetter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30BA112E07763E00DA677C /* Profile+TherapySettingGetter.swift */; };
-		CD3E39A4847F26816F0D87C7 /* JSONBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD1EA2D4912A600CE213C /* JSONBridge.swift */; };
-		D5AFC61DDE67CE41E7CE9695 /* TimeExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C322D68E233004E9273 /* TimeExtensions.swift */; };
-		D7F94EBB08BEE64DFA53800A /* Decimal+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3871F39E25ED895A0013ECB5 /* Decimal+Extensions.swift */; };
-		D88E1BC6C8A1D2BFB8AA51BA /* IobCalculation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C5C242D68E1E3004E9273 /* IobCalculation.swift */; };
-		DB4D4634567688BF82084FAF /* ForecastGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD30B9C92E062A3300DA677C /* ForecastGenerator.swift */; };
-		DEE8294C639B8A920F14949B /* AutosensError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF424C62DF480550017CFD9 /* AutosensError.swift */; };
-		E00D940D746ED9458F4711A7 /* RileyLinkBLEKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3818AA55274C26A300843DB3 /* RileyLinkBLEKit.framework */; };
-		E361BB27C4BAB2DDF1E451DC /* ComputedBGTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2A72D4AEA6600CE213C /* ComputedBGTargets.swift */; };
-		E41D1BAC36231103A06AF324 /* TrioCustomOrefVariables.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1935363F28496F7D001E0B16 /* TrioCustomOrefVariables.swift */; };
-		EAB60535CE1FDC59AFC38597 /* Preferences+DosingMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD6B7CB32C7B71F700B75031 /* Preferences+DosingMode.swift */; };
-		EAEF5FE75E7327F3862B8696 /* UntetheredWatchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4E50D79109E81DBA4462C8 /* UntetheredWatchManager.swift */; };
-		EB04F8C820959AC970760B7B /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3895E4C525B9E00D00214B37 /* Preferences.swift */; };
-		F1D0055E9AB80DD61A194048 /* IOBEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38887CCD25F5725200944304 /* IOBEntry.swift */; };
-		F642C750AE3685E320B99D4E /* TempTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3871F39B25ED892B0013ECB5 /* TempTarget.swift */; };
-		F706371F56FB551EC8600342 /* UntetheredSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61789ED90A7D300F20DD6D50 /* UntetheredSession.swift */; };
-		FF8D3DEB082D095AAD0F4EFD /* Carbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5CD2922D4AEA3C00CE213C /* Carbs.swift */; };
-		ECFBBF00FA1E2B41520E35E1 /* GlucoseSmoothing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B448CF467188976CDCE24F8E /* GlucoseSmoothing.swift */; };
-		82D99A740442FA92910A2962 /* GlucoseSmoothing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B448CF467188976CDCE24F8E /* GlucoseSmoothing.swift */; };
-		FB577530C9B3657AC5E8A6C3 /* TDDCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB460F337DA644C5F2D601E8 /* TDDCalculator.swift */; };
-		09DD4E09B62591AF9B6CE1A9 /* TDDCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB460F337DA644C5F2D601E8 /* TDDCalculator.swift */; };
-		B5F098A2A8F58AF5F19BF8F8 /* ScheduledBasalInference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11AC0DE00000000000000B /* ScheduledBasalInference.swift */; };
-		D359FE186C1ABD15FE6244C1 /* CryptoSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 1734161747FAD0C7802255FC /* CryptoSwift */; };
-		A7F29D1C31622C109DEE6EF9 /* DynamicGlucoseColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD940BAB2CA75889000830A5 /* DynamicGlucoseColor.swift */; };
-		E03DADCB05E495CFB7B5CEA8 /* GlucoseColorScheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD940BA92CA7585D000830A5 /* GlucoseColorScheme.swift */; };
-		8D88DED1CEE4D2609CB2063B /* StartUntetheredIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 898B03E37D7CA6944AA033F9 /* StartUntetheredIntent.swift */; };
 		CA0924000000000000000002 /* GRICalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0924000000000000000001 /* GRICalculator.swift */; };
 		CA0924000000000000000004 /* GRIView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0924000000000000000003 /* GRIView.swift */; };
 		CA0924000000000000000006 /* GRICalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0924000000000000000005 /* GRICalculatorTests.swift */; };
-		D7C0FFEE0000000000000002 /* AlgorithmState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000001 /* AlgorithmState.swift */; };
-		D7C0FFEE0000000000000004 /* AuthChallengeRxMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000003 /* AuthChallengeRxMessage.swift */; };
-		D7C0FFEE0000000000000006 /* BluetoothServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000005 /* BluetoothServices.swift */; };
-		D7C0FFEE0000000000000008 /* CBPeripheral.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000007 /* CBPeripheral.swift */; };
-		D7C0FFEE000000000000000A /* Data.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000009 /* Data.swift */; };
-		D7C0FFEE000000000000000C /* G7AES.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE000000000000000B /* G7AES.swift */; };
-		D7C0FFEE000000000000000E /* G7Authenticator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE000000000000000D /* G7Authenticator.swift */; };
-		D7C0FFEE0000000000000010 /* G7BigUInt.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE000000000000000F /* G7BigUInt.swift */; };
-		D7C0FFEE0000000000000012 /* G7BluetoothManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000011 /* G7BluetoothManager.swift */; };
-		D7C0FFEE0000000000000014 /* G7ChallengeSigner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000013 /* G7ChallengeSigner.swift */; };
-		D7C0FFEE0000000000000016 /* G7DexcomCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000015 /* G7DexcomCredentials.swift */; };
-		D7C0FFEE0000000000000018 /* G7DisplayType.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000017 /* G7DisplayType.swift */; };
-		D7C0FFEE000000000000001A /* G7JPAKE.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000019 /* G7JPAKE.swift */; };
-		D7C0FFEE000000000000001C /* G7Opcode.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE000000000000001B /* G7Opcode.swift */; };
-		D7C0FFEE000000000000001E /* G7P256.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE000000000000001D /* G7P256.swift */; };
-		D7C0FFEE0000000000000020 /* G7P256Field.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE000000000000001F /* G7P256Field.swift */; };
-		D7C0FFEE0000000000000022 /* G7PCert.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000021 /* G7PCert.swift */; };
-		D7C0FFEE0000000000000024 /* G7PeripheralManager+Handshake.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000023 /* G7PeripheralManager+Handshake.swift */; };
-		D7C0FFEE0000000000000026 /* G7PeripheralManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000025 /* G7PeripheralManager.swift */; };
-		D7C0FFEE0000000000000028 /* G7SensorIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000027 /* G7SensorIdentity.swift */; };
-		D7C0FFEE000000000000002A /* G7WatchAcquisition.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000029 /* G7WatchAcquisition.swift */; };
-		D7C0FFEE000000000000002E /* Locked.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE000000000000002D /* Locked.swift */; };
-		D7C0FFEE0000000000000030 /* OSLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE000000000000002F /* OSLog.swift */; };
-		D7C0FFEE0000000000000032 /* SensorMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000031 /* SensorMessage.swift */; };
-		D7C0FFEE0000000000000034 /* TimeInterval.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000033 /* TimeInterval.swift */; };
-		D7C0FFEE0000000000000038 /* WatchG7Messages.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000037 /* WatchG7Messages.swift */; };
-		D7C0FFEE000000000000003A /* WatchG7Reader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE0000000000000039 /* WatchG7Reader.swift */; };
-		D7C0FFEE000000000000003C /* WatchG7Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE000000000000003B /* WatchG7Session.swift */; };
-		D7C0FFEE000000000000003E /* WatchG7View.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C0FFEE000000000000003D /* WatchG7View.swift */; };
-		6D58D168F03780DA23CB2E52 /* QuickPickTreatmentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7DA23B64976670AC36D9E84 /* QuickPickTreatmentsTests.swift */; };
 		FF42480CF46A31D00C817D8C /* WatchLogEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5D79872B74ADDBDD11682D0 /* WatchLogEntry.swift */; };
 		5A0A11000000000000000201 /* SettingsAnalysisModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0A11000000000000000101 /* SettingsAnalysisModels.swift */; };
 		5A0A11000000000000000202 /* SettingsAnalysisEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0A11000000000000000102 /* SettingsAnalysisEngine.swift */; };
@@ -1462,6 +1454,16 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5B483041582C127672C14965 /* WatchSensorDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchSensorDetailsView.swift; path = "Trio Watch App Extension/Devices/WatchSensorDetailsView.swift"; sourceTree = SOURCE_ROOT; };
+		041E6BC39592BC67C17C5668 /* RetiredReaderCentral.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RetiredReaderCentral.swift; path = "Trio Watch App Extension/Devices/RetiredReaderCentral.swift"; sourceTree = SOURCE_ROOT; };
+		5947E3927E20761845D01EF4 /* WatchSensorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchSensorView.swift; path = "Trio Watch App Extension/Devices/WatchSensorView.swift"; sourceTree = SOURCE_ROOT; };
+		8EA1CD4582BCBB1BAD3B4B16 /* WatchPhoneSigns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchPhoneSigns.swift; path = "Trio Watch App Extension/State/WatchPhoneSigns.swift"; sourceTree = SOURCE_ROOT; };
+		16132DBB6036BA76209A305A /* WatchAlarms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchAlarms.swift; path = "Trio Watch App Extension/Alarms/WatchAlarms.swift"; sourceTree = SOURCE_ROOT; };
+		3D4C45A50BAC7D10420D2FC3 /* ComplicationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ComplicationState.swift; path = "Trio Watch App Extension/ComplicationState.swift"; sourceTree = SOURCE_ROOT; };
+		723767D9B94FD9EB3147FB02 /* ComplicationViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ComplicationViews.swift; path = "Trio Watch App Extension/ComplicationViews.swift"; sourceTree = SOURCE_ROOT; };
+		3F8E81BA8DA7D2F8E2B9CBE6 /* WatchCGMHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchCGMHost.swift; path = "Trio Watch App Extension/Devices/WatchCGMHost.swift"; sourceTree = SOURCE_ROOT; };
+		BF68432E5378E0C88DAAD65F /* WatchDeviceManagers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchDeviceManagers.swift; path = "Trio Watch App Extension/Devices/WatchDeviceManagers.swift"; sourceTree = SOURCE_ROOT; };
+		BF9478E349DC2A7A06A77EDF /* WatchComplicationValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchComplicationValue.swift; path = "Trio/Sources/Models/WatchComplicationValue.swift"; sourceTree = SOURCE_ROOT; };
 		4827A4B7DD2D3BFD529DE267 /* TherapyProfileRemoteValuesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TherapyProfileRemoteValuesTests.swift; sourceTree = "<group>"; };
 		1042483A35E77F38E714A9C2 /* TrioRemoteControlProfileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrioRemoteControlProfileTests.swift; sourceTree = "<group>"; };
 		35347DB1DA2F240DA37B5571 /* TrioRemoteControl+Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrioRemoteControl+Profile.swift"; sourceTree = "<group>"; };
@@ -1497,6 +1499,8 @@
 		0669F3EC1F8E65B633A86062 /* ScheduledProfileSwitchStored+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScheduledProfileSwitchStored+CoreDataClass.swift"; sourceTree = "<group>"; };
 		D55D7250C668CF0271872F1B /* TherapyProfileSwitchStored+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TherapyProfileSwitchStored+CoreDataProperties.swift"; sourceTree = "<group>"; };
 		5E0499D9EBA46A6FFE262D30 /* TherapyProfileSwitchStored+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TherapyProfileSwitchStored+CoreDataClass.swift"; sourceTree = "<group>"; };
+		71A58E19DE23455CB842C50C /* CGMSensorStateLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGMSensorStateLogTests.swift; sourceTree = "<group>"; };
+		6EFF860E684B4C9488D438DD /* NightscoutImportRoundTripTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutImportRoundTripTests.swift; sourceTree = "<group>"; };
 		5C7EA1FA38A1728182C949F4 /* PumpStatusStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PumpStatusStorageTests.swift; sourceTree = "<group>"; };
 		A0E3EA2038BADFBCBC8801A4 /* PumpStatusStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PumpStatusStorage.swift; sourceTree = "<group>"; };
 		1EE4D8D4BA1BD69A89CA1C13 /* PumpStatusStored+helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PumpStatusStored+helper.swift"; sourceTree = "<group>"; };
@@ -1505,6 +1509,7 @@
 		03B15F4A3077CD4B00DFEBE4 /* SyaiKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = SyaiKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		03B15F4C3077CD5400DFEBE4 /* SyaiKitUI.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = SyaiKitUI.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A1E8522E7684C6AA742F6E4 /* HomeStateModel+QuickPickTreatments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeStateModel+QuickPickTreatments.swift"; sourceTree = "<group>"; };
+		0E30588AFFF04042B9F5AC30 /* GlucoseDistributionByDayPDFChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseDistributionByDayPDFChart.swift; sourceTree = "<group>"; };
 		0CCB6F0602E069F5B4F83EDC /* SensitiveValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveValues.swift; sourceTree = "<group>"; };
 		0F0205BEC3117B5D00022C30 /* LogRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogRecord.swift; sourceTree = "<group>"; };
 		10E61A0885164081B57C357C /* NightscoutUploadSerializer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutUploadSerializer.swift; sourceTree = "<group>"; };
@@ -1553,12 +1558,14 @@
 		1C3084B00ADBA601CDBA8AB7 /* LogRetentionPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogRetentionPolicy.swift; sourceTree = "<group>"; };
 		1DB223ADEDD0EB920F7BC209 /* AppLogStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogStoreTests.swift; sourceTree = "<group>"; };
 		223EC0494F55A91E3EA69EF4 /* TreatmentsStateModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TreatmentsStateModel.swift; sourceTree = "<group>"; };
-		24AF0AA0328EA5E4016BD4D6 /* LaunchID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchID.swift; sourceTree = "<group>"; };
-		258BD00B3EAADF1A62EFC884 /* LoggingRobustnessStressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggingRobustnessStressTests.swift; sourceTree = "<group>"; };
-		260A8D718D2B6656B925FD08 /* DeviceLogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceLogStore.swift; sourceTree = "<group>"; };
+		227961C75B8B4E9793CB4BFA /* InsulinTDDPDFChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsulinTDDPDFChart.swift; sourceTree = "<group>"; };
+		29D88CA823E44925B05569EE /* MealsPDFChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealsPDFChart.swift; sourceTree = "<group>"; };
 		2AD22C985B79A2F0D2EA3D9D /* PumpConfigRootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PumpConfigRootView.swift; sourceTree = "<group>"; };
 		2EEC5C2927FA4C5DA61A1A40 /* QuickPickTreatmentsConfigProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickPickTreatmentsConfigProvider.swift; sourceTree = "<group>"; };
 		2F2A13DF0EDEEEDC4106AA2A /* NightscoutConfigDataFlow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NightscoutConfigDataFlow.swift; sourceTree = "<group>"; };
+		24AF0AA0328EA5E4016BD4D6 /* LaunchID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchID.swift; sourceTree = "<group>"; };
+		258BD00B3EAADF1A62EFC884 /* LoggingRobustnessStressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggingRobustnessStressTests.swift; sourceTree = "<group>"; };
+		260A8D718D2B6656B925FD08 /* DeviceLogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceLogStore.swift; sourceTree = "<group>"; };
 		366F24AC292DBC7BC55CF196 /* LogFileWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogFileWriter.swift; sourceTree = "<group>"; };
 		36C58322FF6CEE8F65D151DD /* ReportScreenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportScreenshot.swift; sourceTree = "<group>"; };
 		36F58DDD71F0E795464FA3F0 /* TargetsEditorStateModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TargetsEditorStateModel.swift; sourceTree = "<group>"; };
@@ -1655,7 +1662,6 @@
 		38AEE75625F0F18E0013F05B /* CarbsStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarbsStorage.swift; sourceTree = "<group>"; };
 		39062D177D83C69CAFC9B2AC /* AppLogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogStore.swift; sourceTree = "<group>"; };
 		3A2F107674CF1D9C0A2A9ACF /* CarbEntryMutationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarbEntryMutationService.swift; sourceTree = "<group>"; };
-		38B4F3AE25E2979F00E76A18 /* IndexedCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndexedCollection.swift; sourceTree = "<group>"; };
 		38B4F3C225E2A20B00E76A18 /* PumpSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PumpSetupView.swift; sourceTree = "<group>"; };
 		38B4F3C525E5017E00E76A18 /* NotificationCenter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotificationCenter.swift; sourceTree = "<group>"; };
 		38B4F3C825E502E100E76A18 /* SwiftNotificationCenter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SwiftNotificationCenter.swift; sourceTree = "<group>"; };
@@ -1705,6 +1711,7 @@
 		38FCF3FC25E997A80078B0D1 /* PumpHistoryStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PumpHistoryStorage.swift; sourceTree = "<group>"; };
 		38FE826925CC82DB001FF17A /* NetworkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkService.swift; sourceTree = "<group>"; };
 		38FE826C25CC8461001FF17A /* NightscoutAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutAPI.swift; sourceTree = "<group>"; };
+		48B984A2B4544B0A20B297C9 /* NightscoutObjectIdStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutObjectIdStore.swift; sourceTree = "<group>"; };
 		38FEF3F92737E42000574A46 /* BaseStateModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseStateModel.swift; sourceTree = "<group>"; };
 		38FEF3FB2737E53800574A46 /* MainStateModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainStateModel.swift; sourceTree = "<group>"; };
 		38FEF3FD2738083E00574A46 /* CGMSettingsProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CGMSettingsProvider.swift; sourceTree = "<group>"; };
@@ -1790,6 +1797,7 @@
 		3BC07D6E3017B830004F96AF /* DecimalExtensions+SwiftUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DecimalExtensions+SwiftUI.swift"; sourceTree = "<group>"; };
 		3BC26E542D7418830066ACD6 /* IobSuspendTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IobSuspendTests.swift; sourceTree = "<group>"; };
 		3BCA5F7B2DC7B15400A7EAC7 /* pumphistory-with-external.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "pumphistory-with-external.json"; sourceTree = "<group>"; };
+		3BCB1C4B675D4B39BA0DAF8D /* ReportChartType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportChartType.swift; sourceTree = "<group>"; };
 		3BCE75B22D4B38A0009E9453 /* InsulinSensitivities+Convert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InsulinSensitivities+Convert.swift"; sourceTree = "<group>"; };
 		3BCE75B42D4B3917009E9453 /* Decimal+rounding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Decimal+rounding.swift"; sourceTree = "<group>"; };
 		3BD6CE252DC24CFD00FA0472 /* pumphistory-24h-zoned.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "pumphistory-24h-zoned.json"; sourceTree = "<group>"; };
@@ -1872,6 +1880,7 @@
 		5E12FE0E2EBC0000000000A1 /* LibreLoop.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = LibreLoop.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5E12FE0E2EBC0000000000A2 /* LibreLoopUI.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = LibreLoopUI.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		60744C3E9BB3652895C908CC /* HistoryProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HistoryProvider.swift; sourceTree = "<group>"; };
+		610AA4C16F7145C0B6FC0147 /* InsulinBolusPDFChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsulinBolusPDFChart.swift; sourceTree = "<group>"; };
 		64AA5E04A2761F6EEA6568E1 /* CarbRatioEditorStateModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CarbRatioEditorStateModel.swift; sourceTree = "<group>"; };
 		65070A322BFDCB83006F213F /* TidepoolStartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TidepoolStartView.swift; sourceTree = "<group>"; };
 		67F94DD2853CF42BA4E30616 /* BasalProfileEditorDataFlow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BasalProfileEditorDataFlow.swift; sourceTree = "<group>"; };
@@ -1903,7 +1912,33 @@
 		C7CD10D0FB58F483687CC48D /* ReportSubmitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportSubmitter.swift; sourceTree = "<group>"; };
 		CAF80D3953C10DCDF5D80C27 /* LogExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogExportTests.swift; sourceTree = "<group>"; };
 		CD6672C97F2AB74125F46DD5 /* LiveActivitySimpleWidgetConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivitySimpleWidgetConfiguration.swift; sourceTree = "<group>"; };
+		039044F1D8050D3841425B70 /* UntetheredWatchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredWatchViews.swift; sourceTree = "<group>"; };
+		14C973E733E528B7A9E70D90 /* UntetheredRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredRecord.swift; sourceTree = "<group>"; };
+		7A1E00D1C0FFEE0000000011 /* UntetheredNightscout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredNightscout.swift; sourceTree = "<group>"; };
+		7A1E00D1C0FFEE0000000014 /* WatchNightscoutUploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchNightscoutUploader.swift; sourceTree = "<group>"; };
+		1FCEB19A6ED03C5248D45FB0 /* OrefPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrefPipeline.swift; sourceTree = "<group>"; };
+		2574DA85B1E2B0640CA5D1B4 /* UntetheredPhoneManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredPhoneManager.swift; sourceTree = "<group>"; };
+		307F95E02AD95DB27D3A0263 /* UntetheredViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredViews.swift; sourceTree = "<group>"; };
+		46503E57F74FC1CCF19C1FAD /* UntetheredStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredStore.swift; sourceTree = "<group>"; };
+		4D4E50D79109E81DBA4462C8 /* UntetheredWatchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredWatchManager.swift; sourceTree = "<group>"; };
+		51097A648B5FA6D3210B0D14 /* AlgorithmLoggingShim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlgorithmLoggingShim.swift; sourceTree = "<group>"; };
+		5D9D6A065662BC1B46E82744 /* BolusCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BolusCalculator.swift; sourceTree = "<group>"; };
+		61789ED90A7D300F20DD6D50 /* UntetheredSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredSession.swift; sourceTree = "<group>"; };
+		7A1E00D1C0FFEE0000000001 /* UntetheredPhoneState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredPhoneState.swift; sourceTree = "<group>"; };
+		71217E2B7E28E30291910EDF /* UntetheredDeviceManagers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = UntetheredDeviceManagers.swift; path = "Trio Watch App Extension/Untethered/UntetheredDeviceManagers.swift"; sourceTree = SOURCE_ROOT; };
+		A815925DB49E34B07E469B9A /* UntetheredAudit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredAudit.swift; sourceTree = "<group>"; };
+		7C393F93D669F4F89FA5ADCA /* UntetheredAlgorithm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredAlgorithm.swift; sourceTree = "<group>"; };
+		B34245E04814390E7536BC5D /* UntetheredTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredTests.swift; sourceTree = "<group>"; };
+		1C59A7740855000158B02F77 /* UntetheredProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredProtocolTests.swift; sourceTree = "<group>"; };
+		6C9D3742188075FAB6535FDF /* UntetheredPumpHistoryParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredPumpHistoryParityTests.swift; sourceTree = "<group>"; };
+		28235655C8A6621A69BAAB68 /* UntetheredParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredParityTests.swift; sourceTree = "<group>"; };
+		D5ED52A29E0C748FDC7625AA /* UntetheredMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredMessage.swift; sourceTree = "<group>"; };
+		F8535A7C77C96A85512D5319 /* UntetheredWatchManager+Loop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UntetheredWatchManager+Loop.swift"; sourceTree = "<group>"; };
+		B448CF467188976CDCE24F8E /* GlucoseSmoothing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseSmoothing.swift; sourceTree = "<group>"; };
+		CB460F337DA644C5F2D601E8 /* TDDCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TDDCalculator.swift; sourceTree = "<group>"; };
+		898B03E37D7CA6944AA033F9 /* StartUntetheredIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartUntetheredIntent.swift; sourceTree = "<group>"; };
 		71D44AAA2CA5F5EA0036EE9E /* AlertPermissionsChecker.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AlertPermissionsChecker.swift; sourceTree = "<group>"; };
+		73955E4A9E02D75D56359D21 /* AlertColdStartReplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertColdStartReplay.swift; sourceTree = "<group>"; };
 		79BDA519C9B890FD9A5DFCF3 /* ISFEditorDataFlow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ISFEditorDataFlow.swift; sourceTree = "<group>"; };
 		7A11AC0DE000000000000006 /* HomeRootView+Refresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeRootView+Refresh.swift"; sourceTree = "<group>"; };
 		7A11AC0DE000000000000009 /* PumpEventFinalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PumpEventFinalizationTests.swift; sourceTree = "<group>"; };
@@ -1928,6 +1963,7 @@
 		8A54068ABDAE4898B243DF14 /* QuickPickTreatmentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickPickTreatmentsView.swift; sourceTree = "<group>"; };
 		8A9134292D63D9A1007F8874 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		8A91342B2D63D9A2007F8874 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		8E6B0D72EF99686C1469EC17 /* HomeRootView+Refresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeRootView+Refresh.swift"; sourceTree = "<group>"; };
 		91711E7CA54747EFAD6540EE /* QuickPickTreatmentsConfigStateModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickPickTreatmentsConfigStateModel.swift; sourceTree = "<group>"; };
 		920DDB21E5D0EB813197500D /* ConfigEditorRootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConfigEditorRootView.swift; sourceTree = "<group>"; };
 		9455FA2D92E77A6C4AFED8A3 /* HistoryStateModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HistoryStateModel.swift; sourceTree = "<group>"; };
@@ -1946,17 +1982,17 @@
 		B015AFF12E600000000D7351 /* AdjustmentManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustmentManager.swift; sourceTree = "<group>"; };
 		B015AFF42E600000000D7351 /* AdjustmentManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustmentManagerTests.swift; sourceTree = "<group>"; };
 		B3919BBB515547118D684CA2 /* SettingsSearchTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsSearchTests.swift; sourceTree = "<group>"; };
-		B3919BBB515547118D684CB2 /* DosingModeMigrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DosingModeMigrationTests.swift; sourceTree = "<group>"; };
-		B3919BBB515547118D684CC2 /* MaxIOBSuggestionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MaxIOBSuggestionTests.swift; sourceTree = "<group>"; };
-		AE2DC7144FFD427B96B8A2B8 /* PumpStatusSuspendTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PumpStatusSuspendTests.swift; sourceTree = "<group>"; };
-		B3919BBB515547118D684CD2 /* LoopIndicatorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LoopIndicatorTests.swift; sourceTree = "<group>"; };
-		B3919BBB515547118D684CE2 /* DosingModeClampTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DosingModeClampTests.swift; sourceTree = "<group>"; };
-		D5E1A7C30000000000000001 /* DeterminationEnactmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeterminationEnactmentTests.swift; sourceTree = "<group>"; };
 		B3919BBB515547118D684CF2 /* AlgorithmSuggestedBolusTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlgorithmSuggestedBolusTests.swift; sourceTree = "<group>"; };
+		B3919BBB515547118D684CE2 /* DosingModeClampTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DosingModeClampTests.swift; sourceTree = "<group>"; };
+		B3919BBB515547118D684CD2 /* LoopIndicatorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LoopIndicatorTests.swift; sourceTree = "<group>"; };
+		B3919BBB515547118D684CC2 /* MaxIOBSuggestionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MaxIOBSuggestionTests.swift; sourceTree = "<group>"; };
+		B3919BBB515547118D684CB2 /* DosingModeMigrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DosingModeMigrationTests.swift; sourceTree = "<group>"; };
+		AE2DC7144FFD427B96B8A2B8 /* PumpStatusSuspendTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PumpStatusSuspendTests.swift; sourceTree = "<group>"; };
+		D5E1A7C30000000000000001 /* DeterminationEnactmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeterminationEnactmentTests.swift; sourceTree = "<group>"; };
 		B6E925122EB3932A0076D719 /* OmnipodKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = OmnipodKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		B9B5C0607505A38F256BF99A /* CGMSettingsDataFlow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CGMSettingsDataFlow.swift; sourceTree = "<group>"; };
 		BA49538D56989D8DA6FCF538 /* TargetsEditorDataFlow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TargetsEditorDataFlow.swift; sourceTree = "<group>"; };
-		BD04ECCD2D299522008C5FEB /* BolusProgressOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BolusProgressOverlay.swift; sourceTree = "<group>"; };
+		BD04ECCD2D299522008C5FEB /* BolusProgressOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BolusProgressOverlay.swift; path = "Trio Watch App Extension/Views/Treatments/BolusProgressOverlay.swift"; sourceTree = SOURCE_ROOT; };
 		BD0B2EF22C5998E600B3298F /* MealPresetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPresetView.swift; sourceTree = "<group>"; };
 		BD10516C2DA986DC007C6D89 /* PulsingLogoAnimation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulsingLogoAnimation.swift; sourceTree = "<group>"; };
 		BD1179212F4E22C100F90001 /* TrioAlertManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrioAlertManager.swift; sourceTree = "<group>"; };
@@ -2130,10 +2166,6 @@
 		E02611957B2F410C8B666FEA /* StatPDFReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatPDFReportView.swift; sourceTree = "<group>"; };
 		E7B93730071F48FBBB14BD54 /* StatExportMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatExportMenuView.swift; sourceTree = "<group>"; };
 		0865B3A9AD5E4C11972DEE8E /* GlucosePercentileByDayPDFChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucosePercentileByDayPDFChart.swift; sourceTree = "<group>"; };
-		0E30588AFFF04042B9F5AC30 /* GlucoseDistributionByDayPDFChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseDistributionByDayPDFChart.swift; sourceTree = "<group>"; };
-		227961C75B8B4E9793CB4BFA /* InsulinTDDPDFChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsulinTDDPDFChart.swift; sourceTree = "<group>"; };
-		610AA4C16F7145C0B6FC0147 /* InsulinBolusPDFChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsulinBolusPDFChart.swift; sourceTree = "<group>"; };
-		29D88CA823E44925B05569EE /* MealsPDFChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealsPDFChart.swift; sourceTree = "<group>"; };
 		7FCCC475E3AC4B4CABA4234D /* TherapySchedulePDFContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TherapySchedulePDFContent.swift; sourceTree = "<group>"; };
 		BD249D8D2D42FC3600412DEB /* LoopBarChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopBarChartView.swift; sourceTree = "<group>"; };
 		BD249D8F2D42FC4300412DEB /* MealStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealStatsView.swift; sourceTree = "<group>"; };
@@ -2145,7 +2177,6 @@
 		BD249D9C2D42FCF300412DEB /* MealStatsSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealStatsSetup.swift; sourceTree = "<group>"; };
 		BD249D9E2D42FD0200412DEB /* StackedChartSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StackedChartSetup.swift; sourceTree = "<group>"; };
 		F1718DA686EA4E8F87B0A729 /* ExportSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportSetup.swift; sourceTree = "<group>"; };
-		3BCB1C4B675D4B39BA0DAF8D /* ReportChartType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportChartType.swift; sourceTree = "<group>"; };
 		CDC22EFD3F0E4C368F84B116 /* PDFReportContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFReportContent.swift; sourceTree = "<group>"; };
 		C40E9F8C6CEB4A308060A821 /* ReportPresetSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportPresetSetup.swift; sourceTree = "<group>"; };
 		BD249DA02D42FD1000412DEB /* TDDSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TDDSetup.swift; sourceTree = "<group>"; };
@@ -2168,13 +2199,13 @@
 		BD4E1A792D3681AD00D21626 /* GlucoseTargetSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseTargetSetup.swift; sourceTree = "<group>"; };
 		BD4E1A7B2D3686D400D21626 /* StartEndMarkerSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartEndMarkerSetup.swift; sourceTree = "<group>"; };
 		BD4ED4FC2CF9D5E8000EDC9C /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
-		BD54A9582D27FB6A00F9C1EE /* OverridePresetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverridePresetsView.swift; sourceTree = "<group>"; };
+		BD54A9582D27FB6A00F9C1EE /* OverridePresetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OverridePresetsView.swift; path = "Trio Watch App Extension/Views/Treatments/OverridePresetsView.swift"; sourceTree = SOURCE_ROOT; };
 		BD54A95A2D28087700F9C1EE /* OverridePresetWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverridePresetWatch.swift; sourceTree = "<group>"; };
-		BD54A9702D281A7A00F9C1EE /* TempTargetPresetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempTargetPresetsView.swift; sourceTree = "<group>"; };
+		BD54A9702D281A7A00F9C1EE /* TempTargetPresetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TempTargetPresetsView.swift; path = "Trio Watch App Extension/Views/Treatments/TempTargetPresetsView.swift"; sourceTree = SOURCE_ROOT; };
 		A1A0EDA730974FFF0028A032 /* GlucoseFormattingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseFormattingTests.swift; sourceTree = "<group>"; };
 		A1EF5D9A309CEF01007282CC /* DurationFormattingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DurationFormattingTests.swift; sourceTree = "<group>"; };
 		A1A0EDF43097CE470028A032 /* PercentFormattingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PercentFormattingTests.swift; sourceTree = "<group>"; };
-		A1B2C3D40F00000000000001 /* AlarmSnoozeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmSnoozeView.swift; sourceTree = "<group>"; };
+		A1B2C3D40F00000000000001 /* AlarmSnoozeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AlarmSnoozeView.swift; path = "Trio Watch App Extension/Views/Alarms/AlarmSnoozeView.swift"; sourceTree = SOURCE_ROOT; };
 		A1B2C3D40F00000000000011 /* PeripheralsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeripheralsView.swift; sourceTree = "<group>"; };
 		BD54A9722D281A9C00F9C1EE /* TempTargetPresetWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempTargetPresetWatch.swift; sourceTree = "<group>"; };
 		BD6EB2D52C7D049B0086BBB6 /* LiveActivityWidgetConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityWidgetConfiguration.swift; sourceTree = "<group>"; };
@@ -2203,15 +2234,15 @@
 		CD1235A000000000000000F1 /* TidepoolUploadSerializerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TidepoolUploadSerializerTests.swift; sourceTree = "<group>"; };
 		CE1425A000000000000000A1 /* CarbsEntryLoopKitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarbsEntryLoopKitTests.swift; sourceTree = "<group>"; };
 		BDA25EE32D260CCF00035F34 /* AppleWatchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleWatchManager.swift; sourceTree = "<group>"; };
-		BDA25EE52D260D5800035F34 /* WatchState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchState.swift; sourceTree = "<group>"; };
+		BDA25EE52D260D5800035F34 /* WatchState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchState.swift; path = "Trio Watch App Extension/State/WatchState.swift"; sourceTree = SOURCE_ROOT; };
 		BDA25EFC2D261BF200035F34 /* WatchState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchState.swift; sourceTree = "<group>"; };
-		BDA25F1B2D26BD0300035F34 /* TrendShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendShape.swift; sourceTree = "<group>"; };
-		BDA25F1D2D26D5D800035F34 /* GlucoseChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseChartView.swift; sourceTree = "<group>"; };
-		BDA25F1F2D26D5FB00035F34 /* CarbsInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarbsInputView.swift; sourceTree = "<group>"; };
-		BDA25F212D26D62200035F34 /* BolusInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BolusInputView.swift; sourceTree = "<group>"; };
+		BDA25F1B2D26BD0300035F34 /* TrendShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TrendShape.swift; path = "Trio Watch App Extension/Views/Glucose/TrendShape.swift"; sourceTree = SOURCE_ROOT; };
+		BDA25F1D2D26D5D800035F34 /* GlucoseChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlucoseChartView.swift; path = "Trio Watch App Extension/Views/Glucose/GlucoseChartView.swift"; sourceTree = SOURCE_ROOT; };
+		BDA25F1F2D26D5FB00035F34 /* CarbsInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CarbsInputView.swift; path = "Trio Watch App Extension/Views/Treatments/CarbsInputView.swift"; sourceTree = SOURCE_ROOT; };
+		BDA25F212D26D62200035F34 /* BolusInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BolusInputView.swift; path = "Trio Watch App Extension/Views/Treatments/BolusInputView.swift"; sourceTree = SOURCE_ROOT; };
 		BDA6CC872CAF219800F942F9 /* TempTargetSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempTargetSetup.swift; sourceTree = "<group>"; };
 		BDA7593D2D37CFC000E649A4 /* CarbEntryEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarbEntryEditorView.swift; sourceTree = "<group>"; };
-		BDAE3FFF2D372BA8009C12B1 /* WatchState+Requests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchState+Requests.swift"; sourceTree = "<group>"; };
+		BDAE3FFF2D372BA8009C12B1 /* WatchState+Requests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchState+Requests.swift"; path = "Trio Watch App Extension/State/WatchState+Requests.swift"; sourceTree = SOURCE_ROOT; };
 		BDB3C1182C03DD1000CEEAA1 /* UserDefaultsExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsExtension.swift; sourceTree = "<group>"; };
 		BDB899872C564509006F3298 /* ForecastChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastChart.swift; sourceTree = "<group>"; };
 		BDB899892C565D0B006F3298 /* CarbsGlucose+helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CarbsGlucose+helper.swift"; sourceTree = "<group>"; };
@@ -2238,8 +2269,8 @@
 		BDFF797C2D25AA870016C40C /* Trio Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Trio Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BDFF798B2D25AA890016C40C /* Trio Watch AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Trio Watch AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BDFF7A832D25F97D0016C40C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		BDFF7A842D25F97D0016C40C /* TrioMainWatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrioMainWatchView.swift; sourceTree = "<group>"; };
-		BDFF7A852D25F97D0016C40C /* TrioWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrioWatchApp.swift; sourceTree = "<group>"; };
+		BDFF7A842D25F97D0016C40C /* TrioMainWatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TrioMainWatchView.swift; path = "Trio Watch App Extension/Views/Main/TrioMainWatchView.swift"; sourceTree = SOURCE_ROOT; };
+		BDFF7A852D25F97D0016C40C /* TrioWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TrioWatchApp.swift; path = "Trio Watch App Extension/App/TrioWatchApp.swift"; sourceTree = SOURCE_ROOT; };
 		BDFF7A8A2D25F97D0016C40C /* Unit Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Unit Tests.swift"; sourceTree = "<group>"; };
 		BDFF7A902D25F97D0016C40C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BDFF7A912D25F97D0016C40C /* TrioWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrioWatchApp.swift; sourceTree = "<group>"; };
@@ -2260,11 +2291,10 @@
 		C2AA6CF22E1A734A00BF6C16 /* SettingsExportDataFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsExportDataFlow.swift; sourceTree = "<group>"; };
 		C2AA6CF32E1A734A00BF6C16 /* SettingsExportProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsExportProvider.swift; sourceTree = "<group>"; };
 		C2AA6CF42E1A734A00BF6C16 /* SettingsExportStateModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsExportStateModel.swift; sourceTree = "<group>"; };
-		C2BA6B962F758E7500348E6A /* WatchNotificationHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchNotificationHandler.swift; sourceTree = "<group>"; };
+		C2BA6B962F758E7500348E6A /* WatchNotificationHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchNotificationHandler.swift; path = "Trio Watch App Extension/Alarms/WatchNotificationHandler.swift"; sourceTree = SOURCE_ROOT; };
 		C2BA6B982F758E7600348E6A /* NotificationIdentifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationIdentifiers.swift; sourceTree = "<group>"; };
 		C39FF1EC12CF4B1EBB13BE26 /* NightscoutUploadSerializerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutUploadSerializerTests.swift; sourceTree = "<group>"; };
 		C7DA23B64976670AC36D9E84 /* QuickPickTreatmentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickPickTreatmentsTests.swift; sourceTree = "<group>"; };
-		C898B01F40421A1F8CF9F5F9 /* MealTimeReminderMetadata.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealTimeReminderMetadata.swift; sourceTree = "<group>"; };
 		C8D1A7CA8C10C4403D4BBFA7 /* TreatmentsDataFlow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TreatmentsDataFlow.swift; sourceTree = "<group>"; };
 		CA01000000000000000010C1 /* AlertCatalogVendor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertCatalogVendor.swift; sourceTree = "<group>"; };
 		CA01000000000000000010C3 /* AlertCatalogRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertCatalogRegistry.swift; sourceTree = "<group>"; };
@@ -2282,7 +2312,6 @@
 		CE1856F62ADC4869007E39C7 /* CarbPresetIntentRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarbPresetIntentRequest.swift; sourceTree = "<group>"; };
 		CE1F6DD82BADF4620064EB8D /* PluginManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginManagerTests.swift; sourceTree = "<group>"; };
 		DC01A00D2E9F100000000004 /* DeviceCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCatalogTests.swift; sourceTree = "<group>"; };
-		98546920BB7247B0AC73449A /* ContainerResolutionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerResolutionTests.swift; sourceTree = "<group>"; };
 		7AF74BBFE9F7B8CA9187C4DB /* RemoteMealMutationPayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteMealMutationPayloadTests.swift; sourceTree = "<group>"; };
 		CE1F6DDA2BAE08B60064EB8D /* TidepoolManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TidepoolManager.swift; sourceTree = "<group>"; };
 		CE1F6DE62BAF1A180064EB8D /* BuildDetails.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = BuildDetails.plist; sourceTree = "<group>"; };
@@ -2319,7 +2348,6 @@
 		CE95BF4A2BA5CED700DC3DE3 /* LoopKitUI.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = LoopKitUI.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		CE95BF562BA5F5FE00DC3DE3 /* PluginManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginManager.swift; sourceTree = "<group>"; };
 		CE95BF592BA62E4A00DC3DE3 /* PluginSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginSource.swift; sourceTree = "<group>"; };
-		CEB434DB28B8F5B900B70274 /* MKRingProgressView.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = MKRingProgressView.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		CEB434E228B8F9DB00B70274 /* BluetoothStateManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothStateManager.swift; sourceTree = "<group>"; };
 		CEB434E428B8FF5D00B70274 /* UIColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIColor.swift; sourceTree = "<group>"; };
 		CEB434E628B9053300B70274 /* LoopUIColorPalette+Default.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoopUIColorPalette+Default.swift"; sourceTree = "<group>"; };
@@ -2348,7 +2376,7 @@
 		DD09D47E2C5986E5003FEA5D /* CalendarEventSettingsStateModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarEventSettingsStateModel.swift; sourceTree = "<group>"; };
 		DD09D4812C5986F6003FEA5D /* CalendarEventSettingsRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarEventSettingsRootView.swift; sourceTree = "<group>"; };
 		DD09D5C62D29EB26000D82C9 /* Helper+Enums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Helper+Enums.swift"; sourceTree = "<group>"; };
-		DD09D5C82D29F3D0000D82C9 /* AcknowledgementPendingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcknowledgementPendingView.swift; sourceTree = "<group>"; };
+		DD09D5C82D29F3D0000D82C9 /* AcknowledgementPendingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AcknowledgementPendingView.swift; path = "Trio Watch App Extension/Views/Treatments/AcknowledgementPendingView.swift"; sourceTree = SOURCE_ROOT; };
 		DD09D6162D2A2E4A000D82C9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DD09D6412D2B553A000D82C9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DD09D6422D2B553A000D82C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -2386,7 +2414,7 @@
 		DD1DB7CB2BECCA1F0048B367 /* BuildDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildDetails.swift; sourceTree = "<group>"; };
 		DD1E53582D273F20008F32A4 /* LoopStatusHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopStatusHelpView.swift; sourceTree = "<group>"; };
 		DD21FCB42C6952AD00AF2C25 /* DecimalPickerSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecimalPickerSettings.swift; sourceTree = "<group>"; };
-		DD246F052D2836AA0027DDE0 /* GlucoseTrendView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseTrendView.swift; sourceTree = "<group>"; };
+		DD246F052D2836AA0027DDE0 /* GlucoseTrendView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlucoseTrendView.swift; path = "Trio Watch App Extension/Views/Glucose/GlucoseTrendView.swift"; sourceTree = SOURCE_ROOT; };
 		DD2CC85B2D25D9CE00445446 /* GlucoseTargetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseTargetsView.swift; sourceTree = "<group>"; };
 		DD3078672D42F5CE00DE0490 /* WatchGlucoseObject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGlucoseObject.swift; sourceTree = "<group>"; };
 		DD3078692D42F94000DE0490 /* GarminDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminDevice.swift; sourceTree = "<group>"; };
@@ -2404,6 +2432,8 @@
 		DD30BA172E078F8100DA677C /* ComputedInsulinSensitivities+Getter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ComputedInsulinSensitivities+Getter.swift"; sourceTree = "<group>"; };
 		DD30BA192E08AB9F00DA677C /* CarbImpactParams.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarbImpactParams.swift; sourceTree = "<group>"; };
 		DD32CF972CC82460003686D6 /* TrioRemoteControl+Bolus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrioRemoteControl+Bolus.swift"; sourceTree = "<group>"; };
+		0F44AFEBF9C4B265E4BF8919 /* TrioRemoteControl+TreatmentGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrioRemoteControl+TreatmentGuard.swift"; sourceTree = "<group>"; };
+		5891F5708D7C534E22CAA17E /* RemoteTreatmentGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteTreatmentGuard.swift; sourceTree = "<group>"; };
 		DD32CF992CC8246F003686D6 /* TrioRemoteControl+Meal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrioRemoteControl+Meal.swift"; sourceTree = "<group>"; };
 		0480CC863D1BBC71668F34B3 /* TrioRemoteControl+MealMutation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrioRemoteControl+MealMutation.swift"; sourceTree = "<group>"; };
 		DD32CF9B2CC82495003686D6 /* TrioRemoteControl+TempTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrioRemoteControl+TempTarget.swift"; sourceTree = "<group>"; };
@@ -2446,7 +2476,7 @@
 		DD6B7CB32C7B71F700B75030 /* DosingMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DosingMode.swift; sourceTree = "<group>"; };
 		DD6B7CB32C7B71F700B75031 /* Preferences+DosingMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Preferences+DosingMode.swift"; sourceTree = "<group>"; };
 		DD6D67E32C9C253500660C9B /* ColorSchemeOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorSchemeOption.swift; sourceTree = "<group>"; };
-		DD6F63CB2D27F606007D94CF /* TreatmentMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreatmentMenuView.swift; sourceTree = "<group>"; };
+		DD6F63CB2D27F606007D94CF /* TreatmentMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TreatmentMenuView.swift; path = "Trio Watch App Extension/Views/Treatments/TreatmentMenuView.swift"; sourceTree = SOURCE_ROOT; };
 		DD73FA0E2D74F57300D19D1E /* BackgroundTask+Helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackgroundTask+Helper.swift"; sourceTree = "<group>"; };
 		DD758EDD2ECC656500EF5D54 /* DetermineBasalSmbMicroBolusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetermineBasalSmbMicroBolusTests.swift; sourceTree = "<group>"; };
 		DD7E1E300000000000000001 /* TelemetryClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryClient.swift; sourceTree = "<group>"; };
@@ -2457,7 +2487,7 @@
 		DD7E1E300000000000000011 /* TelemetryStateModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryStateModel.swift; sourceTree = "<group>"; };
 		DD7E1E300000000000000013 /* TelemetryAttestor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryAttestor.swift; sourceTree = "<group>"; };
 		DD7E1E300000000000000015 /* CrashReportingGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashReportingGate.swift; sourceTree = "<group>"; };
-		DD8262CA2D289297009F6F62 /* BolusConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BolusConfirmationView.swift; sourceTree = "<group>"; };
+		DD8262CA2D289297009F6F62 /* BolusConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BolusConfirmationView.swift; path = "Trio Watch App Extension/Views/Treatments/BolusConfirmationView.swift"; sourceTree = SOURCE_ROOT; };
 		DD82D4B72DCAB2BA00BAFC77 /* PropertyPersistentFlags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PropertyPersistentFlags.swift; sourceTree = "<group>"; };
 		DD868FD72E381A54005D3308 /* APNSJWTManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APNSJWTManager.swift; sourceTree = "<group>"; };
 		DD88C8E12C50420800F2D558 /* DefinitionRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefinitionRow.swift; sourceTree = "<group>"; };
@@ -2555,7 +2585,7 @@
 		DDF847E92C5DABAC0049BB3B /* WatchConfigGarminView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchConfigGarminView.swift; sourceTree = "<group>"; };
 		DDFF202E2DB1D14500AB8A96 /* NotificationPermissionStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionStepView.swift; sourceTree = "<group>"; };
 		DDFF20302DB1D15500AB8A96 /* BluetoothPermissionStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothPermissionStepView.swift; sourceTree = "<group>"; };
-		DDFF20492DB29EF500AB8A96 /* WatchLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLogger.swift; sourceTree = "<group>"; };
+		DDFF20492DB29EF500AB8A96 /* WatchLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchLogger.swift; path = "Trio Watch App Extension/Helper/WatchLogger.swift"; sourceTree = SOURCE_ROOT; };
 		DDFF204D2DB2C00B00AB8A96 /* WatchStateSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStateSnapshot.swift; sourceTree = "<group>"; };
 		E00EEBFD27368630002FF094 /* ServiceAssembly.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ServiceAssembly.swift; sourceTree = "<group>"; };
 		E00EEBFE27368630002FF094 /* SecurityAssembly.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecurityAssembly.swift; sourceTree = "<group>"; };
@@ -2575,7 +2605,6 @@
 		F5D79872B74ADDBDD11682D0 /* WatchLogEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLogEntry.swift; sourceTree = "<group>"; };
 		F602845F4994CA0A57286EE6 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
 		F7EB8FEFF04CF8327EE83D84 /* LogShareRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogShareRow.swift; sourceTree = "<group>"; };
-		F59AA573CCF9E6C80F1E42E2 /* MealTimeReminderService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealTimeReminderService.swift; sourceTree = "<group>"; };
 		F816825D28DB441200054060 /* HeartBeatManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HeartBeatManager.swift; sourceTree = "<group>"; };
 		F816825F28DB441800054060 /* BluetoothTransmitter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BluetoothTransmitter.swift; sourceTree = "<group>"; };
 		F90692A9274B7AAE0037068D /* HealthKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitManager.swift; sourceTree = "<group>"; };
@@ -2593,68 +2622,13 @@
 		FE66D16A291F74F8005D6F77 /* Bundle+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+Extensions.swift"; sourceTree = "<group>"; };
 		FEA5E2B256AC7F8447B1F1C3 /* WatchLogRingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLogRingTests.swift; sourceTree = "<group>"; };
 		FEFFA7A12929FE49007B8193 /* UIDevice+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIDevice+Extensions.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000035 /* TrioWatchAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrioWatchAppDelegate.swift; sourceTree = "<group>"; };
-		039044F1D8050D3841425B70 /* UntetheredWatchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredWatchViews.swift; sourceTree = "<group>"; };
-		14C973E733E528B7A9E70D90 /* UntetheredRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredRecord.swift; sourceTree = "<group>"; };
-		7A1E00D1C0FFEE0000000011 /* UntetheredNightscout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredNightscout.swift; sourceTree = "<group>"; };
-		7A1E00D1C0FFEE0000000014 /* WatchNightscoutUploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchNightscoutUploader.swift; sourceTree = "<group>"; };
-		1FCEB19A6ED03C5248D45FB0 /* OrefPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrefPipeline.swift; sourceTree = "<group>"; };
-		2574DA85B1E2B0640CA5D1B4 /* UntetheredPhoneManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredPhoneManager.swift; sourceTree = "<group>"; };
-		307F95E02AD95DB27D3A0263 /* UntetheredViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredViews.swift; sourceTree = "<group>"; };
-		46503E57F74FC1CCF19C1FAD /* UntetheredStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredStore.swift; sourceTree = "<group>"; };
-		4D4E50D79109E81DBA4462C8 /* UntetheredWatchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredWatchManager.swift; sourceTree = "<group>"; };
-		51097A648B5FA6D3210B0D14 /* AlgorithmLoggingShim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlgorithmLoggingShim.swift; sourceTree = "<group>"; };
-		5D9D6A065662BC1B46E82744 /* BolusCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BolusCalculator.swift; sourceTree = "<group>"; };
-		61789ED90A7D300F20DD6D50 /* UntetheredSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredSession.swift; sourceTree = "<group>"; };
-		71217E2B7E28E30291910EDF /* WatchDeviceManagers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDeviceManagers.swift; sourceTree = "<group>"; };
-		A815925DB49E34B07E469B9A /* UntetheredAudit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredAudit.swift; sourceTree = "<group>"; };
-		7C393F93D669F4F89FA5ADCA /* UntetheredAlgorithm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredAlgorithm.swift; sourceTree = "<group>"; };
-		7A1E00D1C0FFEE0000000001 /* UntetheredPhoneState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredPhoneState.swift; sourceTree = "<group>"; };
-		B34245E04814390E7536BC5D /* UntetheredTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredTests.swift; sourceTree = "<group>"; };
-		858CC9F6032DBF6F4F7F7262 /* UntetheredProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredProtocolTests.swift; sourceTree = "<group>"; };
-		6C9D3742188075FAB6535FDF /* UntetheredPumpHistoryParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredPumpHistoryParityTests.swift; sourceTree = "<group>"; };
-		28235655C8A6621A69BAAB68 /* UntetheredParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredParityTests.swift; sourceTree = "<group>"; };
-		D5ED52A29E0C748FDC7625AA /* UntetheredMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UntetheredMessage.swift; sourceTree = "<group>"; };
-		F8535A7C77C96A85512D5319 /* UntetheredWatchManager+Loop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UntetheredWatchManager+Loop.swift"; sourceTree = "<group>"; };
-		B448CF467188976CDCE24F8E /* GlucoseSmoothing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseSmoothing.swift; sourceTree = "<group>"; };
-		CB460F337DA644C5F2D601E8 /* TDDCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TDDCalculator.swift; sourceTree = "<group>"; };
-		898B03E37D7CA6944AA033F9 /* StartUntetheredIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartUntetheredIntent.swift; sourceTree = "<group>"; };
+		C898B01F40421A1F8CF9F5F9 /* MealTimeReminderMetadata.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealTimeReminderMetadata.swift; sourceTree = "<group>"; };
+		F59AA573CCF9E6C80F1E42E2 /* MealTimeReminderService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealTimeReminderService.swift; sourceTree = "<group>"; };
+		D7C0FFEE0000000000000035 /* TrioWatchAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TrioWatchAppDelegate.swift; path = "Trio Watch App Extension/App/TrioWatchAppDelegate.swift"; sourceTree = SOURCE_ROOT; };
+		D7C0FFEE0000000000000040 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		CA0924000000000000000001 /* GRICalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GRICalculator.swift; sourceTree = "<group>"; };
 		CA0924000000000000000003 /* GRIView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GRIView.swift; sourceTree = "<group>"; };
 		CA0924000000000000000005 /* GRICalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GRICalculatorTests.swift; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000001 /* AlgorithmState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlgorithmState.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000003 /* AuthChallengeRxMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AuthChallengeRxMessage.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000005 /* BluetoothServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BluetoothServices.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000007 /* CBPeripheral.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CBPeripheral.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000009 /* Data.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Data.swift"; sourceTree = "<group>"; };
-		D7C0FFEE000000000000000B /* G7AES.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7AES.swift"; sourceTree = "<group>"; };
-		D7C0FFEE000000000000000D /* G7Authenticator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7Authenticator.swift"; sourceTree = "<group>"; };
-		D7C0FFEE000000000000000F /* G7BigUInt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7BigUInt.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000011 /* G7BluetoothManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7BluetoothManager.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000013 /* G7ChallengeSigner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7ChallengeSigner.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000015 /* G7DexcomCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7DexcomCredentials.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000017 /* G7DisplayType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7DisplayType.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000019 /* G7JPAKE.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7JPAKE.swift"; sourceTree = "<group>"; };
-		D7C0FFEE000000000000001B /* G7Opcode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7Opcode.swift"; sourceTree = "<group>"; };
-		D7C0FFEE000000000000001D /* G7P256.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7P256.swift"; sourceTree = "<group>"; };
-		D7C0FFEE000000000000001F /* G7P256Field.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7P256Field.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000021 /* G7PCert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7PCert.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000023 /* G7PeripheralManager+Handshake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7PeripheralManager+Handshake.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000025 /* G7PeripheralManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7PeripheralManager.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000027 /* G7SensorIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7SensorIdentity.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000029 /* G7WatchAcquisition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "G7WatchAcquisition.swift"; sourceTree = "<group>"; };
-		D7C0FFEE000000000000002D /* Locked.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Locked.swift"; sourceTree = "<group>"; };
-		D7C0FFEE000000000000002F /* OSLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OSLog.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000031 /* SensorMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SensorMessage.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000033 /* TimeInterval.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TimeInterval.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000037 /* WatchG7Messages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchG7Messages.swift"; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000039 /* WatchG7Reader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchG7Reader.swift"; sourceTree = "<group>"; };
-		D7C0FFEE000000000000003B /* WatchG7Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchG7Session.swift"; sourceTree = "<group>"; };
-		D7C0FFEE000000000000003D /* WatchG7View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchG7View.swift"; sourceTree = "<group>"; };
-		D7C0FFEE000000000000003F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		D7C0FFEE0000000000000040 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		6EFF860E684B4C9488D438DD /* NightscoutImportRoundTripTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutImportRoundTripTests.swift; sourceTree = "<group>"; };
-		71A58E19DE23455CB842C50C /* CGMSensorStateLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGMSensorStateLogTests.swift; sourceTree = "<group>"; };
 		5A0A11000000000000000101 /* SettingsAnalysisModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAnalysisModels.swift; sourceTree = "<group>"; };
 		5A0A11000000000000000102 /* SettingsAnalysisEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAnalysisEngine.swift; sourceTree = "<group>"; };
 		5A0A11000000000000000103 /* SettingsAnalysisView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAnalysisView.swift; sourceTree = "<group>"; };
@@ -2671,8 +2645,28 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Preview Content"; sourceTree = "<group>"; };
-		DDCEBF412CC1B42500DF4C36 /* Views */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Views; sourceTree = "<group>"; };
+		BDFF7A9E2D25FA970016C40C /* Preview Content */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		DDCEBF412CC1B42500DF4C36 /* Views */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2703,13 +2697,11 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				3E5308A53002BC970075629E /* AccuChekKit.framework in Frameworks */,
 				3811DE1025C9D37700A708ED /* Swinject in Frameworks */,
 				3B4BA78E2D8DC0EC0069D5B8 /* TidepoolServiceKit.framework in Frameworks */,
-				B958F1B72BA0711600484851 /* MKRingProgressView in Frameworks */,
 				3B4BA7702D8DBD690069D5B8 /* G7SensorKit.framework in Frameworks */,
 				3B4BA76C2D8DBD690069D5B8 /* CGMBLEKitUI.framework in Frameworks */,
 				3E84DA402F48D96000033608 /* EversenseKit.framework in Frameworks */,
 				CE95BF5B2BA770C300DC3DE3 /* LoopKit.framework in Frameworks */,
 				38B17B6625DD90E0005CAE3D /* SwiftDate in Frameworks */,
-				3833B46D26012030003021B3 /* Algorithms in Frameworks */,
 				3B4BA7822D8DBD690069D5B8 /* RileyLinkBLEKit.framework in Frameworks */,
 				3B4BA76E2D8DBD690069D5B8 /* DanaKit.framework in Frameworks */,
 				3B47C6102DA0A28F00B0E5EF /* FirebaseCrashlytics in Frameworks */,
@@ -2773,6 +2765,13 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		DA3EDBBC4CB9C8A949B90AF9 /* Boost */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Boost;
+			sourceTree = "<group>";
+		};
 		06BE9D0E89BF55DE94BEC3D7 /* View */ = {
 			isa = PBXGroup;
 			children = (
@@ -2869,6 +2868,18 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				BD175EFE000010000000000D /* HistoryRootView+Confirmations.swift */,
 			);
 			path = View;
+			sourceTree = "<group>";
+		};
+		10AF8EE6558343259FAE9483 /* Export */ = {
+			isa = PBXGroup;
+			children = (
+				E990CD1DE0254085B2DF1C2A /* StatPDFExporter.swift */,
+				E02611957B2F410C8B666FEA /* StatPDFReportView.swift */,
+				E7B93730071F48FBBB14BD54 /* StatExportMenuView.swift */,
+				3BCB1C4B675D4B39BA0DAF8D /* ReportChartType.swift */,
+				B3AE0D2C5D9C4719997B035F /* Charts */,
+			);
+			path = Export;
 			sourceTree = "<group>";
 		};
 		110AEDE22C5193D100615CC9 /* Bolus */ = {
@@ -3238,6 +3249,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			isa = PBXGroup;
 			children = (
 				E7D6C612D57D1150F1B822B2 /* Untethered */,
+				C314148DEFE2CD15848030FC /* MealTimeReminder */,
 				CF2A9C8279DA445ECBD8CBC5 /* TherapyProfiles */,
 				B015AFF22E600000000D7351 /* Adjustments */,
 				BD1179262F4E22C100F90001 /* Alerts */,
@@ -3264,7 +3276,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				38E87406274F9AA500975559 /* UserNotifications */,
 				38E8754D275556E100975559 /* WatchManager */,
 				196DA87A7331DB0D3420E81B /* AppAttest */,
-				C314148DEFE2CD15848030FC /* MealTimeReminder */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -3511,7 +3522,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				CE398D17297C9EE800DF218F /* G7SensorKit.framework */,
 				CE398D012977349800DF218F /* CryptoKit.framework */,
 				CE6B025628F350FF000C5502 /* HealthKit.framework */,
-				CEB434DB28B8F5B900B70274 /* MKRingProgressView.framework */,
 				E0CC2C5B275B9DAE00A7BC71 /* HealthKit.framework */,
 				38E87402274F78C000975559 /* libswiftCoreNFC.tbd */,
 				38E873FD274F761800975559 /* CoreNFC.framework */,
@@ -3609,6 +3619,16 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 		388E594F25AD948C0019842D = {
 			isa = PBXGroup;
 			children = (
+				5B483041582C127672C14965 /* WatchSensorDetailsView.swift */,
+				041E6BC39592BC67C17C5668 /* RetiredReaderCentral.swift */,
+				5947E3927E20761845D01EF4 /* WatchSensorView.swift */,
+				8EA1CD4582BCBB1BAD3B4B16 /* WatchPhoneSigns.swift */,
+				16132DBB6036BA76209A305A /* WatchAlarms.swift */,
+				3D4C45A50BAC7D10420D2FC3 /* ComplicationState.swift */,
+				723767D9B94FD9EB3147FB02 /* ComplicationViews.swift */,
+				3F8E81BA8DA7D2F8E2B9CBE6 /* WatchCGMHost.swift */,
+				BF68432E5378E0C88DAAD65F /* WatchDeviceManagers.swift */,
+				BF9478E349DC2A7A06A77EDF /* WatchComplicationValue.swift */,
 				DDA9AC0A2D678DAD00E6F1A9 /* blacklisted-versions.json */,
 				CE1F6DE62BAF1A180064EB8D /* BuildDetails.plist */,
 				38F3783A2613555C009DB701 /* Config.xcconfig */,
@@ -3625,6 +3645,8 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				BDFF7AA02D25FAA80016C40C /* Trio Watch App Tests */,
 				DD09D6492D2B6253000D82C9 /* Trio Watch Complication */,
 				38FCF3EE25E9028E0078B0D1 /* TrioTests */,
+				966F18F728DDD6B893B05F63 /* BoostPort */,
+				7857A825BB6E0C7D38F1E724 /* BoostResources */,
 			);
 			sourceTree = "<group>";
 		};
@@ -3670,6 +3692,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				822636A3EB1BBED700582ED9 /* ScheduledProfileSwitch.swift */,
 				BD11795B2F4E22C100F90001 /* GlucoseAlerts */,
 				49C782A62F73D9870062B0DD /* AlertEntry.swift */,
+				DDA40BB92F4DB18100257798 /* AlgorithmGlucose.swift */,
 				388E5A5F25B6F2310019842D /* Autosens.swift */,
 				388358C725EEF6D200E024B2 /* BasalProfileEntry.swift */,
 				38D0B3B525EBE24900CB6E88 /* Battery.swift */,
@@ -3756,7 +3779,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				DD940BAB2CA75889000830A5 /* DynamicGlucoseColor.swift */,
 				3811DE5425C9D4D500A708ED /* Formatters.swift */,
 				38FEF412273B317A00574A46 /* HKUnit.swift */,
-				38B4F3AE25E2979F00E76A18 /* IndexedCollection.swift */,
 				389A571F26079BAA00BC102F /* Interpolation.swift */,
 				388E5A5B25B6F0770019842D /* JSON.swift */,
 				38A00B2225FC2B55006BC0B0 /* LRUCache.swift */,
@@ -3972,8 +3994,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				B3919BBB515547118D684CB2 /* DosingModeMigrationTests.swift */,
 				BD8FC0532D66186000B95AED /* TestError.swift */,
 				C39FF1EC12CF4B1EBB13BE26 /* NightscoutUploadSerializerTests.swift */,
-				5A0A11000000000000000110 /* SettingsAnalysisChecksTests.swift */,
-				5A0A11000000000000000113 /* SettingsAnalysisDetectorsTests.swift */,
 				6EFF860E684B4C9488D438DD /* NightscoutImportRoundTripTests.swift */,
 				BD8FC0702D661B0000B95AED /* TidepoolTherapySettingsTests.swift */,
 				CA03000000000000000010C1 /* AlertCatalogRegistryOmniFaultTests.swift */,
@@ -3982,6 +4002,8 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				A5D6B6D83F32CE8BBDDB4E5B /* Logging */,
 				70C3B7105DC451594DF96299 /* ReportProblemTests.swift */,
 				12ECFA954DA8F662969E3223 /* ReportClientTests.swift */,
+				5A0A11000000000000000110 /* SettingsAnalysisChecksTests.swift */,
+				5A0A11000000000000000113 /* SettingsAnalysisDetectorsTests.swift */,
 			);
 			path = TrioTests;
 			sourceTree = "<group>";
@@ -4105,7 +4127,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			isa = PBXGroup;
 			children = (
 				B34245E04814390E7536BC5D /* UntetheredTests.swift */,
-				858CC9F6032DBF6F4F7F7262 /* UntetheredProtocolTests.swift */,
+				1C59A7740855000158B02F77 /* UntetheredProtocolTests.swift */,
 				28235655C8A6621A69BAAB68 /* UntetheredParityTests.swift */,
 				3B1C5C3C2D68E269004E9273 /* json */,
 				FAB1E00000000000000000A0 /* Parity */,
@@ -4290,12 +4312,12 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 		6B1A8D2C2B156EC100E76752 /* LiveActivity */ = {
 			isa = PBXGroup;
 			children = (
+				7E2CF3BABA4BF1C48CC96FD7 /* LiveActivityGlucoseStyle.swift */,
+				C898B01F40421A1F8CF9F5F9 /* MealTimeReminderMetadata.swift */,
 				6B1A8D2D2B156EEF00E76752 /* LiveActivityManager.swift */,
 				6BCF84DC2B16843A003AD46E /* LiveActivityAttributes.swift */,
-				7E2CF3BABA4BF1C48CC96FD7 /* LiveActivityGlucoseStyle.swift */,
 				BDF34F922C10D0E100D51995 /* LiveActivityAttributes+Helper.swift */,
 				BDF34F882C10C65E00D51995 /* Data */,
-				C898B01F40421A1F8CF9F5F9 /* MealTimeReminderMetadata.swift */,
 			);
 			path = LiveActivity;
 			sourceTree = "<group>";
@@ -4308,6 +4330,20 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				1C3084B00ADBA601CDBA8AB7 /* LogRetentionPolicy.swift */,
 			);
 			path = Contracts;
+			sourceTree = "<group>";
+		};
+		7857A825BB6E0C7D38F1E724 /* BoostResources */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = BoostResources;
+			sourceTree = "<group>";
+		};
+		966F18F728DDD6B893B05F63 /* BoostPort */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = BoostPort;
 			sourceTree = "<group>";
 		};
 		99C01B871ACAB3F32CE755C7 /* PumpConfig */ = {
@@ -4441,6 +4477,19 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				E1B0A5D00000000000000001 /* EnactBolusAmountTests.swift */,
 			);
 			path = BolusSafetyTests;
+			sourceTree = "<group>";
+		};
+		B3AE0D2C5D9C4719997B035F /* Charts */ = {
+			isa = PBXGroup;
+			children = (
+				0865B3A9AD5E4C11972DEE8E /* GlucosePercentileByDayPDFChart.swift */,
+				0E30588AFFF04042B9F5AC30 /* GlucoseDistributionByDayPDFChart.swift */,
+				227961C75B8B4E9793CB4BFA /* InsulinTDDPDFChart.swift */,
+				610AA4C16F7145C0B6FC0147 /* InsulinBolusPDFChart.swift */,
+				CDC22EFD3F0E4C368F84B116 /* PDFReportContent.swift */,
+				29D88CA823E44925B05569EE /* MealsPDFChart.swift */,
+			);
+			path = Charts;
 			sourceTree = "<group>";
 		};
 		B015AFF22E600000000D7351 /* Adjustments */ = {
@@ -4616,6 +4665,9 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				DDCAE9792D79F99200B1BB51 /* Meal */,
 				DDCAE9782D79F98E00B1BB51 /* Insulin */,
 				DDCAE9772D79F98600B1BB51 /* Looping */,
+				96FEF429EFC1422CAB1FDBEE /* Algorithm */,
+				F3B7EBAA0AE7B00B037C8943 /* MealImpact */,
+				DA3EDBBC4CB9C8A949B90AF9 /* Boost */,
 				10AF8EE6558343259FAE9483 /* Export */,
 			);
 			path = ViewElements;
@@ -4833,7 +4885,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				BDFF7A9E2D25FA970016C40C /* Preview Content */,
 				BDFF7A832D25F97D0016C40C /* Assets.xcassets */,
 				BDFF7A852D25F97D0016C40C /* TrioWatchApp.swift */,
-				D7C0FFEE0000000000000042 /* G7Direct */,
 				D7C0FFEE0000000000000040 /* Info.plist */,
 			);
 			path = "Trio Watch App Extension";
@@ -4886,14 +4937,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				B9488883C59C31550E0B4CEC /* View */,
 			);
 			path = Treatments;
-			sourceTree = "<group>";
-		};
-		C314148DEFE2CD15848030FC /* MealTimeReminder */ = {
-			isa = PBXGroup;
-			children = (
-				F59AA573CCF9E6C80F1E42E2 /* MealTimeReminderService.swift */,
-			);
-			path = MealTimeReminder;
 			sourceTree = "<group>";
 		};
 		CE1856F32ADC4835007E39C7 /* Carbs */ = {
@@ -5359,6 +5402,8 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				DD32CF992CC8246F003686D6 /* TrioRemoteControl+Meal.swift */,
 				0480CC863D1BBC71668F34B3 /* TrioRemoteControl+MealMutation.swift */,
 				DD32CF972CC82460003686D6 /* TrioRemoteControl+Bolus.swift */,
+				0F44AFEBF9C4B265E4BF8919 /* TrioRemoteControl+TreatmentGuard.swift */,
+				5891F5708D7C534E22CAA17E /* RemoteTreatmentGuard.swift */,
 				DD9ECB672CA99F4500AA7C45 /* TrioRemoteControl.swift */,
 			);
 			path = RemoteControl;
@@ -5407,9 +5452,24 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				10E61A0885164081B57C357C /* NightscoutUploadSerializer.swift */,
 				3811DE9725C9D88300A708ED /* NightscoutManager.swift */,
 				38FE826C25CC8461001FF17A /* NightscoutAPI.swift */,
+				48B984A2B4544B0A20B297C9 /* NightscoutObjectIdStore.swift */,
 				DD906BF52EA6AAE900262772 /* BaseNightscoutManager+Subscribers.swift */,
 			);
 			path = Nightscout;
+			sourceTree = "<group>";
+		};
+		96FEF429EFC1422CAB1FDBEE /* Algorithm */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Algorithm;
+			sourceTree = "<group>";
+		};
+		F3B7EBAA0AE7B00B037C8943 /* MealImpact */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = MealImpact;
 			sourceTree = "<group>";
 		};
 		DDCAE9772D79F98600B1BB51 /* Looping */ = {
@@ -5597,9 +5657,9 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 		DDF847E22C5C28830049BB3B /* View */ = {
 			isa = PBXGroup;
 			children = (
+				CD6672C97F2AB74125F46DD5 /* LiveActivitySimpleWidgetConfiguration.swift */,
 				DDF847E32C5C288F0049BB3B /* LiveActivitySettingsRootView.swift */,
 				BD6EB2D52C7D049B0086BBB6 /* LiveActivityWidgetConfiguration.swift */,
-				CD6672C97F2AB74125F46DD5 /* LiveActivitySimpleWidgetConfiguration.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -5729,6 +5789,14 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			path = QuickPickTreatments;
 			sourceTree = "<group>";
 		};
+		C314148DEFE2CD15848030FC /* MealTimeReminder */ = {
+			isa = PBXGroup;
+			children = (
+				F59AA573CCF9E6C80F1E42E2 /* MealTimeReminderService.swift */,
+			);
+			path = MealTimeReminder;
+			sourceTree = "<group>";
+		};
 		6EFCFEED4F6B15CCAAEBEC4A /* Untethered */ = {
 			isa = PBXGroup;
 			children = (
@@ -5736,9 +5804,9 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				14C973E733E528B7A9E70D90 /* UntetheredRecord.swift */,
 				7A1E00D1C0FFEE0000000011 /* UntetheredNightscout.swift */,
 				61789ED90A7D300F20DD6D50 /* UntetheredSession.swift */,
+				7A1E00D1C0FFEE0000000001 /* UntetheredPhoneState.swift */,
 				A815925DB49E34B07E469B9A /* UntetheredAudit.swift */,
 				7C393F93D669F4F89FA5ADCA /* UntetheredAlgorithm.swift */,
-				7A1E00D1C0FFEE0000000001 /* UntetheredPhoneState.swift */,
 			);
 			path = Untethered;
 			sourceTree = "<group>";
@@ -5756,9 +5824,9 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			children = (
 				46503E57F74FC1CCF19C1FAD /* UntetheredStore.swift */,
 				4D4E50D79109E81DBA4462C8 /* UntetheredWatchManager.swift */,
-				7A1E00D1C0FFEE0000000014 /* WatchNightscoutUploader.swift */,
 				F8535A7C77C96A85512D5319 /* UntetheredWatchManager+Loop.swift */,
-				71217E2B7E28E30291910EDF /* WatchDeviceManagers.swift */,
+				7A1E00D1C0FFEE0000000014 /* WatchNightscoutUploader.swift */,
+				71217E2B7E28E30291910EDF /* UntetheredDeviceManagers.swift */,
 				307F95E02AD95DB27D3A0263 /* UntetheredViews.swift */,
 			);
 			path = Untethered;
@@ -5770,52 +5838,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				898B03E37D7CA6944AA033F9 /* StartUntetheredIntent.swift */,
 			);
 			path = Untethered;
-			sourceTree = "<group>";
-		};
-		D7C0FFEE0000000000000041 /* G7SensorKit */ = {
-			isa = PBXGroup;
-			children = (
-				D7C0FFEE0000000000000001 /* AlgorithmState.swift */,
-				D7C0FFEE0000000000000003 /* AuthChallengeRxMessage.swift */,
-				D7C0FFEE0000000000000005 /* BluetoothServices.swift */,
-				D7C0FFEE0000000000000007 /* CBPeripheral.swift */,
-				D7C0FFEE0000000000000009 /* Data.swift */,
-				D7C0FFEE000000000000000B /* G7AES.swift */,
-				D7C0FFEE000000000000000D /* G7Authenticator.swift */,
-				D7C0FFEE000000000000000F /* G7BigUInt.swift */,
-				D7C0FFEE0000000000000011 /* G7BluetoothManager.swift */,
-				D7C0FFEE0000000000000013 /* G7ChallengeSigner.swift */,
-				D7C0FFEE0000000000000015 /* G7DexcomCredentials.swift */,
-				D7C0FFEE0000000000000017 /* G7DisplayType.swift */,
-				D7C0FFEE0000000000000019 /* G7JPAKE.swift */,
-				D7C0FFEE000000000000001B /* G7Opcode.swift */,
-				D7C0FFEE000000000000001D /* G7P256.swift */,
-				D7C0FFEE000000000000001F /* G7P256Field.swift */,
-				D7C0FFEE0000000000000021 /* G7PCert.swift */,
-				D7C0FFEE0000000000000023 /* G7PeripheralManager+Handshake.swift */,
-				D7C0FFEE0000000000000025 /* G7PeripheralManager.swift */,
-				D7C0FFEE0000000000000027 /* G7SensorIdentity.swift */,
-				D7C0FFEE0000000000000029 /* G7WatchAcquisition.swift */,
-				D7C0FFEE000000000000002D /* Locked.swift */,
-				D7C0FFEE000000000000002F /* OSLog.swift */,
-				D7C0FFEE0000000000000031 /* SensorMessage.swift */,
-				D7C0FFEE0000000000000033 /* TimeInterval.swift */,
-			);
-			path = G7SensorKit;
-			sourceTree = "<group>";
-		};
-		D7C0FFEE0000000000000042 /* G7Direct */ = {
-			isa = PBXGroup;
-			children = (
-				D7C0FFEE000000000000003F /* README.md */,
-				D7C0FFEE0000000000000035 /* TrioWatchAppDelegate.swift */,
-				D7C0FFEE0000000000000037 /* WatchG7Messages.swift */,
-				D7C0FFEE0000000000000039 /* WatchG7Reader.swift */,
-				D7C0FFEE000000000000003B /* WatchG7Session.swift */,
-				D7C0FFEE000000000000003D /* WatchG7View.swift */,
-				D7C0FFEE0000000000000041 /* G7SensorKit */,
-			);
-			path = G7Direct;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -5846,9 +5868,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			packageProductDependencies = (
 				3811DE0F25C9D37700A708ED /* Swinject */,
 				38B17B6525DD90E0005CAE3D /* SwiftDate */,
-				3833B46C26012030003021B3 /* Algorithms */,
 				CEB434FC28B90B7C00B70274 /* SwiftCharts */,
-				B958F1B62BA0711600484851 /* MKRingProgressView */,
 				3BD9687B2D8DDD4600899469 /* SlideButton */,
 				3BD9687E2D8DDD8800899469 /* CryptoSwift */,
 				3B47C60F2DA0A28F00B0E5EF /* FirebaseCrashlytics */,
@@ -5910,8 +5930,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			dependencies = (
 			);
 			name = "Trio Watch Complication Extension";
-			packageProductDependencies = (
-			);
 			productName = "Trio Watch WidgetExtension";
 			productReference = BD8207C32D2B42E50023339D /* Trio Watch Complication Extension.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -5935,8 +5953,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				BDFF7A9E2D25FA970016C40C /* Preview Content */,
 			);
 			name = "Trio Watch App";
-			packageProductDependencies = (
-			);
 			productName = "TrioWatch Watch App";
 			productReference = BDFF797C2D25AA870016C40C /* Trio Watch App.app */;
 			productType = "com.apple.product-type.application";
@@ -5958,8 +5974,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				BDFF798D2D25AA890016C40C /* PBXTargetDependency */,
 			);
 			name = "Trio Watch AppTests";
-			packageProductDependencies = (
-			);
 			productName = "TrioWatch Watch AppTests";
 			productReference = BDFF798B2D25AA890016C40C /* Trio Watch AppTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -6027,9 +6041,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			packageReferences = (
 				3811DE0E25C9D37700A708ED /* XCRemoteSwiftPackageReference "Swinject" */,
 				38B17B6425DD90E0005CAE3D /* XCRemoteSwiftPackageReference "SwiftDate" */,
-				3833B46B26012030003021B3 /* XCRemoteSwiftPackageReference "swift-algorithms" */,
 				CEB434FB28B90B7C00B70274 /* XCRemoteSwiftPackageReference "SwiftCharts" */,
-				B958F1B52BA0711600484851 /* XCRemoteSwiftPackageReference "MKRingProgressView" */,
 				3BD9687A2D8DDD4600899469 /* XCRemoteSwiftPackageReference "SlideButton" */,
 				3B47C60E2DA0A28F00B0E5EF /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				3E28F2A92EB5337F00FB9EEB /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */,
@@ -6287,6 +6299,9 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0DF3F20405E546975B1E2DD6 /* ComplicationState.swift in Sources */,
+				DDF0032A30C00E825F4225E2 /* ComplicationViews.swift in Sources */,
+				56360BCF7788041598BD83D3 /* WatchComplicationValue.swift in Sources */,
 				662B8B7A520F2A09917A1F48 /* TrioRemoteControl+Profile.swift in Sources */,
 				29C235F4BE7AA9B6EF46FF75 /* CompactTherapyProfile.swift in Sources */,
 				32F21710DA1598DCC783D61E /* TherapyProfileBanner.swift in Sources */,
@@ -6515,6 +6530,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				DDD6D4D32CDE90720029439A /* EstimatedA1cDisplayUnit.swift in Sources */,
 				DDA6E3572D25988500C2988C /* ContactImageHelpView.swift in Sources */,
 				38FE826D25CC8461001FF17A /* NightscoutAPI.swift in Sources */,
+				2B91F1D677F324845C24EC10 /* NightscoutObjectIdStore.swift in Sources */,
 				388358C825EEF6D200E024B2 /* BasalProfileEntry.swift in Sources */,
 				DDA9AC092D672CF100E6F1A9 /* AppVersionChecker.swift in Sources */,
 				DB0BA0010000000000000003 /* DevelopmentBranchAlerter.swift in Sources */,
@@ -6530,7 +6546,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				3811DE5D25C9D4D500A708ED /* Publisher.swift in Sources */,
 				E00EEC0727368630002FF094 /* APSAssembly.swift in Sources */,
 				BD249D8A2D42FC1200412DEB /* GlucosePercentileChart.swift in Sources */,
-				38B4F3AF25E2979F00E76A18 /* IndexedCollection.swift in Sources */,
 				58D08B222C8DAA8E00AA37D3 /* OverrideView.swift in Sources */,
 				BD0B2EF32C5998E600B3298F /* MealPresetView.swift in Sources */,
 				E592A3702CEEC01E009A472C /* ContactTrickEntry.swift in Sources */,
@@ -6846,6 +6861,8 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				BD249D9D2D42FCF500412DEB /* MealStatsSetup.swift in Sources */,
 				BD6EB2D62C7D049B0086BBB6 /* LiveActivityWidgetConfiguration.swift in Sources */,
 				DD32CF982CC82463003686D6 /* TrioRemoteControl+Bolus.swift in Sources */,
+				A726D1FAAC1B4AF0D9327209 /* TrioRemoteControl+TreatmentGuard.swift in Sources */,
+				BD52DB14B9963F4074A8D9B5 /* RemoteTreatmentGuard.swift in Sources */,
 				3EF667132FE48509009FB31A /* BasalDeliveryState+Extension.swift in Sources */,
 				F816825E28DB441200054060 /* HeartBeatManager.swift in Sources */,
 				58F107742BD1A4D000B1A680 /* Determination+helper.swift in Sources */,
@@ -6966,6 +6983,8 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				6BCF84DD2B16843A003AD46E /* LiveActivityAttributes.swift in Sources */,
 				AC096399E4D2F4950BA8E5CF /* LiveActivityGlucoseStyle.swift in Sources */,
 				8B74AA51DC49429FB9F19159 /* LiveActivitySimpleWidgetConfiguration.swift in Sources */,
+				F758303C08A2C69318A7A5BF /* MealTimeReminderMetadata.swift in Sources */,
+				786AEA38261B1A85BBF6DF40 /* MealTimeReminderService.swift in Sources */,
 				195D80B92AF697F700D25097 /* DynamicSettingsProvider.swift in Sources */,
 				DD3F1F832D9DC78800DCE7B3 /* UnitSelectionStepView.swift in Sources */,
 				DD09D47D2C5986DA003FEA5D /* CalendarEventSettingsProvider.swift in Sources */,
@@ -6980,16 +6999,16 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				BDF34F952C10D27300D51995 /* DeterminationData.swift in Sources */,
 				BA00D96F7B2FF169A06FB530 /* CGMSettingsStateModel.swift in Sources */,
 				BD7DA9A52AE06DFC00601B20 /* BolusCalculatorConfigDataFlow.swift in Sources */,
-				6EADD581738D64431902AC0A /* (null) in Sources */,
+				6EADD581738D64431902AC0A /* BuildFile in Sources */,
 				CE94598729E9E4110047C9C6 /* WatchConfigRootView.swift in Sources */,
 				DD5DC9FB2CF3E1B100AB8703 /* AdjustmentsStateModel+Helpers.swift in Sources */,
 				BD249D972D42FCBF00412DEB /* AreaChartSetup.swift in Sources */,
 				DDF847E42C5C288F0049BB3B /* LiveActivitySettingsRootView.swift in Sources */,
 				DD88C8E22C50420800F2D558 /* DefinitionRow.swift in Sources */,
-				B7C465E9472624D8A2BE2A6A /* (null) in Sources */,
+				B7C465E9472624D8A2BE2A6A /* BuildFile in Sources */,
 				71D44AAB2CA5F5EA0036EE9E /* AlertPermissionsChecker.swift in Sources */,
 				DDF691032DA2CA1E008BF16C /* AppDiagnosticsProvider.swift in Sources */,
-				320D030F724170A637F06D50 /* (null) in Sources */,
+				320D030F724170A637F06D50 /* BuildFile in Sources */,
 				CE94598729E9E4110047C9C6 /* WatchConfigRootView.swift in Sources */,
 				DD9E6DA22D59A12700514CEC /* MealHistory.swift in Sources */,
 				19E1F7E829D082D0005C8D20 /* IconConfigDataFlow.swift in Sources */,
@@ -7063,9 +7082,9 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				CC832AEC357717199C9F22E3 /* UntetheredWatchViews.swift in Sources */,
 				54A5A239E3E68EB227C2E3BF /* UntetheredAudit.swift in Sources */,
 				4B0108B581F216EC2F9AF807 /* UntetheredAlgorithm.swift in Sources */,
-				7A1E00D1C0FFEE0000000002 /* UntetheredPhoneState.swift in Sources */,
 				805AF9EBA259FA8EC3E9943B /* UntetheredPhoneManager.swift in Sources */,
 				F706371F56FB551EC8600342 /* UntetheredSession.swift in Sources */,
+				7A1E00D1C0FFEE0000000002 /* UntetheredPhoneState.swift in Sources */,
 				6E9BAD0AA06FCA26FB3BE0B8 /* UntetheredRecord.swift in Sources */,
 				7A1E00D1C0FFEE0000000012 /* UntetheredNightscout.swift in Sources */,
 				8B5C7EE9457B2C68BC5DB007 /* UntetheredMessage.swift in Sources */,
@@ -7088,6 +7107,15 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				F6854A961CB1CF1105757936 /* LogShareRow.swift in Sources */,
 				536B4DB89FCFE9188F4DFE5D /* SensitiveValues.swift in Sources */,
 				659C83549641F3FCC56F30AB /* ReportProblemView.swift in Sources */,
+				E8C6B60FFBA9D89DE3BCCA99 /* WatchLogEntry.swift in Sources */,
+				92DE66B4776804F0DD8A2925 /* WatchLogRing.swift in Sources */,
+				6DB56C9F3F74834C536E9199 /* WatchLogIngest.swift in Sources */,
+				34FE8396746DEA09AC163FBD /* ReportDraft.swift in Sources */,
+				787FCC8D30BD597B672CB5C2 /* ReportScreenshot.swift in Sources */,
+				C7BE855141F78A0DAC564121 /* ReportSubmitter.swift in Sources */,
+				AC05A906087DD32A509439F2 /* SendReportView.swift in Sources */,
+				32DC31248CF9E5D252CB85DF /* AppAttestClient.swift in Sources */,
+				C25C56F3172AC94B9048CCED /* SentReports.swift in Sources */,
 				5A0A11000000000000000201 /* SettingsAnalysisModels.swift in Sources */,
 				5A0A11000000000000000202 /* SettingsAnalysisEngine.swift in Sources */,
 				5A0A11000000000000000203 /* SettingsAnalysisView.swift in Sources */,
@@ -7099,17 +7127,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				5A0A11000000000000000209 /* SettingsAnalysisChecksViews.swift in Sources */,
 				5A0A11000000000000000211 /* SettingsAnalysisHistory.swift in Sources */,
 				5A0A11000000000000000212 /* SettingsAnalysisDetectors.swift in Sources */,
-				E8C6B60FFBA9D89DE3BCCA99 /* WatchLogEntry.swift in Sources */,
-				92DE66B4776804F0DD8A2925 /* WatchLogRing.swift in Sources */,
-				6DB56C9F3F74834C536E9199 /* WatchLogIngest.swift in Sources */,
-				34FE8396746DEA09AC163FBD /* ReportDraft.swift in Sources */,
-				787FCC8D30BD597B672CB5C2 /* ReportScreenshot.swift in Sources */,
-				C7BE855141F78A0DAC564121 /* ReportSubmitter.swift in Sources */,
-				AC05A906087DD32A509439F2 /* SendReportView.swift in Sources */,
-				32DC31248CF9E5D252CB85DF /* AppAttestClient.swift in Sources */,
-				C25C56F3172AC94B9048CCED /* SentReports.swift in Sources */,
-				786AEA38261B1A85BBF6DF40 /* MealTimeReminderService.swift in Sources */,
-				F758303C08A2C69318A7A5BF /* MealTimeReminderMetadata.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -7118,7 +7135,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			buildActionMask = 2147483647;
 			files = (
 				C61BF93A63804BE071D04789 /* UntetheredTests.swift in Sources */,
-				E1CE51203B075418C45B20C3 /* UntetheredProtocolTests.swift in Sources */,
+				E5A56C7259B227DECD34B898 /* UntetheredProtocolTests.swift in Sources */,
 				DD5FE13409741BDD93B7EFCC /* UntetheredParityTests.swift in Sources */,
 				0EE3091BCB5620EA4AA5A757 /* TherapyProfileRemoteValuesTests.swift in Sources */,
 				1994FB53A99174972EF458B0 /* TrioRemoteControlProfileTests.swift in Sources */,
@@ -7164,8 +7181,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				3BBC22632DF5B94100169236 /* AutosensTests.swift in Sources */,
 				BD8FC0542D66186000B95AED /* TestError.swift in Sources */,
 				FB9012AE66284A92A6531037 /* NightscoutUploadSerializerTests.swift in Sources */,
-				5A0A11000000000000000210 /* SettingsAnalysisChecksTests.swift in Sources */,
-				5A0A11000000000000000213 /* SettingsAnalysisDetectorsTests.swift in Sources */,
 				782BE9AEFDD94938A6F3EFE9 /* NightscoutImportRoundTripTests.swift in Sources */,
 				DDDD0FFB2F4E22C000F9C645 /* GlucoseSmoothingTests.swift in Sources */,
 				CA0924000000000000000006 /* GRICalculatorTests.swift in Sources */,
@@ -7262,6 +7277,8 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				4C0A9E5D31B7F26E8D1A0C42 /* LoggingLongRunStressTests.swift in Sources */,
 				99506C3B9CC23E2F925009D3 /* ReportProblemTests.swift in Sources */,
 				B52DBBF355407A732FDCE1DE /* ReportClientTests.swift in Sources */,
+				5A0A11000000000000000210 /* SettingsAnalysisChecksTests.swift in Sources */,
+				5A0A11000000000000000213 /* SettingsAnalysisDetectorsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -7269,12 +7286,12 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6BCF84DE2B16843A003AD46E /* LiveActivityAttributes.swift in Sources */,
 				39714DB1CF5B2C1F8D990CED /* LiveActivityGlucoseStyle.swift in Sources */,
+				AF37EDA0081ADB3C8ECAA4D5 /* MealTimeReminderMetadata.swift in Sources */,
+				6BCF84DE2B16843A003AD46E /* LiveActivityAttributes.swift in Sources */,
 				DDCEBF5B2CC1B76400DF4C36 /* LiveActivity+Helper.swift in Sources */,
 				6B1A8D1E2B14D91600E76752 /* LiveActivityBundle.swift in Sources */,
 				6B1A8D202B14D91600E76752 /* LiveActivity.swift in Sources */,
-				AF37EDA0081ADB3C8ECAA4D5 /* MealTimeReminderMetadata.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -7282,6 +7299,12 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				64E22046626152375E79E0F8 /* ComplicationState.swift in Sources */,
+				6597A96D3AAA17819154228E /* ComplicationViews.swift in Sources */,
+				E40519F85C0CE5759505BB60 /* Decimal+rounding.swift in Sources */,
+				5C5A5136D103BA014A25BB2A /* Decimal+Extensions.swift in Sources */,
+				9994679DCF0B7B59BA31492C /* Formatters.swift in Sources */,
+				04C9CF2F6D0BD650656F5FC5 /* WatchComplicationValue.swift in Sources */,
 				DD09D6462D2B553A000D82C9 /* TrioWatchComplication.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -7290,6 +7313,16 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0442FE3B1484188E99D6C63A /* WatchSensorDetailsView.swift in Sources */,
+				35DDC431B593FB9D134FE64A /* RetiredReaderCentral.swift in Sources */,
+				750A55F14DFC2F0514139834 /* WatchSensorView.swift in Sources */,
+				A1AC30999787E3C16A914F46 /* WatchPhoneSigns.swift in Sources */,
+				6DB239F60D84E2BF0F88FE0A /* WatchAlarms.swift in Sources */,
+				435ECBB4023AD86AC337C832 /* ComplicationState.swift in Sources */,
+				C7EDCBACD8A9A209A63B65B2 /* ComplicationViews.swift in Sources */,
+				7A5BD0208A9CF7B03B36D58F /* WatchCGMHost.swift in Sources */,
+				048CA2283EEEBC812AA8D41C /* WatchDeviceManagers.swift in Sources */,
+				CBFC800D08D25467AC75914C /* WatchComplicationValue.swift in Sources */,
 				E03DADCB05E495CFB7B5CEA8 /* GlucoseColorScheme.swift in Sources */,
 				A7F29D1C31622C109DEE6EF9 /* DynamicGlucoseColor.swift in Sources */,
 				B5F098A2A8F58AF5F19BF8F8 /* ScheduledBasalInference.swift in Sources */,
@@ -7297,40 +7330,10 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				82D99A740442FA92910A2962 /* GlucoseSmoothing.swift in Sources */,
 				A0AB32D8C5DA0E7444CE7430 /* BolusCalculator.swift in Sources */,
 				0AAAC44111298494D6B6B0C2 /* UntetheredViews.swift in Sources */,
-				5239F5C9E7FE55B128E16F1B /* WatchDeviceManagers.swift in Sources */,
+				5239F5C9E7FE55B128E16F1B /* UntetheredDeviceManagers.swift in Sources */,
 				3F43916B772958743955D25E /* UntetheredWatchManager+Loop.swift in Sources */,
 				7A1E00D1C0FFEE0000000015 /* WatchNightscoutUploader.swift in Sources */,
 				EAEF5FE75E7327F3862B8696 /* UntetheredWatchManager.swift in Sources */,
-				D7C0FFEE0000000000000036 /* TrioWatchAppDelegate.swift in Sources */,
-				D7C0FFEE0000000000000002 /* AlgorithmState.swift in Sources */,
-				D7C0FFEE0000000000000004 /* AuthChallengeRxMessage.swift in Sources */,
-				D7C0FFEE0000000000000006 /* BluetoothServices.swift in Sources */,
-				D7C0FFEE0000000000000008 /* CBPeripheral.swift in Sources */,
-				D7C0FFEE000000000000000A /* Data.swift in Sources */,
-				D7C0FFEE000000000000000C /* G7AES.swift in Sources */,
-				D7C0FFEE000000000000000E /* G7Authenticator.swift in Sources */,
-				D7C0FFEE0000000000000010 /* G7BigUInt.swift in Sources */,
-				D7C0FFEE0000000000000012 /* G7BluetoothManager.swift in Sources */,
-				D7C0FFEE0000000000000014 /* G7ChallengeSigner.swift in Sources */,
-				D7C0FFEE0000000000000016 /* G7DexcomCredentials.swift in Sources */,
-				D7C0FFEE0000000000000018 /* G7DisplayType.swift in Sources */,
-				D7C0FFEE000000000000001A /* G7JPAKE.swift in Sources */,
-				D7C0FFEE000000000000001C /* G7Opcode.swift in Sources */,
-				D7C0FFEE000000000000001E /* G7P256.swift in Sources */,
-				D7C0FFEE0000000000000020 /* G7P256Field.swift in Sources */,
-				D7C0FFEE0000000000000022 /* G7PCert.swift in Sources */,
-				D7C0FFEE0000000000000024 /* G7PeripheralManager+Handshake.swift in Sources */,
-				D7C0FFEE0000000000000026 /* G7PeripheralManager.swift in Sources */,
-				D7C0FFEE0000000000000028 /* G7SensorIdentity.swift in Sources */,
-				D7C0FFEE000000000000002A /* G7WatchAcquisition.swift in Sources */,
-				D7C0FFEE000000000000002E /* Locked.swift in Sources */,
-				D7C0FFEE0000000000000030 /* OSLog.swift in Sources */,
-				D7C0FFEE0000000000000032 /* SensorMessage.swift in Sources */,
-				D7C0FFEE0000000000000034 /* TimeInterval.swift in Sources */,
-				D7C0FFEE0000000000000038 /* WatchG7Messages.swift in Sources */,
-				D7C0FFEE000000000000003A /* WatchG7Reader.swift in Sources */,
-				D7C0FFEE000000000000003C /* WatchG7Session.swift in Sources */,
-				D7C0FFEE000000000000003E /* WatchG7View.swift in Sources */,
 				87C557E1A947A277DB2BC4CA /* UntetheredStore.swift in Sources */,
 				82BEF5A4EE93B49EFA536B2C /* UntetheredAudit.swift in Sources */,
 				54B35D984BB1B2E45DF5BA6D /* UntetheredAlgorithm.swift in Sources */,
@@ -7442,6 +7445,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				BD04ECCE2D29952A008C5FEB /* BolusProgressOverlay.swift in Sources */,
 				DD09D5C92D29F3D0000D82C9 /* AcknowledgementPendingView.swift in Sources */,
 				DDFF204A2DB29EF500AB8A96 /* WatchLogger.swift in Sources */,
+				D7C0FFEE0000000000000036 /* TrioWatchAppDelegate.swift in Sources */,
 				FF42480CF46A31D00C817D8C /* WatchLogEntry.swift in Sources */,
 				8B735B34F861E3AE08F5C9BE /* WatchLogRing.swift in Sources */,
 			);
@@ -7620,6 +7624,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APP_DISPLAY_NAME = "$(APP_DISPLAY_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) $(CUSTOM_SWIFT_FLAGS)";
 				APP_GROUP_ID = "$(TRIO_APP_GROUP_ID)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "$(APP_ICON)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -7666,6 +7671,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APP_DISPLAY_NAME = "$(APP_DISPLAY_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) $(CUSTOM_SWIFT_FLAGS)";
 				APP_GROUP_ID = "$(TRIO_APP_GROUP_ID)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "$(APP_ICON)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -7819,6 +7825,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 		BD8207D02D2B42E80023339D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APP_GROUP_ID = "$(TRIO_APP_GROUP_ID)";
 				CODE_SIGN_ENTITLEMENTS = "Trio Watch Complication/TrioWatchComplication.entitlements";
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -7826,7 +7833,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(APP_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = "$(DEVELOPER_TEAM)";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
@@ -7841,7 +7848,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 					"@executable_path/../../../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = "$(APP_VERSION)";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).watchkitapp.TrioWatchComplication";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -7857,6 +7864,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 		BD8207D12D2B42E80023339D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APP_GROUP_ID = "$(TRIO_APP_GROUP_ID)";
 				CODE_SIGN_ENTITLEMENTS = "Trio Watch Complication/TrioWatchComplication.entitlements";
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -7864,7 +7872,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(APP_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = "$(DEVELOPER_TEAM)";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
@@ -7879,7 +7887,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 					"@executable_path/../../../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = "$(APP_VERSION)";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).watchkitapp.TrioWatchComplication";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -7894,6 +7902,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 		BDFF79A12D25AA890016C40C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APP_GROUP_ID = "$(TRIO_APP_GROUP_ID)";
 				CODE_SIGN_ENTITLEMENTS = "Trio Watch App Extension/TrioWatchApp.entitlements";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -7901,7 +7910,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(APP_BUILD_NUMBER)";
 				DEVELOPMENT_ASSET_PATHS = "\"Trio Watch App Extension/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(DEVELOPER_TEAM)";
 				ENABLE_PREVIEWS = YES;
@@ -7910,6 +7919,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Trio Watch App Extension/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Trio on the watch can read your Dexcom G7 directly, so glucose and alerts keep working when your iPhone is out of reach.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(BUNDLE_IDENTIFIER)";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -7917,7 +7927,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = "$(APP_VERSION)";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -7933,6 +7943,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 		BDFF79A22D25AA890016C40C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APP_GROUP_ID = "$(TRIO_APP_GROUP_ID)";
 				CODE_SIGN_ENTITLEMENTS = "Trio Watch App Extension/TrioWatchApp.entitlements";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -7940,7 +7951,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(APP_BUILD_NUMBER)";
 				DEVELOPMENT_ASSET_PATHS = "\"Trio Watch App Extension/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(DEVELOPER_TEAM)";
 				ENABLE_PREVIEWS = YES;
@@ -7949,6 +7960,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Trio Watch App Extension/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Trio on the watch can read your Dexcom G7 directly, so glucose and alerts keep working when your iPhone is out of reach.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(BUNDLE_IDENTIFIER)";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -7956,7 +7968,7 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = "$(APP_VERSION)";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -8111,14 +8123,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				minimumVersion = 2.7.1;
 			};
 		};
-		3833B46B26012030003021B3 /* XCRemoteSwiftPackageReference "swift-algorithms" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-algorithms";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.0.3;
-			};
-		};
 		38B17B6425DD90E0005CAE3D /* XCRemoteSwiftPackageReference "SwiftDate" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/malcommac/SwiftDate";
@@ -8151,14 +8155,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 				minimumVersion = 1.7.0;
 			};
 		};
-		B958F1B52BA0711600484851 /* XCRemoteSwiftPackageReference "MKRingProgressView" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/maxkonovalov/MKRingProgressView.git";
-			requirement = {
-				branch = master;
-				kind = branch;
-			};
-		};
 		CEB434FB28B90B7C00B70274 /* XCRemoteSwiftPackageReference "SwiftCharts" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/ivanschuetz/SwiftCharts.git";
@@ -8174,11 +8170,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			isa = XCSwiftPackageProductDependency;
 			package = 3811DE0E25C9D37700A708ED /* XCRemoteSwiftPackageReference "Swinject" */;
 			productName = Swinject;
-		};
-		3833B46C26012030003021B3 /* Algorithms */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 3833B46B26012030003021B3 /* XCRemoteSwiftPackageReference "swift-algorithms" */;
-			productName = Algorithms;
 		};
 		38B17B6525DD90E0005CAE3D /* SwiftDate */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -8214,11 +8205,6 @@ BDFF7A9E2D25FA970016C40C /* Preview Content */ = {isa = PBXFileSystemSynchronize
 			isa = XCSwiftPackageProductDependency;
 			package = 3BD9687D2D8DDD8800899469 /* XCRemoteSwiftPackageReference "CryptoSwift" */;
 			productName = CryptoSwift;
-		};
-		B958F1B62BA0711600484851 /* MKRingProgressView */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B958F1B52BA0711600484851 /* XCRemoteSwiftPackageReference "MKRingProgressView" */;
-			productName = MKRingProgressView;
 		};
 		CEB434FC28B90B7C00B70274 /* SwiftCharts */ = {
 			isa = XCSwiftPackageProductDependency;

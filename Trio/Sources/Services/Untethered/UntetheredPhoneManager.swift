@@ -1634,6 +1634,12 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         linkedOverrideID: String?,
         leaseLength: TimeInterval = UntetheredPhoneManager.leaseLength
     ) async throws -> UntetheredGrant {
+        // a loop running now changes what the grant carries: its determination, the last loop and the pump history.
+        // A start at 12:47 (29 November) packed the 12:42 loop while the 12:47 one ran, so the watch showed a loop
+        // 9 min old and its first loop missed that loop's SMB until its own history caught up.
+        for _ in 0 ..< 60 where apsManager.isLooping.value {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+        }
         guard let pump = apsManager.pumpManager as? ExclusiveDeviceControl,
               let cgm = fetchGlucoseManager.cgmManager as? DeviceConfigurationSharing
         else { throw UntetheredError.unavailable(String(localized: "The pump or CGM can't be handed to the watch.")) }
@@ -2420,9 +2426,13 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
                 await glucoseStorage.deleteGlucose(found.objectID)
             }
         case let .carbs(entry):
-            if await carbEntryID(entry.id) == nil {
-                try await carbsStorage.storeCarbs([entry], areFetchedFromRemote: false)
+            if let objectID = await carbEntryID(entry.id) {
+                // edited on the watch: the same entry sent again changes nothing
+                guard await carbEntryDiffers(objectID, from: entry) else { break }
+                await deleteCarbsFromServices(objectID)
+                await carbsStorage.deleteCarbsEntryStored(objectID)
             }
+            try await carbsStorage.storeCarbs([entry], areFetchedFromRemote: false)
         case let .carbsDeleted(id):
             if let objectID = await carbEntryID(id) {
                 await deleteCarbsFromServices(objectID)
@@ -2608,6 +2618,17 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             }
             tidepoolManager.deleteCarbs(withSyncId: id, carbs: entry.carbs, at: date, enteredBy: CarbsEntry.local)
         }
+    }
+
+    /// Other grams or another time than the stored entry: an edit on the watch.
+    private func carbEntryDiffers(_ objectID: NSManagedObjectID, from entry: CarbsEntry) async -> Bool {
+        let context = CoreDataStack.shared.newTaskContext()
+        let stored: (carbs: Decimal, date: Date?)? = await context.perform {
+            (try? context.existingObject(with: objectID) as? CarbEntryStored).map { (Decimal($0.carbs), $0.date) }
+        }
+        guard let stored else { return false }
+        let date = entry.actualDate ?? entry.createdAt
+        return stored.carbs != entry.carbs || abs((stored.date ?? date).timeIntervalSince(date)) >= 1
     }
 
     private func carbEntryID(_ id: String?) async -> NSManagedObjectID? {

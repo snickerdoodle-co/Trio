@@ -44,14 +44,15 @@ import Testing
         func bolus(_ minutes: Double, _ id: String, _ units: Double, automatic: Bool, external: Bool = false) -> NewPumpEvent {
             event(minutes, .bolus, DoseEntry(
                 type: .bolus, startDate: start + minutes * 60, endDate: start + minutes * 60 + 40, value: units,
-                unit: .units, deliveredUnits: units, syncIdentifier: id, insulinType: .novolog, automatic: automatic,
-                manuallyEntered: external
+                unit: .units, decisionId: nil, deliveredUnits: units, syncIdentifier: id, insulinType: .novolog,
+                automatic: automatic, manuallyEntered: external
             ))
         }
         func temp(_ minutes: Double, _ id: String, _ rate: Double, for length: Double, delivered: Double?) -> NewPumpEvent {
             event(minutes, .tempBasal, DoseEntry(
                 type: .tempBasal, startDate: start + minutes * 60, endDate: start + (minutes + length) * 60, value: rate,
-                unit: .unitsPerHour, deliveredUnits: delivered, syncIdentifier: id, insulinType: .novolog, automatic: true
+                unit: .unitsPerHour, decisionId: nil, deliveredUnits: delivered, syncIdentifier: id, insulinType: .novolog,
+                automatic: true
             ))
         }
         return [
@@ -63,13 +64,13 @@ import Testing
             temp(65, "t-cancelled", 2.35, for: 12.5, delivered: 0.5),
             event(80, .basal, DoseEntry(
                 type: .basal, startDate: start + 80 * 60, endDate: start + 110 * 60, value: 0.8, unit: .unitsPerHour,
-                deliveredUnits: 0.4, syncIdentifier: "s-schedule", insulinType: .novolog
+                decisionId: nil, deliveredUnits: 0.4, syncIdentifier: "s-schedule", insulinType: .novolog
             )),
             event(110, .suspend, DoseEntry(
-                type: .suspend, startDate: start + 110 * 60, value: 0, unit: .units, syncIdentifier: "p-suspend"
+                type: .suspend, startDate: start + 110 * 60, value: 0, unit: .units, decisionId: nil, syncIdentifier: "p-suspend"
             )),
             event(140, .resume, DoseEntry(
-                type: .resume, startDate: start + 140 * 60, value: 0, unit: .units, syncIdentifier: "p-resume"
+                type: .resume, startDate: start + 140 * 60, value: 0, unit: .units, decisionId: nil, syncIdentifier: "p-resume"
             ))
         ]
     }
@@ -151,7 +152,7 @@ import Testing
                 date: start + minutes * 60,
                 dose: DoseEntry(
                     type: .bolus, startDate: start + minutes * 60, endDate: start + minutes * 60 + 266, value: 6.65,
-                    unit: .units, syncIdentifier: id, automatic: false, isMutable: true
+                    unit: .units, decisionId: nil, syncIdentifier: id, automatic: false, isMutable: true
                 ),
                 raw: Data(id.utf8),
                 title: "bolus",

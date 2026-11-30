@@ -49,15 +49,6 @@ extension Formatter {
         formatter.maximumFractionDigits = 0
         return formatter
     }()
-
-    static let bolusFormatter: NumberFormatter = {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.locale = .current
-        formatter.minimumIntegerDigits = 1
-        formatter.maximumFractionDigits = 2
-        return formatter
-    }()
 }
 
 extension Duration {
@@ -158,6 +149,11 @@ extension Decimal {
     func formattedIOB(locale: Locale = .autoupdatingCurrent) -> String {
         rounded(scale: 2).formatted(.number.precision(.fractionLength(0 ... 2)).locale(locale))
     }
+}
+
+extension FormatStyle where Self == Decimal.FormatStyle {
+    /// Insulin amounts, exact to the smallest pump step: 0.025 → "0.025", 2 → "2".
+    static var insulin: Self { .number.precision(.fractionLength(0 ... 3)).rounded(rule: .toNearestOrAwayFromZero) }
 }
 
 extension JSONDecoder.DateDecodingStrategy {

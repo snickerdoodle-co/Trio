@@ -85,6 +85,12 @@ struct TrioSettings: JSON, Equatable, Encodable {
     var nightscoutUploadWatch: Bool = false
     /// The home screen's background takes the untethered color while the watch has the pump.
     var untetheredTintHomeWatch: Bool = true
+    /// The watch’s own urgent low alarm sounds through Silent Mode.
+    var useCriticalAlertsWatch: Bool = false
+    var watchComplicationCornerValue: WatchComplicationValue = WatchComplicationDefaults.cornerValue
+    var watchComplicationSecondaryValue: WatchComplicationValue = WatchComplicationDefaults.secondaryValue
+    var watchComplicationStaleMinutes: Int = WatchComplicationDefaults.staleMinutes
+    var watchComplicationColorMode: WatchComplicationColorMode = WatchComplicationDefaults.colorMode
     var overrideFactor: Decimal = 0.8
     var fattyMeals: Bool = false
     var fattyMealFactor: Decimal = 0.7
@@ -396,6 +402,26 @@ extension TrioSettings: Decodable {
 
         if let untetheredTintHomeWatch = try? container.decode(Bool.self, forKey: .untetheredTintHomeWatch) {
             settings.untetheredTintHomeWatch = untetheredTintHomeWatch
+        }
+
+        if let useCriticalAlertsWatch = try? container.decode(Bool.self, forKey: .useCriticalAlertsWatch) {
+            settings.useCriticalAlertsWatch = useCriticalAlertsWatch
+        }
+
+        if let value = try? container.decode(WatchComplicationValue.self, forKey: .watchComplicationCornerValue) {
+            settings.watchComplicationCornerValue = value
+        }
+
+        if let value = try? container.decode(WatchComplicationValue.self, forKey: .watchComplicationSecondaryValue) {
+            settings.watchComplicationSecondaryValue = value
+        }
+
+        if let value = try? container.decode(Int.self, forKey: .watchComplicationStaleMinutes) {
+            settings.watchComplicationStaleMinutes = WatchComplicationDefaults.clampedStaleMinutes(value)
+        }
+
+        if let value = try? container.decode(WatchComplicationColorMode.self, forKey: .watchComplicationColorMode) {
+            settings.watchComplicationColorMode = value
         }
 
         if let displayPresets = try? container.decode(Bool.self, forKey: .displayPresets) {

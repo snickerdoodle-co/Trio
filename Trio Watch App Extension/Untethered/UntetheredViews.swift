@@ -69,12 +69,6 @@ struct UntetheredStatusView: View {
                         }
                     }
                     if manager.isActive { tiles }
-                    if manager.isActive {
-                        // remote commands come through the phone, or as LoopFollow's copy pushed straight to the watch
-                        note(
-                            "Remote boluses and meals reach the watch through the iPhone while it is online, or straight from LoopFollow when it sends to the watch. The watch refuses commands sent more than 10 minutes ago."
-                        )
-                    }
                     if manager.isActive || unsynced > 0 { historyButton }
                     if manager.isActive, let mode = data.grant?.dosingMode { loopModePicker(mode) }
                     alerts(now: context.date)
@@ -84,12 +78,19 @@ struct UntetheredStatusView: View {
                         Label("Log", systemImage: "doc.text")
                             .font(.footnote)
                     }
+                    if manager.isActive {
+                        // remote commands come through the phone, or as LoopFollow's copy pushed straight to the
+                        // watch; at the bottom, as background (28 November)
+                        note(
+                            "Remote boluses and meals reach the watch through the iPhone while it is online, or straight from LoopFollow when it sends to the watch. The watch refuses commands sent more than 10 minutes ago."
+                        )
+                    }
                 }
                 .padding(.horizontal, 4)
             }
         }
         .sheet(isPresented: $showLog) {
-            WatchG7DetailsView()
+            WatchSensorDetailsView()
         }
         .confirmationDialog("Pair the watch with the sensor again?", isPresented: $confirmPairAgain) {
             Button("Pair Again", role: .destructive) { manager.pairSensorAgain() }
@@ -228,22 +229,48 @@ struct UntetheredStatusView: View {
 
     // MARK: - Figures
 
+    /// Basal and the watch's battery as two lines, the way Settings lists values (28 November: three tiles in two
+    /// columns read as clutter). The reservoir is on the pump and sensor page.
     private var tiles: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
-            tile("Basal", systemImage: "chart.bar.fill", tint: .blue, value: (manager.deliveredBasalRate ?? data.lastDetermination?.rate).map {
+        VStack(spacing: 6) {
+            row("Basal", systemImage: "chart.bar.fill", tint: .blue, value: (manager.deliveredBasalRate ?? data.lastDetermination?.rate).map {
                 String(format: "%.2f U/h", NSDecimalNumber(decimal: $0).doubleValue)
             })
-            // above 50 U the pod doesn't measure: the phone's "50+ U" marker
-            tile("Reservoir", systemImage: "drop.fill", tint: .blue, value: data.reservoir.map {
-                // not `NSDecimalNumber.intValue`: it misreads long fractions such as the fill-based estimate's
-                "\($0.formatted(.number.precision(.fractionLength(0)))) U"
-            } ?? (data.grant?.reservoir == Decimal(UInt32(0xDEAD_BEEF)) ? "50+ U" : nil))
-            tile(
+            Divider()
+            row(
                 "Watch Battery",
                 systemImage: "battery.75percent",
                 tint: (UntetheredWatchManager.batteryPercent ?? 100) < 20 ? .red : .green,
                 value: UntetheredWatchManager.batteryPercent.map { "\($0) %" }
             )
+        }
+        .padding(8)
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    /// One line: the label on the left, the value on the right, and a chevron where it opens something.
+    private func row(
+        _ label: LocalizedStringKey,
+        systemImage: String,
+        tint: Color,
+        value: String?,
+        opens: Bool = false
+    ) -> some View {
+        HStack(spacing: 4) {
+            Label(label, systemImage: systemImage)
+                .font(.caption2)
+                .foregroundStyle(tint)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            Text(value ?? "--")
+                .font(.system(.footnote, design: .rounded).weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            if opens {
+                Image(systemName: "chevron.right")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -251,25 +278,9 @@ struct UntetheredStatusView: View {
     /// after it whenever a session starts or ends. The second row shows the number of records still to sync.
     private var historyButton: some View {
         NavigationLink { UntetheredHistoryView(manager: manager) } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack {
-                    Label("History", systemImage: "list.bullet")
-                        .font(.caption2)
-                        .foregroundStyle(.blue)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                Text("\(unsynced)")
-                    .font(.system(.footnote, design: .rounded).weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(8)
-            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+            row("History", systemImage: "list.bullet", tint: .blue, value: "\(unsynced)", opens: true)
+                .padding(8)
+                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(.plain)
     }
@@ -278,44 +289,12 @@ struct UntetheredStatusView: View {
         NavigationLink {
             UntetheredLoopModeSelectionView(manager: manager)
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack {
-                    Label("Loop Mode", systemImage: mode.icon)
-                        .font(.caption2)
-                        .foregroundStyle(Color.untethered)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                Text(mode.displayName)
-                    .font(.system(.footnote, design: .rounded).weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(8)
-            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+            row("Loop Mode", systemImage: mode.icon, tint: Color.untethered, value: mode.displayName, opens: true)
+                .padding(8)
+                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(.plain)
         .disabled(data.session.phase != .active)
-    }
-
-    private func tile(_ label: LocalizedStringKey, systemImage: String, tint: Color, value: String?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Label(label, systemImage: systemImage)
-                .font(.caption2)
-                .foregroundStyle(tint)
-                .lineLimit(1)
-            Text(value ?? "--")
-                .font(.system(.footnote, design: .rounded).weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
-        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
     }
 
     // MARK: - Alerts
@@ -556,10 +535,18 @@ struct UntetheredHistoryView: View {
             .sorted { ($0.actualDate ?? $0.createdAt) > ($1.actualDate ?? $1.createdAt) }
         if entries.isEmpty { Text("No carbs").foregroundStyle(.secondary) }
         ForEach(entries, id: \.self) { entry in
-            row(
+            let shown = row(
                 entry.actualDate ?? entry.createdAt,
                 Text("\(entry.carbs.formatted(.number.precision(.fractionLength(0)))) g").foregroundStyle(.orange)
             )
+            // an entry with fat or protein is edited on the phone: its carb equivalents go with it
+            Group {
+                if manager.isActive, let id = entry.id, entry.fpuID == nil {
+                    NavigationLink { CarbEditView(manager: manager, id: id, entry: entry) } label: { shown }
+                } else {
+                    shown
+                }
+            }
             .swipeActions {
                 if let id = entry.id {
                     Button("Delete", role: .destructive) { manager.deleteCarbs(id: id) }
@@ -977,7 +964,7 @@ struct UntetheredGlanceView: View {
         newestReading.map { now.timeIntervalSince($0) > 6 * 60 } ?? true
     }
 
-    private var arrow: String { WatchG7Reader.shared.arrow(for: state.trend) }
+    private var arrow: String { WatchPhoneSigns.shared.arrow(for: state.trend) }
 
     private func glucose(size: CGFloat, now: Date) -> some View {
         let stale = isStale(now)
@@ -1094,6 +1081,74 @@ struct UntetheredGlanceView: View {
 
     private func number(_ value: Decimal, places: Int) -> String {
         NSDecimalNumber(decimal: value).doubleValue.formatted(.number.precision(.fractionLength(0 ... places)))
+    }
+}
+
+/// A carb entry's grams (crown or − / +) and time (± 5 min), changed on the watch: the phone replaces its entry.
+struct CarbEditView: View {
+    let manager: UntetheredWatchManager
+    let id: String
+    let entry: CarbsEntry
+    @Environment(\.dismiss) private var dismiss
+    @State private var grams: Double = 0
+    @State private var date = Date()
+
+    private var maxCarbs: Double { NSDecimalNumber(decimal: manager.data.grant?.maxCarbs ?? 250).doubleValue }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack {
+                Button { grams = max(1, grams - 1) } label: { Image(systemName: "minus") }
+                    .buttonStyle(.bordered)
+                    .frame(width: 40)
+                Text("\(Int(grams)) g")
+                    .font(.system(size: 34, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.orange)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
+                    .focusable(true)
+                    .digitalCrownRotation(
+                        $grams,
+                        from: 1,
+                        through: maxCarbs,
+                        by: 1,
+                        sensitivity: .medium,
+                        isContinuous: false,
+                        isHapticFeedbackEnabled: true
+                    )
+                Button { grams = min(maxCarbs, grams + 1) } label: { Image(systemName: "plus") }
+                    .buttonStyle(.bordered)
+                    .frame(width: 40)
+            }
+            HStack {
+                Button { date = date.addingTimeInterval(-5 * 60) } label: { Image(systemName: "minus") }
+                    .buttonStyle(.bordered)
+                    .frame(width: 40)
+                Text(date, style: .time)
+                    .monospacedDigit()
+                    .frame(maxWidth: .infinity)
+                Button { date = min(Date().addingTimeInterval(60 * 60), date.addingTimeInterval(5 * 60)) } label: {
+                    Image(systemName: "plus")
+                }
+                .buttonStyle(.bordered)
+                .frame(width: 40)
+            }
+            Button {
+                manager.editCarbs(id: id, grams: Int(grams), at: date)
+                WKInterfaceDevice.current().play(.success)
+                dismiss()
+            } label: {
+                Text("Save").frame(maxWidth: .infinity)
+            }
+            .tint(.orange)
+            .disabled(Int(grams) == NSDecimalNumber(decimal: entry.carbs).intValue && date == (entry.actualDate ?? entry.createdAt))
+        }
+        .navigationTitle("Edit Carbs")
+        .onAppear {
+            grams = min(max(1, NSDecimalNumber(decimal: entry.carbs).doubleValue.rounded()), maxCarbs)
+            date = entry.actualDate ?? entry.createdAt
+        }
     }
 }
 
@@ -1340,12 +1395,14 @@ struct WatchModeSheet: View {
         }
     }
 
+    private static let crownDone = 0.5
+
     private func crown(prompt: String, run: @escaping () -> Void) -> some View {
         VStack(spacing: 4) {
             ZStack {
                 Circle().stroke(Color.gray.opacity(0.3), lineWidth: 6)
                 Circle()
-                    .trim(from: 0, to: turn)
+                    .trim(from: 0, to: min(1, turn / Self.crownDone))
                     .stroke(Color.untethered, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Image(systemName: manager.isActive ? "iphone" : "applewatch")
@@ -1357,17 +1414,19 @@ struct WatchModeSheet: View {
             .focused($crownFocused)
             // scrolling the page by touch takes the crown for the page; a tap gives it back to the ring
             .onTapGesture { crownFocused = true }
+            // .high: about half the turning of .medium, which still took two full turns (29 November); done at
+            // half the range, so about half a turn
             .digitalCrownRotation(
                 $turn,
                 from: 0,
                 through: 1,
                 by: 0.01,
-                sensitivity: .low,
+                sensitivity: .high,
                 isContinuous: false,
                 isHapticFeedbackEnabled: true
             )
             .onChange(of: turn) { _, value in
-                guard value >= 1, !confirmed else { return }
+                guard value >= Self.crownDone, !confirmed else { return }
                 confirmed = true
                 WKInterfaceDevice.current().play(.success)
                 let starting = phase == .idle
