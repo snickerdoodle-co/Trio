@@ -2743,6 +2743,7 @@ extension UntetheredWatchManager {
 
     private func alarm(_ kind: String, title: String, body: String, every interval: TimeInterval) {
         guard (Self.lastAlarm[kind] ?? .distantPast).addingTimeInterval(interval) < Date() else { return }
+        guard kind != "urgentLow" || Self.urgentLowPausedUntil <= Date() else { return }
         // as on the phone: a snooze, set on either, silences all but urgent low
         guard kind == "urgentLow" || WatchState.shared.snoozeUntilDate <= Date() else { return }
         Self.lastAlarm[kind] = Date()
@@ -2776,6 +2777,7 @@ extension UntetheredWatchManager {
         if !critical, asksForAction || Self.criticalAlarmIDs.contains(id) || Self.takeoverNoticeIDs.contains(id) {
             content.interruptionLevel = .timeSensitive
         }
+        if id == Self.notificationPrefix + "urgentLow" { content.categoryIdentifier = Self.urgentLowCategory }
         let trigger = delay.flatMap { $0 > 0 ? UNTimeIntervalNotificationTrigger(timeInterval: $0, repeats: false) : nil }
         let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
         UNUserNotificationCenter.current().add(request) { error in
@@ -3202,13 +3204,40 @@ extension UntetheredWatchManager {
     /// Alarms told apart by feel (28 November). Urgent low: three strong taps, a pause, again, for about 30 s or until
     /// Trio is in front; it comes back every 5 minutes while it lasts. High: two short taps. The others: one strong
     /// tap. Felt while the app runs: in watch mode always, outside it as long as watchOS keeps the app awake.
+    /// Urgent low, from watch mode or the watch's own readings: "Got it" on the notification stops the taps and the
+    /// next urgent low waits 5 minutes; 10 minutes only from the bell in Trio, a deliberate step (not longer: it is
+    /// the dangerous one). Still low then, it alarms again. Kept in the defaults, so a relaunch keeps the pause.
+    static let urgentLowCategory = "trio.watch.urgentLow"
+    static let urgentLowGotItAction = "trio.watch.urgentLow.gotIt"
+    private static let urgentLowPausedUntilKey = "watch.urgentLowPausedUntil"
+    static var urgentLowPausedUntil: Date {
+        get { UserDefaults.standard.object(forKey: urgentLowPausedUntilKey) as? Date ?? .distantPast }
+        set { UserDefaults.standard.set(newValue, forKey: urgentLowPausedUntilKey) }
+    }
+
+    /// The taps under way belong to this run; Got it starts the next, so they stop. Main queue only.
+    private static var tapRun = 0
+
+    /// When urgent low last alarmed: the bell offers its 10-minute pause for 10 minutes after.
+    static var urgentLowAlarmedAt: Date?
+
+    static func pauseUrgentLow(minutes: Int) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        urgentLowPausedUntil = Date().addingTimeInterval(TimeInterval(minutes) * 60)
+        tapRun += 1
+        Task { await WatchLogger.shared.log("⌚️ Urgent low: paused, the next alarm waits \(minutes) min", force: true) }
+    }
+
     static func playAlarmTaps(_ kind: String) {
         let device = WKInterfaceDevice.current()
+        let run = tapRun
         switch kind {
         case "urgentLow":
+            urgentLowAlarmedAt = Date()
             for burst in 0 ..< 8 {
                 for tap in 0 ..< 3 {
                     DispatchQueue.main.asyncAfter(deadline: .now() + Double(burst) * 3.8 + Double(tap) * 0.6) {
+                        guard run == tapRun else { return }
                         // seen: the rest would only buzz on the open app
                         guard burst == 0 || WKApplication.shared().applicationState != .active else { return }
                         device.play(.failure)

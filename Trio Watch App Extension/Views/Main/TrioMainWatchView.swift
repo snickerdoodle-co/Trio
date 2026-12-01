@@ -44,7 +44,6 @@ struct TrioMainWatchView: View {
     /// Scrubbing the chart with the crown (see GlucoseChartView).
     @State private var isScrubbingChart = false
     @State private var chartScrubSteps = 0.0
-    @State private var rotationDegrees: Double = 0.0
     @State private var showingTempTargetSheet = false
 
     // view visbility
@@ -259,11 +258,6 @@ struct TrioMainWatchView: View {
             .tabViewStyle(.verticalPage)
             .digitalCrownRotation($currentPage.doubleBinding(), from: 0, through: Double(lastPage), by: 1)
             .modifier(ChartScrubEnd(isScrubbing: $isScrubbingChart, scrubSteps: $chartScrubSteps, currentPage: currentPage))
-            .onChange(of: state.trend) { _, newTrend in
-                withAnimation {
-                    updateRotation(for: newTrend)
-                }
-            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     VStack {
@@ -434,22 +428,24 @@ struct TrioMainWatchView: View {
         .onReceive(Self.ticker) { now = $0 }
     }
 
-    private func updateRotation(for trend: String?) {
-        switch trend {
-        case "DoubleUp",
+    /// The trend arrow's angle, derived from the current trend rather than kept in view state: kept state started at
+    /// 0 (flat) and changed only with the trend, so a view built after the trend arrived pointed flat (EJM0 4ff274a).
+    private var rotationDegrees: Double {
+        switch state.trend {
+        case "TripleUp",
+             "DoubleUp",
              "SingleUp":
-            rotationDegrees = -90
+            return -90
         case "FortyFiveUp":
-            rotationDegrees = -45
-        case "Flat":
-            rotationDegrees = 0
+            return -45
         case "FortyFiveDown":
-            rotationDegrees = 45
-        case "DoubleDown",
+            return 45
+        case "TripleDown",
+             "DoubleDown",
              "SingleDown":
-            rotationDegrees = 90
+            return 90
         default:
-            rotationDegrees = 0
+            return 0
         }
     }
 

@@ -85,5 +85,14 @@ struct AppShortcuts: AppShortcutsProvider {
             shortTitle: "Restart Live Activity",
             systemImageName: "arrow.clockwise.circle.fill"
         )
+        AppShortcut(
+            intent: OpenTreatmentsIntent(),
+            phrases: [
+                "Open treatments in \(.applicationName)",
+                "\(.applicationName) open treatments"
+            ],
+            shortTitle: "Open Treatments",
+            systemImageName: "plus.circle.fill"
+        )
     }
 }

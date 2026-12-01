@@ -52,6 +52,7 @@ import WatchKit
 
     private func alarm(_ kind: String, title: String, body: String, every interval: TimeInterval) {
         guard (lastAlarm[kind] ?? .distantPast).addingTimeInterval(interval) < Date() else { return }
+        guard kind != "urgentLow" || UntetheredWatchManager.urgentLowPausedUntil <= Date() else { return }
         // as on the phone: a snooze (set on either) silences all but urgent low
         let snoozedUntil = WatchState.shared.snoozeUntilDate
         guard kind == "urgentLow" || snoozedUntil <= Date() else {
@@ -64,8 +65,8 @@ import WatchKit
             critical: Self.criticalKinds.contains(kind),
             title: title,
             body: body,
-            // the phone's snooze actions
-            category: NotificationCategoryIdentifier.trioAlert.rawValue
+            // the phone's snooze actions; urgent low, which no snooze silences, has Got it
+            category: kind == "urgentLow" ? UntetheredWatchManager.urgentLowCategory : NotificationCategoryIdentifier.trioAlert.rawValue
         )
         // felt at once while the app runs; the notification may wait for the screen
         UntetheredWatchManager.playAlarmTaps(kind)

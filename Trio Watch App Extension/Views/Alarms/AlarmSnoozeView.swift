@@ -79,6 +79,18 @@ struct AlarmSnoozeOptionsView: View {
     var body: some View {
         NavigationView {
             List {
+                // no snooze silences urgent low; after one, a deliberate 10-minute pause from here
+                if let alarmed = UntetheredWatchManager.urgentLowAlarmedAt, Date().timeIntervalSince(alarmed) < 10 * 60 {
+                    Button {
+                        UntetheredWatchManager.pauseUrgentLow(minutes: 10)
+                        onDismiss()
+                    } label: {
+                        Text("Pause Urgent Low 10 min", comment: "Watch bell: pauses the urgent low alarm for 10 minutes")
+                    }
+                    .foregroundColor(.white)
+                    .listRowBackground(Color.red.clipShape(RoundedRectangle(cornerRadius: 8)))
+                }
+
                 if state.snoozeUntilDate > Date() {
                     Button {
                         state.sendSnoozeRequest(minutes: 0)

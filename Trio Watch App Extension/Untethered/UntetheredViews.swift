@@ -316,16 +316,17 @@ struct UntetheredStatusView: View {
 
     // MARK: - Actions
 
-    /// Checked at the press, not from the last reachability change, which can lag.
-    private func whenPhoneReachable(_ action: () -> Void) {
-        if WCSession.default.isReachable { action() } else { phoneUnreachable = true }
-    }
-
     @ViewBuilder private var actions: some View {
         if isDeactivating {
             HStack(spacing: 8) {
                 ProgressView().frame(width: 20)
                 Text("Deactivating the pod…").font(.footnote)
+            }
+            .padding(.top, 4)
+        } else if manager.isWaitingForPhone {
+            HStack(spacing: 8) {
+                ProgressView().frame(width: 20)
+                Text("Waiting for the iPhone…").font(.footnote)
             }
             .padding(.top, 4)
         } else if manager.isBusy {
@@ -354,7 +355,7 @@ struct UntetheredStatusView: View {
                 }
                 copyNote
             case .active where data.podEnded:
-                Button { whenPhoneReachable { manager.end() } } label: {
+                Button { manager.end() } label: {
                     Label("Hand Back", systemImage: "iphone")
                 }
                 .buttonStyle(.borderedProminent)
@@ -363,7 +364,7 @@ struct UntetheredStatusView: View {
                     note("Hands back by itself once the phone is nearby.")
                 }
             case .active:
-                Button { whenPhoneReachable { confirmEnd = true } } label: {
+                Button { confirmEnd = true } label: {
                     Label("Hand Back", systemImage: "iphone")
                 }
                 .buttonStyle(.borderedProminent)
@@ -1287,7 +1288,8 @@ struct WatchModeSheet: View {
             }
             return nil
         case .active:
-            guard isPhoneReachable else { return nil }
+            // out of reach, the hand-back waits up to 30 s for the phone
+            guard !manager.isWaitingForPhone else { return nil }
             return (String(localized: "Turn the crown to hand back"), { manager.end() })
         case .ending,
              .preparing,

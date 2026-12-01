@@ -21,6 +21,16 @@ final class WatchNotificationHandler: NSObject, UNUserNotificationCenterDelegate
 
             var categories = existingCategories
             categories.update(with: glucoseCategory)
+            // urgent low's Got it: the taps stop, the next urgent low waits 5 minutes
+            categories.update(with: UNNotificationCategory(
+                identifier: UntetheredWatchManager.urgentLowCategory,
+                actions: [UNNotificationAction(
+                    identifier: UntetheredWatchManager.urgentLowGotItAction,
+                    title: String(localized: "Got it (5 min)", comment: "Watch urgent low alarm: stops the taps, the alarm comes back after 5 minutes"),
+                    options: []
+                )],
+                intentIdentifiers: []
+            ))
             // UNUserNotificationCenter methods should be called on main thread
             Task { @MainActor in
                 center.setNotificationCategories(categories)
@@ -63,6 +73,11 @@ final class WatchNotificationHandler: NSObject, UNUserNotificationCenterDelegate
             let title = response.notification.request.content.title
             let how = response.actionIdentifier == UNNotificationDefaultActionIdentifier ? "opened" : "dismissed or other action"
             Task { await WatchLogger.shared.log("⌚️ Notice tapped: \(title) (\(how))", force: true) }
+        }
+
+        if response.actionIdentifier == UntetheredWatchManager.urgentLowGotItAction {
+            DispatchQueue.main.async { UntetheredWatchManager.pauseUrgentLow(minutes: 5) }
+            return
         }
 
         guard let action = NotificationResponseAction(rawValue: response.actionIdentifier) else { return }

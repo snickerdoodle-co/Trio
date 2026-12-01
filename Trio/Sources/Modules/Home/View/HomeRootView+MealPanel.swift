@@ -164,11 +164,7 @@ extension Home.RootView {
                     HStack(spacing: 5) {
                         Image(systemName: "bell.slash.fill")
                             .font(.callout)
-                        // a snooze until tomorrow reads in whole hours
-                        Text(
-                            remainingMinutes < 120 ? remaining.formattedTimeSpan(.minutes)
-                                : Duration.seconds((remainingMinutes + 30) / 60 * 3600).formattedTimeSpan()
-                        )
+                        Text(remaining.formattedTimeSpan(.largestTwoUnits))
                             .font(.callout).fontWeight(.bold).fontDesign(.rounded)
                     }
                     .padding(.vertical, 5)
@@ -196,7 +192,7 @@ extension Home.RootView {
         .accessibilityValue(Text(
             isSnoozed
                 ? String(
-                    localized: "snoozed, \(remaining.formattedSpokenTimeSpan(.minutes)) remaining",
+                    localized: "snoozed, \(remaining.formattedSpokenTimeSpan(.largestTwoUnits)) remaining",
                     comment: "Accessibility: alarm snooze; %@ is a duration like \"15 minutes\". Word it so %@ stays unchanged."
                 )
                 : String(localized: "active", comment: "Accessibility: alarms active")

@@ -796,7 +796,10 @@ import WatchKit
         // the answer to the phone's ownership question too: the phone holds its dosing until it comes (6 November,
         // 07:36: the question woke the watch, the phone was out of reach for that second, the answer was dropped, and
         // the phone held its dosing for 7 minutes with "Checking with the Watch", a loop with it)
-        case .records,
+        // the hand-back's offer too: a watch app in the background is suspended before its tick resends it
+        // (1 December: offered about 11:50 with the phone reachable for a moment, then nothing until a take-back at 12:01)
+        case .handback,
+             .records,
              .released,
              .statusReport,
              .syncDone,
@@ -1484,6 +1487,12 @@ import WatchKit
 
     // MARK: - Handing back
 
+    /// A Hand Back while the phone is out of reach waits this long for it (Jeremy Barnum's idea): WatchConnectivity
+    /// coming back up or the iPhone app being woken takes a few seconds, and the hand-back was refused at once.
+    static let handBackReachWait: TimeInterval = 30
+    /// A hand-back waits for the phone to come in reach (`handBackReachWait`).
+    private(set) var isWaitingForPhone = false
+
     /// From the wrist, or because the linked override is over. Needs the phone close by.
     func end() {
         if isBolusing {
@@ -1492,14 +1501,37 @@ import WatchKit
             }
         }
         guard WCSession.default.isReachable else {
-            setError(
-                String(
-                    localized: "The phone must be reachable to take the pump back. Use Emergency Stop if it isn't coming back."
-                )
-            )
+            waitForPhoneThenEnd()
             return
         }
         apply(.end)
+    }
+
+    private func waitForPhoneThenEnd() {
+        guard !isWaitingForPhone else { return }
+        isWaitingForPhone = true
+        let started = Date()
+        Task { await WatchLogger.shared.log("⌚️ Untethered: Hand Back with the phone out of reach: waiting up to 30 s", force: true) }
+        Task { @MainActor in
+            while !WCSession.default.isReachable, Date().timeIntervalSince(started) < Self.handBackReachWait,
+                  self.data.session.phase == .active
+            {
+                try? await Task.sleep(nanoseconds: 500_000_000)
+            }
+            self.isWaitingForPhone = false
+            guard self.data.session.phase == .active else { return }
+            guard WCSession.default.isReachable else {
+                self.setError(
+                    String(
+                        localized: "The phone must be reachable to take the pump back. Use Emergency Stop if it isn't coming back."
+                    )
+                )
+                return
+            }
+            let waited = Int(Date().timeIntervalSince(started))
+            Task { await WatchLogger.shared.log("⌚️ Untethered: the phone came in reach after \(waited) s: handing back", force: true) }
+            self.apply(.end)
+        }
     }
 
     /// Two-phase, as LoopKit/Loop#2545: the watch doses on while its history drains, so the phone has all of it
@@ -1510,6 +1542,11 @@ import WatchKit
         let epoch = data.session.epoch
         Task { @MainActor in
             defer { self.isBusy = false }
+            // Records queued in the background (`queueBatchInBackground`) wait for WatchConnectivity's queue and the
+            // phone's queued confirmation: the hand-back sends them again directly, the phone storing each only once.
+            // On 1 December at 11:47 a batch queued 3 s before was still not on the phone at 11:53, and the hand-back
+            // waited the whole 3 minutes for its confirmation.
+            self.resend(Array((self.store.data.pending[epoch] ?? [:]).values.map(\.id)))
             // a phone that doesn't confirm the backlog in time gets the rest with the last records
             let drainUntil = Date().addingTimeInterval(Self.drainLimit)
             while self.hasUnconfirmedRecords(epoch), Date() < drainUntil, self.data.session.phase == .ending {
@@ -1760,9 +1797,15 @@ import WatchKit
         guard !batches.isEmpty else { return }
 
         if paced {
-            // The next phone reachability change or sensor reading retries; never queue history over the sensor link.
-            guard session.isReachable else { return }
+            // In front, the next phone reachability change or sensor reading retries; in the background one batch is
+            // queued, clear of the sensor's link (`queueBatchInBackground`).
+            guard session.isReachable else {
+                _ = queueBatchInBackground(batches[0])
+                return
+            }
             if let clear = sensorWindowEnd(now: Date()) {
+                // a suspended app never reaches `clear`
+                _ = queueBatchInBackground(batches[0])
                 scheduleStream(at: clear)
                 return
             }
@@ -1795,6 +1838,31 @@ import WatchKit
         let sent = Set(sending.flatMap { $0.records.map(\.id) })
         store.update { $0.unsent = $0.unsent.subtracting(sent).intersection(currentPendingIDs) }
         scheduleRecordAckTimeoutIfNeeded()
+    }
+
+    /// In the background with the sensor link, one batch handed to WatchConnectivity's queue, which delivers it while
+    /// the app sleeps. Before, the history went only to a reachable phone; but in the background the watch sees the
+    /// phone reachable only for a moment as a reading wakes both, and the app is suspended before the history goes.
+    /// Night of 30 November, first tester: the records waited for the morning (the hand-back found the history
+    /// incomplete), and 15 times the iPhone heard nothing from the watch for 9 minutes and asked whether it still held
+    /// the pump. One batch at a time, never while another of the watch's messages is still queued, so no backlog goes
+    /// at once; never with the sensor's link up or in the 30 s before the next reading. The phone's confirmation comes
+    /// queued too.
+    private func queueBatchInBackground(_ batch: (epoch: Int, records: [UntetheredRecord])) -> Bool {
+        guard WKApplication.shared().applicationState != .active, !watchCGMIsConnected(cgmManager) else { return false }
+        let now = Date()
+        if let end = sensorWindowEnd(now: now), end.timeIntervalSince(now) > UntetheredSensorWindow.tail { return false }
+        let session = WCSession.default
+        guard !session.outstandingUserInfoTransfers.contains(where: {
+            $0.isTransferring && $0.userInfo[UntetheredEnvelope.key] != nil
+        }),
+            let payload = try? UntetheredEnvelope(epoch: batch.epoch, message: .records(batch.records)).payload()
+        else { return false }
+        session.transferUserInfo(payload)
+        let ids = Set(batch.records.map(\.id))
+        store.update { $0.unsent.subtract(ids) }
+        Task { await WatchLogger.shared.log("⌚️ Untethered: \(ids.count) record(s) queued for the phone in the background") }
+        return true
     }
 
     private func recordBatchFailed(flightID: UUID, ids: [UUID]) {

@@ -202,7 +202,10 @@ final class TrioWatchAppDelegate: NSObject, WKApplicationDelegate {
         }
         let session = WCSession.default
         let untethered = UntetheredWatchManager.shared
-        let busy = untethered.isActive && untethered.isBluetoothWakeUnderway
+        // Let go at once only while a sensor wake holds the app: alone, this wake let go at once was suspended with
+        // WatchConnectivity still reading the transfer, and filecoordinationd ended Trio (29 November 23:42:04; the
+        // Bluetooth relaunch added 42 to watchOS's background count). Otherwise the 1 s hold below applies.
+        let busy = untethered.isActive && untethered.isBluetoothWakeUnderway && heldUntetheredTask != nil
         let hold = untethered.isActive ? Self.connectivityHoldUntethered : Self.connectivityHold
         if session.activationState != .activated || !session.hasContentPending || busy
             || TimeInterval(attempt) >= hold
