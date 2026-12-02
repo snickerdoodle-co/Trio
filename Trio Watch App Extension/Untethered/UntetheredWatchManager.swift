@@ -655,6 +655,13 @@ import WatchKit
             change?(&data)
             return effects
         }
+        // a hand-back's last stage stops boluses and remote commands (`isFinalizing`); it belongs to that hand-back
+        // only. Left over, a whole later session refused them while it looped (third tester, 1 December: "The watch
+        // doesn't have the pump" for a bolus from the watch and a remote temp target right after the start).
+        if isFinalizing, store.data.session.phase != .ending {
+            isFinalizing = false
+            Task { await WatchLogger.shared.log("⌚️ Untethered: a hand-back's last stage left over, cleared", force: true) }
+        }
         let epoch = store.data.session.epoch
         // a start that never got going, as when the phone's commit was lost and it took the pump back (2026-10-20
         // 06:22): nothing is in progress any more, so the spinner goes
