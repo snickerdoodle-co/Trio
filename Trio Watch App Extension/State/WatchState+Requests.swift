@@ -45,7 +45,15 @@ extension WatchState {
     ///   - amount: The insulin amount to be delivered
     ///   - remindAfter: a meal-time reminder this many minutes after the bolus has been delivered; 0 none.
     ///   - carbs: the meal's carbs, for the reminder.
-    func sendBolusRequest(_ amount: Decimal, remindAfter minutes: Int = 0, carbs: Int = 0) {
+    ///   - pendingOverride: The phone's request to confirm past failed safety checks, if the user just confirmed it
+    func sendBolusRequest(
+        _ amount: Decimal,
+        remindAfter minutes: Int = 0,
+        carbs: Int = 0,
+        confirming pendingOverride: PendingBolusOverride? = nil
+    ) {
+        pendingBolusOverride = nil
+
         guard amount > 0 else {
             WatchLogger.shared.warning(.bolus, "Bolus of \(amount) U not sent, amount must be above 0")
             handleRequestNotSent(Self.invalidBolusAmountMessage)
@@ -64,11 +72,20 @@ extension WatchState {
         }
         guard let session = reachableSession(.bolus, notSentLog: "Bolus request not sent, phone unreachable") else { return }
 
-        WatchLogger.shared.info(.bolus, "Bolus of \(amount) U requested")
-
         var message: [String: Any] = [
             WatchMessageKeys.bolus: amount
         ]
+        if let pendingOverride {
+            WatchLogger.shared.info(
+                .bolus,
+                "Bolus of \(amount) U requested, confirmed past \(pendingOverride.overriddenChecks)"
+            )
+            message[WatchMessageKeys.overriddenBolusChecks] = pendingOverride.overriddenChecks
+            message[WatchMessageKeys.bolusOverrideIssuedAt] = pendingOverride.issuedAt
+        } else {
+            WatchLogger.shared.info(.bolus, "Bolus of \(amount) U requested")
+        }
+
         if minutes > 0 {
             message[WatchMessageKeys.mealTimeReminderMinutes] = minutes
             message[WatchMessageKeys.mealTimeReminderCarbs] = carbs
