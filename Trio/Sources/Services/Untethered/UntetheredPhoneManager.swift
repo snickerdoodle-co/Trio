@@ -1414,6 +1414,9 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         }
         prepareAttempts += 1
         debug(.watch, "Untethered: the start didn't reach the watch (\(why)), trying again (\(prepareAttempts + 1). try)")
+        // a sleeping watch app isn't woken by a message: its wake as a complication transfer starts it in the
+        // background, so the next try reaches it (2 December: eight tries "not reachable" over 56 s at 9:12)
+        if prepareAttempts == 1, why.contains("reachable") { wakeWatchForStart() }
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.prepareRetryDelay) { [weak self] in
             guard let self, self.state.session.phase == .preparing, self.state.session.epoch == epoch else { return }
             self.send(message, epoch: epoch)
@@ -1421,6 +1424,20 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     }
 
     private static let prepareRetryDelay: TimeInterval = 4
+
+    private func wakeWatchForStart() {
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
+        let session = WCSession.default
+        guard session.isComplicationEnabled, session.remainingComplicationUserInfoTransfers > 0 else {
+            debug(.watch, "Untethered: no complication on the watch face to wake the watch app for the start")
+            return
+        }
+        session.transferCurrentComplicationUserInfo([WatchMessageKeys.untetheredWake: Date().timeIntervalSince1970])
+        debug(
+            .watch,
+            "Untethered: the watch app woken for the start (\(session.remainingComplicationUserInfoTransfers) complication transfers left today)"
+        )
+    }
 
     private func send(_ message: UntetheredMessage, epoch: Int) {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated,

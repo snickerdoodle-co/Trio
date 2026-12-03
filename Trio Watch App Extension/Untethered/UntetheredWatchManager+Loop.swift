@@ -691,7 +691,9 @@ extension UntetheredWatchManager {
             return completion(false, reason)
         }
         let amount = min(units, grant.maxBolus)
-        let rounded = pump.roundToSupportedBolusVolume(units: amount.nearestDouble)
+        // the watch's amount can come as a Float: 0.7 as 0.69999998, which the pod's step rounds down to 0.65 (third
+        // tester, 2 December); to the thousandth first, then to the pod's step
+        let rounded = pump.roundToSupportedBolusVolume(units: (amount.nearestDouble * 1000).rounded() / 1000)
         if amount < units { log("limited to the max bolus of \(grant.maxBolus) U") }
         Task { @MainActor in
             // checked again right before the pod command, as the loop does
