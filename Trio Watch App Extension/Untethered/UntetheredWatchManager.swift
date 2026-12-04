@@ -1430,7 +1430,7 @@ import WatchKit
             setError(reason)
             return
         }
-        guard WCSession.default.isReachable else {
+        guard WCSession.default.isReachable || WatchState.shared.wasReachableRecently else {
             setError(String(localized: "The phone must be reachable to start watch mode."))
             return
         }
@@ -1438,7 +1438,7 @@ import WatchKit
         isBusy = true
         sendStartRequest(attempt: 1)
         // the phone's prepare, or its refusal, comes once it has read the pump (up to 30 s); this only frees the button
-        DispatchQueue.main.asyncAfter(deadline: .now() + 60) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 120) {
             if self.data.session.phase == .idle { self.isBusy = false }
         }
     }
@@ -1446,27 +1446,38 @@ import WatchKit
     /// Asked again when WatchConnectivity didn't get it through (25 October: four starts by hand); the phone ignores a
     /// request for a start already under way. Meanwhile the page says "iPhone Busy".
     private func sendStartRequest(attempt: Int) {
-        send(.startRequest, epoch: data.session.epoch, onFailure: { [weak self] in
-            guard let self, self.isBusy, self.data.session.phase == .idle else { return }
-            guard attempt < Self.startRequestTries else {
-                self.isBusy = false
-                self.setError(String(localized: "The iPhone didn't get the start. Open Trio on the iPhone and try again."))
-                return
+        Task { @MainActor in
+            // a link that drops every few seconds (3 December): each try waits for the next moment it holds
+            let waitStarted = Date()
+            while !WCSession.default.isReachable, Date().timeIntervalSince(waitStarted) < Self.startReachWait,
+                  self.isBusy, self.data.session.phase == .idle
+            {
+                try? await Task.sleep(nanoseconds: 500_000_000)
             }
-            Task {
-                await WatchLogger.shared.log(
-                    "⌚️ Untethered: start request \(attempt) of \(Self.startRequestTries) didn't reach the iPhone, again in 5 s",
-                    force: true
-                )
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
-                guard self.isBusy, self.data.session.phase == .idle else { return }
-                self.sendStartRequest(attempt: attempt + 1)
-            }
-        })
+            guard self.isBusy, self.data.session.phase == .idle else { return }
+            self.send(.startRequest, epoch: self.data.session.epoch, onFailure: { [weak self] in
+                guard let self, self.isBusy, self.data.session.phase == .idle else { return }
+                guard attempt < Self.startRequestTries else {
+                    self.isBusy = false
+                    self.setError(String(localized: "The iPhone didn't get the start. Open Trio on the iPhone and try again."))
+                    return
+                }
+                Task {
+                    await WatchLogger.shared.log(
+                        "⌚️ Untethered: start request \(attempt) of \(Self.startRequestTries) didn't reach the iPhone, trying again",
+                        force: true
+                    )
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                    guard self.isBusy, self.data.session.phase == .idle else { return }
+                    self.sendStartRequest(attempt: attempt + 1)
+                }
+            })
+        }
     }
 
-    private static let startRequestTries = 4
+    private static let startRequestTries = 6
+    private static let startReachWait: TimeInterval = 15
 
     /// No start while the watch has no pairing of its own with the iPhone's sensor, or the sensor never answered it:
     /// it would hold the pod with nothing to loop on (Jeremy Barnum's Loop, 22 November, "No Start until the watch

@@ -18,6 +18,12 @@ import WidgetKit
     var session: WCSession?
     /// Indicates if the paired iPhone is currently reachable
     var isReachable = false
+    /// When the phone was last reachable: at school on 3 December the link dropped every few seconds all day.
+    var lastReachableAt: Date?
+    /// Reachable now, or within the last minute.
+    var wasReachableRecently: Bool {
+        isReachable || lastReachableAt.map { Date().timeIntervalSince($0) < 60 } ?? false
+    }
 
     var lastWatchStateUpdate: TimeInterval?
 
@@ -622,6 +628,7 @@ import WidgetKit
 
     private func handleSessionActivated(_ session: WCSession) {
         isReachable = session.isReachable
+        if session.isReachable { lastReachableAt = Date() }
 
         WatchLogger.shared.debug(.connectivity, "Phone reachable after activation: \(session.isReachable)")
 
@@ -814,6 +821,7 @@ import WidgetKit
     /// The main view resets the entry fields when it appears.
     func handleReachabilityChange(isReachable: Bool) {
         self.isReachable = isReachable
+        if isReachable { lastReachableAt = Date() }
         if WatchLogger.shared.shouldLog("reachability", state: "\(isReachable)") {
             WatchLogger.shared.debug(.connectivity, "Phone reachable: \(isReachable)")
         }

@@ -1267,6 +1267,8 @@ struct WatchModeSheet: View {
     private var data: UntetheredWatchData { manager.data }
     private var phase: UntetheredSession.Phase { data.session.phase }
     private var isPhoneReachable: Bool { WatchState.shared.isReachable }
+    /// For a start: a link that keeps dropping still lets one through.
+    private var isPhoneNearby: Bool { WatchState.shared.wasReachableRecently }
     /// No phone nearby, but the phone's copy is good to start from and the watch knows its pod.
     private var startsWithoutPhone: Bool {
         !isPhoneReachable && WatchState.shared.allowUntetheredStartWithoutPhone
@@ -1280,7 +1282,7 @@ struct WatchModeSheet: View {
             guard !manager.isBusy, manager.versionMismatch == nil, UntetheredWatchManager.batteryTooLow == nil,
                   UntetheredWatchManager.sensorNotPaired == nil
             else { return nil }
-            if isPhoneReachable {
+            if isPhoneNearby {
                 return (String(localized: "Turn the crown to start"), { manager.requestStart() })
             }
             if startsWithoutPhone {
@@ -1351,6 +1353,12 @@ struct WatchModeSheet: View {
         }
         if isPhoneReachable {
             line(ok: true, String(localized: "iPhone"), String(localized: "Nearby."))
+        } else if isPhoneNearby {
+            line(
+                ok: nil,
+                String(localized: "iPhone"),
+                String(localized: "The link keeps dropping. Keep both close: the start waits for it.")
+            )
         } else if startsWithoutPhone, let age = manager.standingGrantAge {
             line(
                 ok: nil,
