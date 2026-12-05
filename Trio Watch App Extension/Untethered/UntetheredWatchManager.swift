@@ -834,7 +834,7 @@ import WatchKit
                 // queued behind the reply's own handling, which `receive` puts on the main queue
                 if let onReply { DispatchQueue.main.async(execute: onReply) }
             }, errorHandler: { [weak self] error in
-                Task { await WatchLogger.shared.log("⌚️ Untethered: sending failed: \(error.localizedDescription)") }
+                Task { await WatchLogger.shared.log("⌚️ Untethered: sending \(String(describing: message).prefix { $0 != "(" }) failed: \(error.localizedDescription)") }
                 // the whole envelope goes queued once, whichever part failed
                 DispatchQueue.main.async {
                     self?.phoneTroubleAt = Date()

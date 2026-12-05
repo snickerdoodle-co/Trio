@@ -445,9 +445,19 @@ extension UntetheredWatchManager {
     /// never counted. The pod read at the sensor's link-up opens a connection the loop's commands then reach late, so
     /// in a background wake each command group gets a fresh connection: the link is dropped first, at the cost of a
     /// new login (about 1.5 s). A cancel and a new temp take about 3.5 s, an SMB about 3 s. Not in Extended Mode.
+    /// At or below this (dBm) the link that is up is kept instead of dialing a fresh one (c285).
+    static let weakPodSignal = -90
+
     private func freshPodLink(_ pump: PumpManager, for what: String) async {
         guard WKApplication.shared().applicationState != .active, !isKeptAwake,
               let omnipod = pump as? OmniPumpManager else { return }
+        // c285 (first tester, 4 December, 22:27, pod about 1 m away): the link of the pod read was up at -98 dBm, the
+        // fresh one for the temp timed out, and 14 minutes without a loop ended in the hand-back. A weak link that is
+        // up is kept: a new connect at that signal fails more often than a long connection counts.
+        if let signal = omnipod.linkSignal, signal <= Self.weakPodSignal {
+            Task { await WatchLogger.shared.log("⌚️ Untethered: pod signal weak (\(signal) dBm), the \(what) keeps the link it has", force: true) }
+            return
+        }
         omnipod.releaseLink()
         // the disconnect goes through before the command dials again (a connect during a cancel can be lost)
         try? await Task.sleep(nanoseconds: 800_000_000)

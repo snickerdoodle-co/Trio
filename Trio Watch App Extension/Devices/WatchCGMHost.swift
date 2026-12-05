@@ -11,7 +11,6 @@ import WatchKit
     private static let storageKey = "WatchCGMManager"
 
     @ObservationIgnored private(set) var cgmManager: (any WatchReadableCGM)?
-    @ObservationIgnored private var statusObserver: NSObjectProtocol?
     /// The export's `state` the manager was built from; a different one builds a new manager.
     @ObservationIgnored private var builtFrom: [String: Any]?
     /// Replacing or dropping the manager, until the old one has let go of the sensor.
@@ -141,9 +140,10 @@ import WatchKit
         save(manager)
     }
 
-    /// Any wake that is not the sensor's own.
+    /// Any wake that is not the sensor's own. The G7 resumes scanning from here, which is the
+    /// same check its own launch and power-on run.
     func recheckAcquisition() {
-        cgmManager?.recheckAcquisition()
+        cgmManager?.fetchNewDataIfNeeded { _ in }
     }
 
     /// Watch mode takes the sensor: this manager when it reads the same sensor, else nil and watch mode builds its
@@ -163,8 +163,7 @@ import WatchKit
             return nil
         }
         manager.cgmManagerDelegate = nil
-        statusObserver.map(NotificationCenter.default.removeObserver)
-        statusObserver = nil
+        manager.removeStatusObserver(self)
         cgmManager = nil
         isTalkingToSensor = false
         updateStatus()
@@ -188,13 +187,7 @@ import WatchKit
         manager.delegateQueue = .main
         manager.cgmManagerDelegate = self
         cgmManager = manager
-        statusObserver = NotificationCenter.default.addObserver(
-            forName: type(of: manager).statusDidChange,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.updateStatus() }
-        }
+        manager.addStatusObserver(self, queue: .main)
         updateStatus()
     }
 
@@ -202,8 +195,7 @@ import WatchKit
     private func remove() async {
         guard let previous = cgmManager else { return }
         previous.cgmManagerDelegate = nil
-        statusObserver.map(NotificationCenter.default.removeObserver)
-        statusObserver = nil
+        previous.removeStatusObserver(self)
         cgmManager = nil
         builtFrom = nil
         pairingUnfinished = false

@@ -900,7 +900,10 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
             session.sendMessage([WatchMessageKeys.watchState: message], replyHandler: nil) { error in
                 warning(.watch, "Sending watch state failed", error: error)
             }
-        } else if session.isComplicationEnabled, session.remainingComplicationUserInfoTransfers > 0,
+        } else if session.isComplicationEnabled,
+                  // 10 kept for watch mode's starts and the iPhone's commands: on 1 December the face's snapshots
+                  // had left 11 by 19:52, and a start or an ownership question couldn't wake the watch app
+                  session.remainingComplicationUserInfoTransfers > 10,
                   Date().timeIntervalSince(lastComplicationTransfer) >= Self.complicationTransferInterval
         {
             // With Trio on the active watch face this wakes the watch app at once so the face shows the new

@@ -183,6 +183,11 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     private var ticker: Timer?
     /// Trio kept running for the first seconds of the wait for the watch's ownership answer.
     private var answerWaitTask = UIBackgroundTaskIdentifier.invalid
+    /// Keeps Trio running while a start waits for the watch: suspended, its retries stopped (4 December, 15:08:08 to
+    /// 15:11:21: Trio went to the background 6 s after the watch's tap and next ran to say "the watch did not answer").
+    private var startWaitTask = UIBackgroundTaskIdentifier.invalid
+    /// The start's prepare, sent again the moment the watch app runs.
+    private var pendingPrepare: (message: UntetheredMessage, epoch: Int)?
     private var lastHandledForeignSessionAt: Date?
     private let assembler = UntetheredChunks.Assembler()
     private var endRequestTimer: Timer?
@@ -682,16 +687,29 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             WatchMessageKeys.phoneOwnGlucoseDate: own.timeIntervalSince1970
         ]
         try? session.updateApplicationContext(context)
-        if session.isComplicationEnabled, session.remainingComplicationUserInfoTransfers > 0 {
+        // One wake per session: the watch asks the wrist once and never hands back on its own, and a wake after every
+        // reading spent the day's 50 by 11:00, so a start at 15:07 couldn't wake the watch (4 December). A few are kept
+        // for starts and commands from the iPhone's screens.
+        let wakeLeft = session.remainingComplicationUserInfoTransfers
+        if phoneBackWokeEpoch != state.session.epoch, session.isComplicationEnabled, wakeLeft > Self.complicationReserve {
+            phoneBackWokeEpoch = state.session.epoch
             session.transferCurrentComplicationUserInfo(context)
-            debug(
-                .watch,
-                "Untethered: the phone reads the sensor again, told the watch now (complication transfer, \(session.remainingComplicationUserInfoTransfers) left today)"
-            )
+            debug(.watch, "Untethered: the phone reads the sensor again, told the watch now (complication transfer, \(wakeLeft - 1) left today)")
         } else {
-            debug(.watch, "Untethered: the phone reads the sensor again, telling the watch at its next wake (no complication on the watch face)")
+            debug(.watch, "Untethered: the phone reads the sensor again, telling the watch at its next wake (\(Self.wakeUnavailable(session)))")
         }
         return true
+    }
+
+    /// The session whose "phone is back" already woke the watch app.
+    private var phoneBackWokeEpoch: Int?
+    /// Complication transfers kept for starts and the iPhone's commands.
+    private static let complicationReserve = 10
+
+    private static func wakeUnavailable(_ session: WCSession) -> String {
+        if !session.isComplicationEnabled { return "no Trio complication on the watch face" }
+        if session.remainingComplicationUserInfoTransfers == 0 { return "the day's complication wakes are used up" }
+        return "complication wakes kept for starts, \(session.remainingComplicationUserInfoTransfers) left today"
     }
 
     // MARK: - Standing grant
@@ -1149,6 +1167,12 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         switch state.session.phase {
         case .ending: send(.endRequest, epoch: state.session.epoch)
         case .starting where state.session.statusQueried: send(.statusQuery, epoch: state.session.epoch)
+        case .preparing:
+            // the watch app runs again, e.g. its wrist raised after the tap: the prepare goes at once
+            if let pending = pendingPrepare, pending.epoch == state.session.epoch {
+                debug(.watch, "Untethered: the watch app runs again, the start's prepare sent at once")
+                send(pending.message, epoch: pending.epoch)
+            }
         default: break
         }
         for epoch in state.applied.keys {
@@ -1263,6 +1287,11 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     @MainActor private func updateTimers() {
         let phase = state.session.phase
         if phase == .preparing || phase == .starting {
+            if startWaitTask == .invalid {
+                startWaitTask = UIApplication.shared.beginBackgroundTask(withName: "Untethered start") { [weak self] in
+                    self?.endStartWait()
+                }
+            }
             if ticker == nil {
                 ticker = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
                     Task { await self?.apply(.tick) }
@@ -1271,6 +1300,8 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         } else {
             ticker?.invalidate()
             ticker = nil
+            endStartWait()
+            pendingPrepare = nil
         }
         // The ownership question goes out from a background wake (a reading, a refused pod command), and the watch's
         // answer, queued when the phone is out of reach for that moment, is delivered only while Trio runs: on
@@ -1301,6 +1332,12 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             clearHandbackAsked()
         }
         Task { await scheduleLinkedOverrideCheck() }
+    }
+
+    @MainActor private func endStartWait() {
+        guard startWaitTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(startWaitTask)
+        startWaitTask = .invalid
     }
 
     @MainActor private func endAnswerWait() {
@@ -1429,7 +1466,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
         let session = WCSession.default
         guard session.isComplicationEnabled, session.remainingComplicationUserInfoTransfers > 0 else {
-            debug(.watch, "Untethered: no complication on the watch face to wake the watch app for the start")
+            debug(.watch, "Untethered: the watch app can't be woken for the start (\(Self.wakeUnavailable(session)))")
             return
         }
         session.transferCurrentComplicationUserInfo([WatchMessageKeys.untetheredWake: Date().timeIntervalSince1970])
@@ -1470,6 +1507,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             return
         default: break
         }
+        if case .prepare = message { pendingPrepare = (message, epoch) }
         guard session.isReachable else {
             if case .prepare = message {
                 DispatchQueue.main.async { self.retryPrepare(message, epoch: epoch, why: "not reachable") }
