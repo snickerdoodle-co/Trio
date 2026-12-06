@@ -27,6 +27,8 @@ enum WatchAppPresence {
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: key)
         // the watch spoke: a "No Word From the Watch" booked ahead for this silence isn't said
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [UntetheredPhoneManager.watchSilentID])
+        // the connection is back: its notice no longer stands
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [UntetheredPhoneManager.watchLinkDownID])
     }
 
     static var lastHeard: Date? {

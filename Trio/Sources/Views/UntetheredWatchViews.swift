@@ -225,6 +225,8 @@ struct UntetheredBannerSlot<Content: View, Banner: View>: View {
                     : manager.isReachingWatch ? String(localized: "Starting Watch Mode…")
                     : manager.isHandingBack ? String(localized: "Asking the watch for the pump…")
                     : manager.state.session.isCheckingForeignSession ? String(localized: "Safety Check with the Watch")
+                    : silentMinutes.map { $0 >= Int(UntetheredPhoneManager.watchLinkDownAfter / 60) } == true
+                    ? String(localized: "⚠️ Connection to the Watch Down")
                     : silentMinutes != nil ? String(localized: "⚠️ No Word From the Watch")
                     : String(localized: "Watch mode on Apple Watch"),
                 manager.isBluetoothOff
@@ -242,9 +244,13 @@ struct UntetheredBannerSlot<Content: View, Banner: View>: View {
                     // not untethered mode, though it shows in its place (6 November, 07:36: "what was that?")
                     ? String(localized: "The watch was just at the pod. The phone waits for the watch's answer before dosing again, usually a few seconds. Watch mode is not on.")
                     : silentMinutes.map {
-                        String(
-                            localized: "Nothing from the watch for \($0) min, though both are near the sensor. Open Trio on the watch and check that it loops, or tap here to take the pump back."
-                        )
+                        $0 >= Int(UntetheredPhoneManager.watchLinkDownAfter / 60)
+                            ? String(
+                                localized: "Nothing from the watch for \($0) min, though both are near the sensor. If its ring is green, the watch still loops: restart the iPhone to bring the connection back, or tap here to take the pump back."
+                            )
+                            : String(
+                                localized: "Nothing from the watch for \($0) min, though both are near the sensor. Open Trio on the watch and check that it loops, or tap here to take the pump back."
+                            )
                     }
                     ?? String(localized: "The phone doesn't dose. Bolus and carbs are entered on the watch."),
                 manager.isWatchInCharge && !manager.isReachingWatch,

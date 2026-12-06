@@ -43,6 +43,8 @@ import WatchKit
     /// The manager a pod meeting reads the pod with, until it lets go (`meetNewPodIfNeeded`).
     @ObservationIgnored var meetingPump: (PumpManager & ExclusiveDeviceControl)?
     @ObservationIgnored var podMeetingTriedAt: Date?
+    /// Searches for a new pod started by themselves since Trio came to the front (c289).
+    @ObservationIgnored var podMeetingAutoTries = 0
     /// No looks at the pod until then, while the phone's newest reading stays this one: a look the phone sees as
     /// another controller's session holds its dosing up to 3 minutes if the watch can't answer it.
     @ObservationIgnored var fallbackLooksPaused: (phoneNewest: Date, until: Date)?
@@ -2566,8 +2568,12 @@ extension UntetheredWatchManager {
 
     /// A meeting that didn't find the pod is tried again at the next time Trio comes to the front, at most this often.
     static let podMeetingInterval: TimeInterval = 60
-    /// How long a meeting keeps trying to reach the pod: the search and a read.
-    static let podMeetingPatience: TimeInterval = 40
+    /// How long a meeting keeps trying to reach the pod: the search and a read. c289: 60 s, within the 70 s hold
+    /// (third tester, 5 December: after a pod change the first look, 41 s, didn't find the pod; the next, opened by
+    /// hand, found it in 10 s).
+    static let podMeetingPatience: TimeInterval = 60
+    /// While Trio stays in front, a search that didn't find the pod goes again by itself this many times.
+    static let podMeetingAutoRetries = 2
 
     /// A new standing grant: right after a pod change the watch doesn't know the pod. With Trio in front it looks for
     /// it at once; otherwise it says so now, in the evening of the change, not at the fallback's first look at night.
@@ -2630,7 +2636,21 @@ extension UntetheredWatchManager {
             pump.releaseControl()
             let seconds = Int(Date().timeIntervalSince(started))
             guard read != nil, let local = Self.plist(pump.localState) else {
-                await WatchLogger.shared.log("⌚️ Untethered: the pod wasn't found in \(seconds) s; tried again when Trio is opened", force: true)
+                // with Trio still in front, again by itself (c289); else when Trio is opened next
+                if self.podMeetingAutoTries < Self.podMeetingAutoRetries,
+                   WKApplication.shared().applicationState == .active
+                {
+                    self.podMeetingAutoTries += 1
+                    await WatchLogger.shared.log(
+                        "⌚️ Untethered: the pod wasn't found in \(seconds) s; looking again while Trio stays open (\(self.podMeetingAutoTries + 1). look)",
+                        force: true
+                    )
+                    // past `podMeetingInterval` from this look's start
+                    let wait = max(1, Self.podMeetingInterval - Date().timeIntervalSince(started) + 1)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in self?.meetNewPodIfNeeded() }
+                } else {
+                    await WatchLogger.shared.log("⌚️ Untethered: the pod wasn't found in \(seconds) s; tried again when Trio is opened", force: true)
+                }
                 return
             }
             self.store.update { $0.localStates[pump.pluginIdentifier] = local }

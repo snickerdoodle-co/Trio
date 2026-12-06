@@ -1896,6 +1896,7 @@ extension UntetheredWatchManager: CGMManagerDelegate {
         updateWorkoutKeepAlive()
         // Trio in front can search: a pod the watch doesn't know yet is looked for now (opened from a notification,
         // Trio may count as in front only a moment later)
+        podMeetingAutoTries = 0
         meetNewPodIfNeeded()
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.meetNewPodIfNeeded() }
         guard isActive else { return }

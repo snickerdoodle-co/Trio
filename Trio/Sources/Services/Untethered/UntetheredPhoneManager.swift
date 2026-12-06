@@ -511,6 +511,14 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     /// First the watch is asked whether it still holds the pump; a watch that answers it doesn't is relieved at once.
     private static let watchSilenceAskAfter: TimeInterval = 6 * 60
     private static let watchSilenceAfter: TimeInterval = 20 * 60
+    /// c288: this long without word, with both near the sensor, it is the connection between the two that is down,
+    /// not the watch: 5 December, 10:43 to 06:48 the next morning the watch's Bluetooth saw no connection to the iPhone
+    /// until the iPhone restarted, while the watch looped all night (the iPhone's Workout couldn't find the watch
+    /// either). Said once per silence, with the fix that worked.
+    static let watchLinkDownAfter: TimeInterval = 60 * 60
+    static let watchLinkDownID = "untethered.watchLinkDown"
+    /// The silence the connection notice was given for: once per silence.
+    private var watchLinkDownNotifiedFor: Date?
     /// The phone reads the sensor every 5 minutes: a silence reaching 20 minutes before the next reading is said at its
     /// 20th minute, booked ahead and taken back when the watch is heard from (`WatchAppPresence.heardFromWatch`).
     /// A little over 5 minutes: a silence due a few seconds past the next reading is booked at this one (22 November,
@@ -532,6 +540,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             watchSilenceNotifiedFor = nil
             watchSilenceAskedFor = nil
             watchSilentNoticeDue = nil
+            watchLinkDownNotifiedFor = nil
             return
         }
         let now = Date()
@@ -545,6 +554,10 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             watchSilenceAskedFor = reference
             debug(.watch, "Untethered: nothing from the watch for \(Int(silence / 60)) min while the phone reads the sensor: asking whether it holds the pump")
             send(.statusQuery, epoch: state.session.epoch)
+        }
+        if silence >= Self.watchLinkDownAfter, watchLinkDownNotifiedFor != reference {
+            watchLinkDownNotifiedFor = reference
+            notifyWatchLinkDown(minutes: Int(silence / 60))
         }
         let dueIn = Self.watchSilenceAfter - silence
         guard dueIn <= Self.watchSilenceLookahead, watchSilenceNotifiedFor != reference else { return }
@@ -584,6 +597,25 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             withCompletionHandler: nil
         )
     }
+    /// The second notice of a long silence (`watchLinkDownAfter`): says what is most likely down and what fixed it.
+    @MainActor private func notifyWatchLinkDown(minutes: Int) {
+        warning(
+            .watch,
+            "Untethered: nothing from the watch for \(minutes) min with both near the sensor: the connection between iPhone and watch seems down; restarting the iPhone suggested"
+        )
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Connection to the Watch Seems Down")
+        content.body = String(
+            localized: "The iPhone hasn't heard from the watch for \(minutes) minutes, though both are near the sensor. If the ring on the watch is green, the watch still loops. Restart the iPhone: that usually brings the connection back. Until then the iPhone's insulin on board is behind and Hand Back can't reach the watch."
+        )
+        content.sound = .default
+        content.interruptionLevel = .timeSensitive
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: Self.watchLinkDownID, content: content, trigger: nil),
+            withCompletionHandler: nil
+        )
+    }
+
     /// When the No Word From the Watch notice is due or was given: the home screen's banner says it too, as a
     /// notification shows only for a few seconds and makes no sound with the iPhone on silent (22 November, 15:41).
     @Published private(set) var watchSilentNoticeDue: Date?
