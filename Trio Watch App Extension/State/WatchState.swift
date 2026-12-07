@@ -190,6 +190,20 @@ import WidgetKit
     /// Boluses and carbs on the chart, untethered only: the watch has its own history then.
     var treatmentMarkers: [WatchTreatmentMarker] = []
 
+    /// Glucose Alarms › Strong High Alarm on Watch and its hours (minutes after midnight), as the phone last sent them;
+    /// kept, so they hold while the phone is away.
+    var strongHighOn: Bool = UserDefaults.standard.bool(forKey: WatchMessageKeys.strongHighWatch) {
+        didSet { UserDefaults.standard.set(strongHighOn, forKey: WatchMessageKeys.strongHighWatch) }
+    }
+
+    var strongHighFromMinute: Int = UserDefaults.standard.object(forKey: WatchMessageKeys.strongHighFromMinute) as? Int ?? 7 * 60 {
+        didSet { UserDefaults.standard.set(strongHighFromMinute, forKey: WatchMessageKeys.strongHighFromMinute) }
+    }
+
+    var strongHighUntilMinute: Int = UserDefaults.standard.object(forKey: WatchMessageKeys.strongHighUntilMinute) as? Int ?? 21 * 60 {
+        didSet { UserDefaults.standard.set(strongHighUntilMinute, forKey: WatchMessageKeys.strongHighUntilMinute) }
+    }
+
     /// Settings › Apple Watch › Allow Start Without iPhone, as the phone last sent it; kept, so it holds while the
     /// phone is away. Off until the phone says otherwise.
     var allowUntetheredStartWithoutPhone: Bool = UserDefaults.standard
@@ -1307,6 +1321,14 @@ import WidgetKit
         // the watch's battery back to the phone, which uploads it for LoopFollow
         reportBatteryIfChanged()
 
+        if let on = message[WatchMessageKeys.strongHighWatch] as? Bool, on != strongHighOn { strongHighOn = on }
+        if let from = message[WatchMessageKeys.strongHighFromMinute] as? Int, from != strongHighFromMinute {
+            strongHighFromMinute = from
+        }
+        if let until = message[WatchMessageKeys.strongHighUntilMinute] as? Int, until != strongHighUntilMinute {
+            strongHighUntilMinute = until
+        }
+
         // the phone's newest reading and dose, units and alarm thresholds
         WatchPhoneSigns.shared.update(from: message)
         // a session the fallback started goes back once the phone sends fresh readings again
@@ -1337,6 +1359,17 @@ import WidgetKit
                 highAlarm: (message[WatchMessageKeys.glucoseAlarmHigh] as? Double).flatMap { $0 > 0 ? Decimal($0) : nil }
             )
             if range != glucoseRange { glucoseRange = range }
+        }
+
+        // the phone's newest reading: the strong high alarm goes by it too, and the watch's booked No Sensor Readings
+        // moves on (`WatchAlarms`)
+        if let newest = Self.glucoseValues(from: message)?.last {
+            let mgdl = glucoseRange.isMmol ? newest.glucose / 0.0555 : newest.glucose
+            let direction = (message[WatchMessageKeys.trend] as? String).flatMap { BloodGlucose.Direction(rawValue: $0) }
+            UntetheredWatchManager.onMain {
+                WatchAlarms.shared.checkStrongHigh(mgdl: mgdl, at: newest.date, direction: direction)
+                WatchAlarms.shared.bookNoReadings(after: newest.date)
+            }
         }
 
         // the export can be absent while the phone starts; only Read on Apple Watch turns the link off

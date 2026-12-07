@@ -767,6 +767,10 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
         dictionary[WatchMessageKeys.glucoseAlarmUrgentLow] = thresholds(.urgentLow).max() ?? 54
         dictionary[WatchMessageKeys.glucoseAlarmLow] = thresholds(.low).max() ?? 0
         dictionary[WatchMessageKeys.glucoseAlarmHigh] = thresholds(.high).min() ?? 0
+        let configuration = GlucoseAlertsStore.shared.configuration
+        dictionary[WatchMessageKeys.strongHighWatch] = configuration.strongHighOnWatch
+        dictionary[WatchMessageKeys.strongHighFromMinute] = configuration.strongHighFrom.minutesSinceMidnight
+        dictionary[WatchMessageKeys.strongHighUntilMinute] = configuration.strongHighUntil.minutesSinceMidnight
         dictionary.merge(watchG7Details()) { _, new in new }
         dictionary[WatchMessageKeys.peripheralData] = peripheralDetails()
         return dictionary

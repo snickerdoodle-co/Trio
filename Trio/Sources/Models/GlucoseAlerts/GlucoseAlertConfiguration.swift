@@ -5,21 +5,36 @@ struct GlucoseAlertConfiguration: Codable, Equatable {
     var nightStart: TimeOfDay
     /// Force Trio alarms on even when the CGM advertises its own.
     var forceTrioAlertsWhenCGMProvidesOwn: Bool
+    /// The watch's strong high alarm: firm taps every 15 minutes while high and not falling, until Got it (an hour's
+    /// pause), and in watch mode "Did You Bolus?" after a steep rise without a bolus. Only between its own hours, as it
+    /// disturbs when one already knows (7 December, for a tester whose child didn't notice a high).
+    var strongHighOnWatch: Bool
+    var strongHighFrom: TimeOfDay
+    var strongHighUntil: TimeOfDay
 
     init(
         dayStart: TimeOfDay = TimeOfDay(hour: 6, minute: 0),
         nightStart: TimeOfDay = TimeOfDay(hour: 22, minute: 0),
-        forceTrioAlertsWhenCGMProvidesOwn: Bool = false
+        forceTrioAlertsWhenCGMProvidesOwn: Bool = false,
+        strongHighOnWatch: Bool = false,
+        strongHighFrom: TimeOfDay = TimeOfDay(hour: 7, minute: 0),
+        strongHighUntil: TimeOfDay = TimeOfDay(hour: 21, minute: 0)
     ) {
         self.dayStart = dayStart
         self.nightStart = nightStart
         self.forceTrioAlertsWhenCGMProvidesOwn = forceTrioAlertsWhenCGMProvidesOwn
+        self.strongHighOnWatch = strongHighOnWatch
+        self.strongHighFrom = strongHighFrom
+        self.strongHighUntil = strongHighUntil
     }
 
     private enum CodingKeys: String, CodingKey {
         case dayStart
         case nightStart
         case forceTrioAlertsWhenCGMProvidesOwn
+        case strongHighOnWatch
+        case strongHighFrom
+        case strongHighUntil
     }
 
     init(from decoder: Decoder) throws {
@@ -30,6 +45,10 @@ struct GlucoseAlertConfiguration: Codable, Equatable {
             Bool.self,
             forKey: .forceTrioAlertsWhenCGMProvidesOwn
         ) ?? false
+        let defaults = GlucoseAlertConfiguration()
+        strongHighOnWatch = try container.decodeIfPresent(Bool.self, forKey: .strongHighOnWatch) ?? false
+        strongHighFrom = try container.decodeIfPresent(TimeOfDay.self, forKey: .strongHighFrom) ?? defaults.strongHighFrom
+        strongHighUntil = try container.decodeIfPresent(TimeOfDay.self, forKey: .strongHighUntil) ?? defaults.strongHighUntil
     }
 
     /// Resolve whether `date` falls into the user's "night" window. Mirrors

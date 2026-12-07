@@ -179,6 +179,10 @@ enum WatchMessageKeys {
     static let glucoseAlarmUrgentLow = "glucoseAlarmUrgentLow"
     static let glucoseAlarmLow = "glucoseAlarmLow"
     static let glucoseAlarmHigh = "glucoseAlarmHigh"
+    /// Glucose Alarms › Strong High Alarm on Watch, with its hours in minutes after midnight.
+    static let strongHighWatch = "strongHighWatch"
+    static let strongHighFromMinute = "strongHighFromMinute"
+    static let strongHighUntilMinute = "strongHighUntilMinute"
     static let isForecastCone = "isForecastCone"
     static let forecastData = "forecastData"
     static let forecastStartDate = "forecastStartDate"

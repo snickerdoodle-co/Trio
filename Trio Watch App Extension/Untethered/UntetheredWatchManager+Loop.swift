@@ -2569,8 +2569,29 @@ extension UntetheredWatchManager {
                 alarm("urgentLow", title: String(localized: "Urgent Low"), body: body, every: 5 * 60)
             } else if mgdl <= low {
                 alarm("low", title: String(localized: "Low Glucose"), body: body, every: 15 * 60)
-            } else if mgdl >= high {
+            } else if mgdl >= high,
+                      !Self.onMain({
+                          WatchAlarms.shared.checkStrongHigh(mgdl: mgdl, at: latest.dateString, direction: latest.direction, now: now)
+                      })
+            {
                 alarm("high", title: String(localized: "High Glucose"), body: body, every: 60 * 60)
+            }
+            // a steep rise with nothing entered (strong high alarm's setting): the reading an hour back, ±10 minutes
+            let hourAgo = now.addingTimeInterval(-60 * 60)
+            if let earlier = data.glucose
+                .filter({ abs($0.dateString.timeIntervalSince(hourAgo)) < 10 * 60 })
+                .min(by: { abs($0.dateString.timeIntervalSince(hourAgo)) < abs($1.dateString.timeIntervalSince(hourAgo)) }),
+                let earlierValue = earlier.glucose ?? earlier.sgv
+            {
+                let since = now.addingTimeInterval(-90 * 60)
+                let bolused = data.pumpHistory.contains {
+                    $0.type == .bolus && !($0.isSMB ?? false) && $0.timestamp >= since
+                }
+                let ate = data.carbs.contains { ($0.actualDate ?? $0.createdAt) >= since && $0.carbs > 0 }
+                if !bolused, !ate {
+                    let rise = mgdl - Double(earlierValue)
+                    Self.onMain { WatchAlarms.shared.checkDidYouBolus(rise: rise, nowMgDL: mgdl, now: now) }
+                }
             }
         }
         // two missed readings on the sensor's 5-minute grid
@@ -2667,6 +2688,8 @@ extension UntetheredWatchManager {
     /// Booked after every new reading, and at the takeover: it sounds when nothing wakes the watch app any more, as
     /// when a lost Bluetooth callback leaves no connect standing; opening the app is what puts that right.
     func scheduleNoReadingsAlert(from lastReading: Date) {
+        // watch mode's own; the reader's, booked outside it, would sound beside it
+        Self.onMain { WatchAlarms.shared.cancelNoReadings() }
         notify(
             id: Self.noReadingsID,
             title: Self.noReadingsTitle,
@@ -3241,6 +3264,14 @@ extension UntetheredWatchManager {
         Task { await WatchLogger.shared.log("⌚️ Urgent low: paused, the next alarm waits \(minutes) min", force: true) }
     }
 
+    /// The strong high alarm's Got it (`WatchAlarms.checkStrongHigh`): the taps stop, the alarm waits an hour.
+    static func pauseStrongHigh(minutes: Int) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        WatchAlarms.strongHighPausedUntil = Date().addingTimeInterval(TimeInterval(minutes) * 60)
+        tapRun += 1
+        Task { await WatchLogger.shared.log("⌚️ Strong high: Got it, paused for \(minutes) min", force: true) }
+    }
+
     static func playAlarmTaps(_ kind: String) {
         let device = WKInterfaceDevice.current()
         let run = tapRun
@@ -3252,6 +3283,17 @@ extension UntetheredWatchManager {
                     DispatchQueue.main.asyncAfter(deadline: .now() + Double(burst) * 3.8 + Double(tap) * 0.6) {
                         guard run == tapRun else { return }
                         // seen: the rest would only buzz on the open app
+                        guard burst == 0 || WKApplication.shared().applicationState != .active else { return }
+                        device.play(.failure)
+                    }
+                }
+            }
+        case "strongHigh":
+            // firm, like urgent low but two taps a burst: four bursts, about 12 s, or until Trio is in front or Got it
+            for burst in 0 ..< 4 {
+                for tap in 0 ..< 2 {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + Double(burst) * 3.6 + Double(tap) * 0.6) {
+                        guard run == tapRun else { return }
                         guard burst == 0 || WKApplication.shared().applicationState != .active else { return }
                         device.play(.failure)
                     }

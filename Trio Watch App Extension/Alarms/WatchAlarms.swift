@@ -32,9 +32,159 @@ import WatchKit
             alarm("urgentLow", title: String(localized: "Urgent Low"), body: body, every: 5 * 60)
         } else if let low = range.lowAlarm, mgdl <= low {
             alarm("low", title: String(localized: "Low Glucose"), body: body, every: 15 * 60)
-        } else if let high = range.highAlarm, mgdl >= high {
+        } else if let high = range.highAlarm, mgdl >= high,
+                  !checkStrongHigh(mgdl: Double(value), at: latest.dateString, direction: latest.direction, now: now)
+        {
             alarm("high", title: String(localized: "High Glucose"), body: body, every: 60 * 60)
         }
+    }
+
+    // MARK: - Strong high (7 December)
+
+    static let strongHighCategory = "trio.watch.strongHigh"
+    static let strongHighGotItAction = "trio.watch.strongHigh.gotIt"
+    private nonisolated static let strongHighPausedUntilKey = "watch.strongHighPausedUntil"
+    nonisolated static var strongHighPausedUntil: Date {
+        get { UserDefaults.standard.object(forKey: strongHighPausedUntilKey) as? Date ?? .distantPast }
+        set { UserDefaults.standard.set(newValue, forKey: strongHighPausedUntilKey) }
+    }
+
+    private var lastStrongHigh: Date = .distantPast
+    private var lastDidYouBolus: Date = .distantPast
+
+    /// Glucose Alarms › Strong High Alarm on Watch is on and it is within its hours. From == Until: all day.
+    func strongHighApplies(now: Date = Date()) -> Bool {
+        let state = WatchState.shared
+        guard state.strongHighOn else { return false }
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: now)
+        let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+        let from = state.strongHighFromMinute
+        let until = state.strongHighUntilMinute
+        if from == until { return true }
+        return from < until ? (minute >= from && minute < until) : (minute >= from || minute < until)
+    }
+
+    /// The high threshold the strong alarm goes by: the phone's high alarm, else the top of the range.
+    var strongHighThresholdMgDL: Double {
+        let range = WatchState.shared.glucoseRange
+        return NSDecimalNumber(decimal: range.highAlarm ?? range.high).doubleValue
+    }
+
+    /// On every reading, the phone's or the watch's, in or out of watch mode. Firm taps every 15 minutes while
+    /// glucose is at or above the high alarm and not falling, until Got it pauses it for an hour. Returns true when it
+    /// stands in for the normal high alarm (on and within its hours, high and not falling), so that one stays quiet.
+    @discardableResult func checkStrongHigh(
+        mgdl: Double,
+        at date: Date,
+        direction: BloodGlucose.Direction?,
+        now: Date = Date()
+    ) -> Bool {
+        guard strongHighApplies(now: now), now.timeIntervalSince(date) < 12 * 60,
+              mgdl >= strongHighThresholdMgDL
+        else { return false }
+        let falling: Set<BloodGlucose.Direction> = [.fortyFiveDown, .singleDown, .doubleDown, .tripleDown]
+        if let direction, falling.contains(direction) { return false }
+        guard Self.strongHighPausedUntil <= now, WatchState.shared.snoozeUntilDate <= now else { return true }
+        guard lastStrongHigh.addingTimeInterval(15 * 60 - 30) < now else { return true }
+        lastStrongHigh = now
+        let range = WatchState.shared.glucoseRange
+        let shown = range.isMmol ? String(format: "%.1f mmol/L", mgdl * 0.0555) : "\(Int(mgdl.rounded())) mg/dL"
+        let body = [shown, Self.arrow(direction)].filter { !$0.isEmpty }.joined(separator: " ")
+        notify(
+            id: Self.notificationPrefix + "strongHigh",
+            title: String(localized: "Still High"),
+            body: body + " · " + String(localized: "Check Trio: bolus, carbs, or the pod site?"),
+            category: Self.strongHighCategory,
+            timeSensitive: true
+        )
+        UntetheredWatchManager.playAlarmTaps("strongHigh")
+        WatchLogger.shared.info(.data, "Watch alarm: strong high \(body)")
+        Task { await WatchLogger.shared.log("⌚️ Strong high alarm: \(body)", force: true) }
+        return true
+    }
+
+    /// Watch mode only, where the watch knows the boluses: a rise of 3 mmol/L (54 mg/dL) or more within the last hour
+    /// to above the range, with no bolus and no carbs in the last 90 minutes. At most every 2 hours, within the strong
+    /// high alarm's hours.
+    func checkDidYouBolus(rise: Double, nowMgDL: Double, now: Date = Date()) {
+        guard strongHighApplies(now: now), rise >= 54,
+              nowMgDL >= NSDecimalNumber(decimal: WatchState.shared.glucoseRange.high).doubleValue,
+              WatchState.shared.snoozeUntilDate <= now, Self.strongHighPausedUntil <= now,
+              lastDidYouBolus.addingTimeInterval(2 * 60 * 60) < now
+        else { return }
+        lastDidYouBolus = now
+        let range = WatchState.shared.glucoseRange
+        let shown = range.isMmol ? String(format: "%.1f mmol/L", rise * 0.0555) : "\(Int(rise.rounded())) mg/dL"
+        notify(
+            id: Self.notificationPrefix + "didYouBolus",
+            title: String(localized: "Did You Bolus?"),
+            body: String(
+                localized: "Glucose rose by \(shown) in the last hour, and no bolus or carbs were entered. If you ate, open Trio and enter the carbs."
+            ),
+            timeSensitive: true
+        )
+        UntetheredWatchManager.playAlarmTaps("high")
+        Task { await WatchLogger.shared.log("⌚️ Did You Bolus? rise \(shown)", force: true) }
+    }
+
+    // MARK: - No readings, booked ahead (7 December)
+
+    /// Booked after every reading, the watch's own or the phone's, while the watch reads the sensor and watch mode
+    /// isn't running (it books its own): it sounds when no reading comes from either, also when Trio on the watch
+    /// has gone to sleep or is stuck and can't sound anything itself (6 December: after a sensor change, the watch
+    /// looked for the new sensor only while Trio was open, and two hours passed without a reading or an alarm).
+    static let noReadingsIDs = [notificationPrefix + "noReadings", notificationPrefix + "noReadings.again1",
+                                notificationPrefix + "noReadings.again2"]
+    private static let noReadingsAfter: [TimeInterval] = [20 * 60, 35 * 60, 50 * 60]
+    private var bookedFrom: Date = .distantPast
+
+    func bookNoReadings(after newest: Date) {
+        guard WatchState.shared.watchReadsSensor, !UntetheredWatchManager.shared.isActive else {
+            cancelNoReadings()
+            return
+        }
+        guard newest > bookedFrom else { return }
+        bookedFrom = newest
+        let snoozeEnd = WatchState.shared.snoozeUntilDate.timeIntervalSinceNow
+        for (id, after) in zip(Self.noReadingsIDs, Self.noReadingsAfter) {
+            let minutes = Int(after / 60)
+            notify(
+                id: id,
+                title: String(localized: "No Sensor Readings"),
+                body: String(
+                    localized: "No glucose reading for \(minutes) minutes, on the watch or from the iPhone. Open Trio on the watch near the sensor: it may need to find the sensor again."
+                ),
+                timeSensitive: true,
+                after: max(newest.addingTimeInterval(after).timeIntervalSinceNow, snoozeEnd, 1)
+            )
+        }
+    }
+
+    /// Watch mode books its own; Read on Apple Watch turned off.
+    func cancelNoReadings() {
+        guard bookedFrom != .distantPast else { return }
+        bookedFrom = .distantPast
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Self.noReadingsIDs)
+    }
+
+    // MARK: - New sensor (7 December)
+
+    static let newSensorIDs = [notificationPrefix + "newSensor", notificationPrefix + "newSensor.again"]
+
+    /// The phone has a new sensor: the watch may find it only while Trio is open on the wrist. Said after 3 minutes
+    /// and again after 15, unless the watch's first reading of it comes first and takes both back.
+    func noteNewSensorToFind() {
+        let body = String(
+            localized: "The iPhone has a new sensor. Open Trio on the watch near the sensor until its first reading: the watch looks for a new sensor only while Trio is open."
+        )
+        notify(id: Self.newSensorIDs[0], title: String(localized: "New Sensor"), body: body, timeSensitive: true, after: 3 * 60)
+        notify(id: Self.newSensorIDs[1], title: String(localized: "New Sensor"), body: body, timeSensitive: true, after: 15 * 60)
+        Task { await WatchLogger.shared.log("⌚️ New sensor: asked to open Trio near it", force: true) }
+    }
+
+    func clearNewSensorNotice() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Self.newSensorIDs)
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: Self.newSensorIDs)
     }
 
     static func arrow(_ direction: BloodGlucose.Direction?) -> String {
@@ -111,12 +261,15 @@ import WatchKit
         title: String,
         body: String,
         category: String? = nil,
+        timeSensitive: Bool = false,
         after delay: TimeInterval? = nil
     ) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = critical && WatchState.shared.useCriticalAlerts ? .defaultCritical : .default
+        // through Focus and kept on the screen
+        if timeSensitive, !(critical && WatchState.shared.useCriticalAlerts) { content.interruptionLevel = .timeSensitive }
         if let category { content.categoryIdentifier = category }
         let trigger = delay.flatMap { $0 > 0 ? UNTimeIntervalNotificationTrigger(timeInterval: $0, repeats: false) : nil }
         UNUserNotificationCenter.current()

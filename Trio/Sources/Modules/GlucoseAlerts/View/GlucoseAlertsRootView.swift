@@ -68,6 +68,36 @@ extension GlucoseAlerts {
                         .navigationLink(to: .alarmWindows, from: self)
                 }.listRowBackground(Color.chart)
 
+                Section(
+                    header: Text("Apple Watch"),
+                    footer: Text(
+                        "Firm taps on the watch every 15 minutes while glucose is above your high alarm and not falling, until you tap Got it, which pauses it for an hour. In watch mode it also asks “Did You Bolus?” after a steep rise with no bolus or carbs. Only between these hours; your normal high alarm stays as it is."
+                    )
+                ) {
+                    Toggle(isOn: Binding(
+                        get: { store.configuration.strongHighOnWatch },
+                        set: { store.configuration.strongHighOnWatch = $0 }
+                    )) {
+                        Text("Strong High Alarm on Watch")
+                    }
+                    if store.configuration.strongHighOnWatch {
+                        DatePicker(
+                            selection: Binding(
+                                get: { Self.date(from: store.configuration.strongHighFrom) },
+                                set: { store.configuration.strongHighFrom = Self.timeOfDay(from: $0) }
+                            ),
+                            displayedComponents: .hourAndMinute
+                        ) { Text("From") }
+                        DatePicker(
+                            selection: Binding(
+                                get: { Self.date(from: store.configuration.strongHighUntil) },
+                                set: { store.configuration.strongHighUntil = Self.timeOfDay(from: $0) }
+                            ),
+                            displayedComponents: .hourAndMinute
+                        ) { Text("Until") }
+                    }
+                }.listRowBackground(Color.chart)
+
                 Section(footer: Text(useCGMAlertsFooter)) {
                     Toggle(isOn: Binding(
                         // When the active CGM has no companion app to defer
@@ -150,6 +180,15 @@ extension GlucoseAlerts {
                 configureView()
                 state.refreshCGMOwnership()
             }
+        }
+
+        private static func date(from time: TimeOfDay) -> Date {
+            Calendar.current.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: Date()) ?? Date()
+        }
+
+        private static func timeOfDay(from date: Date) -> TimeOfDay {
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+            return TimeOfDay(hour: parts.hour ?? 0, minute: parts.minute ?? 0)
         }
 
         private func handleSheetDismiss() {

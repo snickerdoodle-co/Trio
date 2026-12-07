@@ -112,7 +112,8 @@ import WatchKit
             recheckAcquisition()
             return
         }
-        if cgmManager != nil {
+        let changed = cgmManager != nil
+        if changed {
             WatchLogger.shared.info(.data, "The phone's CGM changed (a new sensor or code): building the watch's manager again")
         }
         // The old manager goes first: both centrals share one restore identifier, and a new one built beside the
@@ -121,6 +122,9 @@ import WatchKit
             await remove()
             build(from: configuration)
             swap = nil
+            // a new sensor: the watch may find it only while Trio is open (6 December, two hours unfound); the notice
+            // waits 3 minutes and is taken back with the watch's first reading of it
+            if changed, !isLent { WatchAlarms.shared.noteNewSensorToFind() }
         }
     }
 
@@ -290,6 +294,14 @@ extension WatchCGMHost: CGMManagerDelegate {
                     UntetheredComplicationStore.add(date: reading.dateString, glucose: glucose, trend: reading.direction?.rawValue)
                 }
                 WatchAlarms.shared.check(own: readings)
+                // the phone's readings go by the phone's alarms; the strong one is the watch's, on every reading
+                if let newest = readings.max(by: { $0.dateString < $1.dateString }), let value = newest.glucose ?? newest.sgv,
+                   WatchState.shared.phoneReadingsAreFresh(at: Date())
+                {
+                    WatchAlarms.shared.checkStrongHigh(mgdl: Double(value), at: newest.dateString, direction: newest.direction)
+                }
+                if let newest = readings.map(\.dateString).max() { WatchAlarms.shared.bookNoReadings(after: newest) }
+                WatchAlarms.shared.clearNewSensorNotice()
                 scheduleAcquisitionBackstop()
             case .unreliableData:
                 noteSensorProblem(true)

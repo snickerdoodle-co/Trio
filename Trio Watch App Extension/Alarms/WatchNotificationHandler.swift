@@ -31,6 +31,16 @@ final class WatchNotificationHandler: NSObject, UNUserNotificationCenterDelegate
                 )],
                 intentIdentifiers: []
             ))
+            // the strong high alarm's Got it: the taps stop, the alarm pauses for an hour
+            categories.update(with: UNNotificationCategory(
+                identifier: WatchAlarms.strongHighCategory,
+                actions: [UNNotificationAction(
+                    identifier: WatchAlarms.strongHighGotItAction,
+                    title: String(localized: "Got it (1 h)", comment: "Watch strong high alarm: stops the taps, pauses the alarm for an hour"),
+                    options: []
+                )],
+                intentIdentifiers: []
+            ))
             // UNUserNotificationCenter methods should be called on main thread
             Task { @MainActor in
                 center.setNotificationCategories(categories)
@@ -75,6 +85,10 @@ final class WatchNotificationHandler: NSObject, UNUserNotificationCenterDelegate
             Task { await WatchLogger.shared.log("⌚️ Notice tapped: \(title) (\(how))", force: true) }
         }
 
+        if response.actionIdentifier == WatchAlarms.strongHighGotItAction {
+            DispatchQueue.main.async { UntetheredWatchManager.pauseStrongHigh(minutes: 60) }
+            return
+        }
         if response.actionIdentifier == UntetheredWatchManager.urgentLowGotItAction {
             DispatchQueue.main.async { UntetheredWatchManager.pauseUrgentLow(minutes: 5) }
             return
