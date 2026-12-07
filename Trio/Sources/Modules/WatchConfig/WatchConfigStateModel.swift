@@ -20,6 +20,7 @@ extension WatchConfig {
         @Published var untetheredModeWatch = true
         @Published var nightscoutUploadWatch = false
         @Published var untetheredTintHomeWatch = true
+        @Published var watchUsageMode: WatchUsageMode = .companion
         @Published var useCriticalAlertsWatch = false
         /// The CGM can pass its configuration to the watch, which then reads it itself.
         @Published var cgmSharesWithWatch = false
@@ -54,6 +55,7 @@ extension WatchConfig {
             subscribeSetting(\.untetheredModeWatch, on: $untetheredModeWatch) { untetheredModeWatch = $0 }
             subscribeSetting(\.nightscoutUploadWatch, on: $nightscoutUploadWatch) { nightscoutUploadWatch = $0 }
             subscribeSetting(\.untetheredTintHomeWatch, on: $untetheredTintHomeWatch) { untetheredTintHomeWatch = $0 }
+            subscribeSetting(\.watchUsageMode, on: $watchUsageMode) { watchUsageMode = $0 }
             subscribeSetting(\.useCriticalAlertsWatch, on: $useCriticalAlertsWatch) { useCriticalAlertsWatch = $0 }
             subscribeSetting(\.watchComplicationCornerValue, on: $complicationCornerValue) { complicationCornerValue = $0 }
             subscribeSetting(\.watchComplicationSecondaryValue, on: $complicationSecondaryValue) {

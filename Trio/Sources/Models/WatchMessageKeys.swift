@@ -80,6 +80,7 @@ enum WatchMessageKeys {
     /// reminder the watch showed rings, so a late cancel leaves a newer one alone.
     static let cancelMealTimeReminder = "cancelMealTimeReminder"
     static let mealTimeReminderCarbs = "mealTimeReminderCarbs"
+    static let watchUsageMode = "watchUsageMode"
 
     static let lowGlucoseLimit = "lowGlucoseLimit"
     static let highGlucoseLimit = "highGlucoseLimit"

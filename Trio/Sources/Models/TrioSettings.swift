@@ -85,6 +85,7 @@ struct TrioSettings: JSON, Equatable, Encodable {
     var nightscoutUploadWatch: Bool = false
     /// The home screen's background takes the untethered color while the watch has the pump.
     var untetheredTintHomeWatch: Bool = true
+    var watchUsageMode: WatchUsageMode = .companion
     /// The watch’s own urgent low alarm sounds through Silent Mode.
     var useCriticalAlertsWatch: Bool = false
     var watchComplicationCornerValue: WatchComplicationValue = WatchComplicationDefaults.cornerValue
@@ -402,6 +403,10 @@ extension TrioSettings: Decodable {
 
         if let untetheredTintHomeWatch = try? container.decode(Bool.self, forKey: .untetheredTintHomeWatch) {
             settings.untetheredTintHomeWatch = untetheredTintHomeWatch
+        }
+
+        if let watchUsageMode = try? container.decode(WatchUsageMode.self, forKey: .watchUsageMode) {
+            settings.watchUsageMode = watchUsageMode
         }
 
         if let useCriticalAlertsWatch = try? container.decode(Bool.self, forKey: .useCriticalAlertsWatch) {

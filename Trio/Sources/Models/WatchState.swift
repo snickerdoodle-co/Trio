@@ -30,6 +30,7 @@ struct WatchState: Hashable, Equatable, Sendable, Encodable, Decodable {
     // Pump specific dosing increment
     var bolusIncrement: Decimal = 0.05
     var confirmBolusFaster: Bool = false
+    var watchUsageMode: WatchUsageMode = .companion
 
     // Bolus calculator options the watch offers too (Settings › Bolus Calculator)
     var reducedBolusOption: Bool = false
@@ -69,7 +70,8 @@ struct WatchState: Hashable, Equatable, Sendable, Encodable, Decodable {
             lhs.glucoseRangeLow == rhs.glucoseRangeLow &&
             lhs.glucoseRangeHigh == rhs.glucoseRangeHigh &&
             lhs.glucoseRangeTarget == rhs.glucoseRangeTarget &&
-            lhs.glucoseColorScheme == rhs.glucoseColorScheme
+            lhs.glucoseColorScheme == rhs.glucoseColorScheme &&
+            lhs.watchUsageMode == rhs.watchUsageMode
         guard watchSensorIsEqual else { return false }
         return lhs.date == rhs.date &&
             lhs.currentGlucose == rhs.currentGlucose &&
@@ -145,6 +147,7 @@ struct WatchState: Hashable, Equatable, Sendable, Encodable, Decodable {
         hasher.combine(superBolusOption)
         hasher.combine(mealTimeReminderEnabled)
         hasher.combine(mealTimeReminderPresets)
+        hasher.combine(watchUsageMode)
         hasher.combine(complicationCornerValue)
         hasher.combine(complicationSecondaryValue)
         hasher.combine(complicationStaleMinutes)

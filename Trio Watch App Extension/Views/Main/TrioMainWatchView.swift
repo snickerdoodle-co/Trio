@@ -287,42 +287,49 @@ struct TrioMainWatchView: View {
 
                 ToolbarItemGroup(placement: .bottomBar) {
                     if currentPage == 0 {
-                        // treatments, overrides and temp targets on the first page only; the chart gets the room
-                        Button {
-                            showingOverrideSheet = true
-                        } label: {
-                            Image(systemName: "clock.arrow.2.circlepath")
-                                .foregroundStyle(Color.primary, isOverrideActive ? Color.primary : Color.purple)
-                        }
-                        .tint(isOverrideActive ? Color.purple : nil)
-                        .disabled(isPhoneDataUnusable)
-
-                        // while the watch's pump delivers a bolus, the button stops it
-                        Button {
-                            if untethered.isBolusing {
-                                untethered.cancelBolus()
-                            } else {
-                                showingTreatmentMenuSheet = true
+                        // treatments, overrides and temp targets on the first page only; the chart gets the room.
+                        // The Watch Usage Mode (#1694) leaves out what the phone doesn't allow from the watch.
+                        if state.watchUsageMode.allowsAdjustments {
+                            Button {
+                                showingOverrideSheet = true
+                            } label: {
+                                Image(systemName: "clock.arrow.2.circlepath")
+                                    .foregroundStyle(Color.primary, isOverrideActive ? Color.primary : Color.purple)
                             }
-                        } label: {
-                            Image(systemName: untethered.isBolusing ? "square.fill" : "plus")
-                                .foregroundStyle(Color.bgDarkerDarkBlue)
+                            .tint(isOverrideActive ? Color.purple : nil)
+                            .disabled(isPhoneDataUnusable)
                         }
-                        .controlSize(.large)
-                        .buttonStyle(WatchOSButtonStyle(deviceType: state.deviceType))
-                        .overlay {
-                            if untethered.isBolusing { BolusProgressRing(window: untethered.bolusWindow) }
-                        }
-                        .disabled(!untethered.isBolusing && isPhoneDataUnusable)
 
-                        Button {
-                            showingTempTargetSheet = true
-                        } label: {
-                            Image(systemName: "target")
-                                .foregroundStyle(isTempTargetActive ? Color.primary : Color.loopGreen.opacity(0.75))
+                        // while the watch's pump delivers a bolus, the button stops it, whatever the usage mode
+                        if state.watchUsageMode.allowsTreatments || untethered.isBolusing {
+                            Button {
+                                if untethered.isBolusing {
+                                    untethered.cancelBolus()
+                                } else {
+                                    showingTreatmentMenuSheet = true
+                                }
+                            } label: {
+                                Image(systemName: untethered.isBolusing ? "square.fill" : "plus")
+                                    .foregroundStyle(Color.bgDarkerDarkBlue)
+                            }
+                            .controlSize(.large)
+                            .buttonStyle(WatchOSButtonStyle(deviceType: state.deviceType))
+                            .overlay {
+                                if untethered.isBolusing { BolusProgressRing(window: untethered.bolusWindow) }
+                            }
+                            .disabled(!untethered.isBolusing && isPhoneDataUnusable)
                         }
-                        .tint(isTempTargetActive ? Color.loopGreen.opacity(0.75) : nil)
-                        .disabled(isPhoneDataUnusable)
+
+                        if state.watchUsageMode.allowsAdjustments {
+                            Button {
+                                showingTempTargetSheet = true
+                            } label: {
+                                Image(systemName: "target")
+                                    .foregroundStyle(isTempTargetActive ? Color.primary : Color.loopGreen.opacity(0.75))
+                            }
+                            .tint(isTempTargetActive ? Color.loopGreen.opacity(0.75) : nil)
+                            .disabled(isPhoneDataUnusable)
+                        }
                     } else if currentPage == 1 {
                         // the alarm bell under the chart: snoozed or not at a glance, one tap from the snooze choices
                         Button {
@@ -421,6 +428,18 @@ struct TrioMainWatchView: View {
                 // cleared and the input screens are closed, so a stale amount can't be confirmed
                 if newPhase == .active, state.expireStaleEntry() {
                     navigationPath = NavigationPath()
+                }
+            }
+            .onChange(of: state.watchUsageMode) { _, newMode in
+                // Close screens for actions the new mode no longer allows, instead of letting the user
+                // complete them only to have the phone reject the request
+                if !newMode.allowsTreatments {
+                    showingTreatmentMenuSheet = false
+                    navigationPath.removeLast(navigationPath.count)
+                }
+                if !newMode.allowsAdjustments {
+                    showingOverrideSheet = false
+                    showingTempTargetSheet = false
                 }
             }
         }
