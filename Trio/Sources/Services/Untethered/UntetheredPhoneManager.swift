@@ -286,6 +286,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
                     await self?.checkForeignSession()
                     await self?.tickWhileWaiting()
                     await self?.checkWatchSilence()
+                    await self?.checkWatchBattery()
                     self?.checkReadiness()
                 }
             }
@@ -597,6 +598,41 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             withCompletionHandler: nil
         )
     }
+    // MARK: - The watch's battery running out near the phone
+
+    /// The watch hands back by itself at 10 % only while WatchConnectivity calls the phone reachable, which in the
+    /// background it rarely does (7 December: the third tester's watch looped down to its last percent beside the
+    /// phone, then stopped for an hour until the pump was taken back by hand). So the phone does it.
+    static let watchBatteryHandBackAt = 10
+    static let watchBatteryLowID = "untethered.watchBatteryLow"
+    /// The session the battery hand-back was asked for: once per session.
+    private var watchBatteryHandBackFor: Int?
+
+    /// The watch has the pump, its last battery report (under an hour old) says 10 % or less and not charging, and the
+    /// phone reads the sensor itself, so it is near: the phone asks for the pump back. A watch that answers hands back
+    /// with its history; one that stays silent is relieved by `takeBackIfHandbackUnanswered`.
+    @MainActor func checkWatchBattery() async {
+        guard state.session.phase == .active, !UntetheredGate.isLocked,
+              watchBatteryHandBackFor != state.session.epoch,
+              let battery = WatchBattery.latest, !battery.isCharging, battery.battery <= Self.watchBatteryHandBackAt,
+              let own = PhoneOwnGlucose.newest, Date().timeIntervalSince(own) < Self.phoneNearWithin
+        else { return }
+        watchBatteryHandBackFor = state.session.epoch
+        info(.watch, "Untethered: the watch's battery is at \(battery.battery) % and the phone is near: taking the pump back")
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Watch Battery Low")
+        content.body = String(
+            localized: "The watch's battery is at \(battery.battery) %. The iPhone takes the pump back now. Charge the watch before you start watch mode again."
+        )
+        content.sound = .default
+        content.interruptionLevel = .timeSensitive
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: Self.watchBatteryLowID, content: content, trigger: nil),
+            withCompletionHandler: nil
+        )
+        await end()
+    }
+
     /// The second notice of a long silence (`watchLinkDownAfter`): says what is most likely down and what fixed it.
     @MainActor private func notifyWatchLinkDown(minutes: Int) {
         warning(

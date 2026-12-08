@@ -23,6 +23,20 @@ extension UntetheredPhoneManager {
     /// The start is under way and the watch hasn't answered yet: the phone keeps the pump and doses meanwhile.
     var isReachingWatch: Bool { state.session.phase == .preparing }
 
+    /// The phone has let go of the pump and the watch hasn't said it took it. Shown as its own step: said as "watch
+    /// mode on", the second tester switched the iPhone off here (8 December), the watch never got the commit, and for
+    /// 27 minutes nothing dosed until the iPhone was back.
+    var isHandingOver: Bool { state.session.phase == .starting && !state.session.isCheckingForeignSession }
+
+    /// The takeover's progress, while the phone waits for the watch to take the pump.
+    func handoverProgressText(now: Date = Date()) -> String {
+        let left = state.session.leaseExpiresAt.map { max(0, Int($0.timeIntervalSince(now).rounded())) }
+            ?? Int(UntetheredSession.takeoverLease)
+        return String(
+            localized: "The iPhone has let go of the pump and waits for the watch to take it (up to \(left) s more). Keep the iPhone on and near the watch until this says Watch mode on Apple Watch. If the watch doesn't take it, the iPhone takes the pump back by itself."
+        )
+    }
+
     /// The start's progress, so nobody taps again while it still goes on (9 November: a link that came and went ended
     /// a start after 30 s, and it showed only as "Untethered on Apple Watch" for a moment).
     func startProgressText(now: Date = Date()) -> String {
@@ -95,6 +109,12 @@ struct UntetheredSettingsSection: View {
                     Text(manager.startProgressText(now: context.date))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                }
+            } else if manager.isHandingOver {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    Text(manager.handoverProgressText(now: context.date))
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
                 }
             }
 
@@ -215,7 +235,7 @@ struct UntetheredBannerSlot<Content: View, Banner: View>: View {
     var body: some View {
         if manager.isWatchInCharge || manager.state.pumpReturnPending {
             // by the second while the start reaches the watch, so its progress counts up
-            TimelineView(.periodic(from: .now, by: manager.isReachingWatch ? 1 : 30)) { context in
+            TimelineView(.periodic(from: .now, by: manager.isReachingWatch || manager.isHandingOver ? 1 : 30)) { context in
             let silentMinutes = manager.watchSilentMinutes(now: context.date)
             banner(
                 manager.isBluetoothOff
@@ -223,6 +243,7 @@ struct UntetheredBannerSlot<Content: View, Banner: View>: View {
                     : manager.state.pumpReturnPending
                     ? manager.pumpReturnTitle
                     : manager.isReachingWatch ? String(localized: "Starting Watch Mode…")
+                    : manager.isHandingOver ? String(localized: "Handing the Pump to the Watch…")
                     : manager.isHandingBack ? String(localized: "Asking the watch for the pump…")
                     : manager.state.session.isCheckingForeignSession ? String(localized: "Safety Check with the Watch")
                     : silentMinutes.map { $0 >= Int(UntetheredPhoneManager.watchLinkDownAfter / 60) } == true
@@ -238,6 +259,8 @@ struct UntetheredBannerSlot<Content: View, Banner: View>: View {
                     ?? String(localized: "Checking what the watch delivered before the phone doses again.")
                     : manager.isReachingWatch
                     ? manager.startProgressText(now: context.date)
+                    : manager.isHandingOver
+                    ? manager.handoverProgressText(now: context.date)
                     : manager.isHandingBack
                     ? manager.handingBackText
                     : manager.state.session.isCheckingForeignSession
@@ -530,8 +553,12 @@ struct UntetheredStartSheet: View {
                     }
                 } else if manager.isWatchInCharge {
                     Section {
+                        // only once the watch has taken it: before, the start is still under way (8 December)
                         Label(
-                            manager.isHandingBack ? "The watch is handing back…" : "The watch has the pump and loops on its own.",
+                            manager.isHandingBack ? "The watch is handing back…"
+                                : manager.isReachingWatch ? "Reaching the watch…"
+                                : manager.isHandingOver ? "Handing the pump to the watch…"
+                                : "The watch has the pump and loops on its own.",
                             systemImage: "applewatch"
                         )
                     }

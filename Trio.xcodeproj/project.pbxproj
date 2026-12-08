@@ -817,6 +817,7 @@
 		BD11A001000000000000A006 /* ForecastedGlucoseEvaluatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD11A000000000000000A006 /* ForecastedGlucoseEvaluatorTests.swift */; };
 		BD11A001000000000000A007 /* GlucoseAlertConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD11A000000000000000A007 /* GlucoseAlertConfigurationTests.swift */; };
 		BD11A001000000000000A008 /* GlucoseAlertTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD11A000000000000000A008 /* GlucoseAlertTests.swift */; };
+		67ACDD4D880F1AE0200F06A7 /* PersistedThreadSafetyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 196922E415C26E93D4F9B539 /* PersistedThreadSafetyTests.swift */; };
 		91F5AAF2538F3D67AFFEC91E /* HomeActiveTherapyProfileNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EE401EB31464F7F360B1F2 /* HomeActiveTherapyProfileNameTests.swift */; };
 		BD11A001000000000000A009 /* TrioAlertCategoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD11A000000000000000A009 /* TrioAlertCategoryTests.swift */; };
 		BD11A001000000000000A00A /* GlucoseAlertCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD11A000000000000000A00A /* GlucoseAlertCoordinatorTests.swift */; };
@@ -2160,6 +2161,7 @@
 		BD11A000000000000000A006 /* ForecastedGlucoseEvaluatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastedGlucoseEvaluatorTests.swift; sourceTree = "<group>"; };
 		BD11A000000000000000A007 /* GlucoseAlertConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseAlertConfigurationTests.swift; sourceTree = "<group>"; };
 		BD11A000000000000000A008 /* GlucoseAlertTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseAlertTests.swift; sourceTree = "<group>"; };
+		196922E415C26E93D4F9B539 /* PersistedThreadSafetyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PersistedThreadSafetyTests.swift; path = TrioTests/PersistedThreadSafetyTests.swift; sourceTree = SOURCE_ROOT; };
 		67EE401EB31464F7F360B1F2 /* HomeActiveTherapyProfileNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeActiveTherapyProfileNameTests.swift; path = TrioTests/HomeActiveTherapyProfileNameTests.swift; sourceTree = SOURCE_ROOT; };
 		BD11A000000000000000A009 /* TrioAlertCategoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrioAlertCategoryTests.swift; sourceTree = "<group>"; };
 		BD11A000000000000000A00A /* GlucoseAlertCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseAlertCoordinatorTests.swift; sourceTree = "<group>"; };
@@ -4029,6 +4031,7 @@
 				CA06000000000000000010C1 /* GlucoseAlertsStoreTests.swift */,
 				BD11A000000000000000A009 /* TrioAlertCategoryTests.swift */,
 				BD11A000000000000000A008 /* GlucoseAlertTests.swift */,
+				196922E415C26E93D4F9B539 /* PersistedThreadSafetyTests.swift */,
 				67EE401EB31464F7F360B1F2 /* HomeActiveTherapyProfileNameTests.swift */,
 				BD11A000000000000000A007 /* GlucoseAlertConfigurationTests.swift */,
 				BD11A000000000000000A006 /* ForecastedGlucoseEvaluatorTests.swift */,
@@ -7315,6 +7318,7 @@
 				CA06000000000000000010C2 /* GlucoseAlertsStoreTests.swift in Sources */,
 				BD11A001000000000000A009 /* TrioAlertCategoryTests.swift in Sources */,
 				BD11A001000000000000A008 /* GlucoseAlertTests.swift in Sources */,
+				67ACDD4D880F1AE0200F06A7 /* PersistedThreadSafetyTests.swift in Sources */,
 				91F5AAF2538F3D67AFFEC91E /* HomeActiveTherapyProfileNameTests.swift in Sources */,
 				BD11A001000000000000A007 /* GlucoseAlertConfigurationTests.swift in Sources */,
 				BD11A001000000000000A006 /* ForecastedGlucoseEvaluatorTests.swift in Sources */,

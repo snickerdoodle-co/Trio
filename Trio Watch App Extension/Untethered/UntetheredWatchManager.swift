@@ -2129,7 +2129,7 @@ extension UntetheredWatchManager {
             notify(
                 id: Self.notificationPrefix + "battery",
                 title: String(localized: "Watch Battery Low"),
-                body: String(localized: "The watch's battery is at \(battery) % and the iPhone is out of reach. Take the pump back on the iPhone (Take Back the Pump Now) or charge the watch. The watch hands back once the iPhone is in reach.")
+                body: String(localized: "The watch's battery is at \(battery) %. Near the iPhone, the iPhone takes the pump back by itself; otherwise take it back on the iPhone (Take Back the Pump Now) or charge the watch.")
             )
         }
     }
