@@ -194,6 +194,16 @@ struct GlucoseTrendView: View {
         }
     }
 
+    private var trendCutouts: Int {
+        switch state.trend {
+        case "DoubleDown",
+             "DoubleUp": 1
+        case "TripleDown",
+             "TripleUp": 2
+        default: 0
+        }
+    }
+
     var body: some View {
         VStack {
             ZStack {
@@ -206,7 +216,8 @@ struct GlucoseTrendView: View {
                 TrendShape(
                     isWatchStateDated: !showsGlucose,
                     rotationDegrees: effectiveRotation,
-                    deviceType: state.deviceType
+                    deviceType: state.deviceType,
+                    cutouts: trendCutouts
                 )
                 .animation(.spring(response: 0.5, dampingFraction: 0.6), value: effectiveRotation)
                 .shadow(color: Color.black.opacity(0.5), radius: 5)

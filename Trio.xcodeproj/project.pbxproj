@@ -680,6 +680,22 @@
 		CAF300000000000000000002 /* CriticalAlertAlarmScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF300000000000000000001 /* CriticalAlertAlarmScheduler.swift */; };
 		CAF200000000000000000000 /* Trio/Resources/Sounds/alarm.caf in Resources */ = {isa = PBXBuildFile; fileRef = CAF100000000000000000000 /* Trio/Resources/Sounds/alarm.caf */; };
 		CAF500000000000000000001 /* Trio/Resources/Sounds/acoustic_cr_harsh.caf in Resources */ = {isa = PBXBuildFile; fileRef = CAF500000000000000000000 /* Trio/Resources/Sounds/acoustic_cr_harsh.caf */; };
+		1727B2BE39D8946C997EF0A3 /* Trio/Resources/Sounds/voice_fr_bryce.caf in Resources */ = {isa = PBXBuildFile; fileRef = A9C1E8370FD91F7C004ABA4D /* Trio/Resources/Sounds/voice_fr_bryce.caf */; };
+		3FC12322A52622DADC2A6C8D /* Trio/Resources/Sounds/voice_fr_amy.caf in Resources */ = {isa = PBXBuildFile; fileRef = 27629514F5D4FBE8A887E6E0 /* Trio/Resources/Sounds/voice_fr_amy.caf */; };
+		948652E85BC5D7F345630F18 /* Trio/Resources/Sounds/voice_ff_bryce.caf in Resources */ = {isa = PBXBuildFile; fileRef = 4A19B044BFC23BBEF9F3BBD2 /* Trio/Resources/Sounds/voice_ff_bryce.caf */; };
+		FBE1CB85C1F88AD76641D0CF /* Trio/Resources/Sounds/voice_ff_amy.caf in Resources */ = {isa = PBXBuildFile; fileRef = 5B7CE079DC92F69415494B1B /* Trio/Resources/Sounds/voice_ff_amy.caf */; };
+		9E5AE9174753016F4FB89ED2 /* Trio/Resources/Sounds/electronic_fr_mild.caf in Resources */ = {isa = PBXBuildFile; fileRef = 597ADA0652A3B653A3DDA702 /* Trio/Resources/Sounds/electronic_fr_mild.caf */; };
+		778FECFE41F8480EFE7BD851 /* Trio/Resources/Sounds/electronic_fr_medium.caf in Resources */ = {isa = PBXBuildFile; fileRef = 00B07C05CE9080EE9F42C9A2 /* Trio/Resources/Sounds/electronic_fr_medium.caf */; };
+		10B7B62F7B770695F650A9CB /* Trio/Resources/Sounds/electronic_fr_harsh.caf in Resources */ = {isa = PBXBuildFile; fileRef = BD2E23C1E6DA59BF57125224 /* Trio/Resources/Sounds/electronic_fr_harsh.caf */; };
+		60FD77D97862D8173736949A /* Trio/Resources/Sounds/electronic_ff_mild.caf in Resources */ = {isa = PBXBuildFile; fileRef = ECFF0EDB0870C3509482355A /* Trio/Resources/Sounds/electronic_ff_mild.caf */; };
+		5D8176A2E705A1D58B5EF015 /* Trio/Resources/Sounds/electronic_ff_medium.caf in Resources */ = {isa = PBXBuildFile; fileRef = 11B23F56252DC7A40D7824A0 /* Trio/Resources/Sounds/electronic_ff_medium.caf */; };
+		4062197C44829FAE6891D094 /* Trio/Resources/Sounds/electronic_ff_harsh.caf in Resources */ = {isa = PBXBuildFile; fileRef = 520124A7DC905B969C224D1F /* Trio/Resources/Sounds/electronic_ff_harsh.caf */; };
+		BF76C7DA9ED69FF290FE01CF /* Trio/Resources/Sounds/acoustic_fr_mild.caf in Resources */ = {isa = PBXBuildFile; fileRef = E9D7A9882EB9155686A87031 /* Trio/Resources/Sounds/acoustic_fr_mild.caf */; };
+		4FFE4409B5F71877FC4D1813 /* Trio/Resources/Sounds/acoustic_fr_medium.caf in Resources */ = {isa = PBXBuildFile; fileRef = FE11E25A8F9190FDE9B55323 /* Trio/Resources/Sounds/acoustic_fr_medium.caf */; };
+		3796A20AEEE3B226BE3A85F1 /* Trio/Resources/Sounds/acoustic_fr_harsh.caf in Resources */ = {isa = PBXBuildFile; fileRef = F12EA99B8CB05C1860B8792C /* Trio/Resources/Sounds/acoustic_fr_harsh.caf */; };
+		D06133FDD698FBBF8EF7BAFB /* Trio/Resources/Sounds/acoustic_ff_mild.caf in Resources */ = {isa = PBXBuildFile; fileRef = 93F7C2CAF45EB122C038CFA3 /* Trio/Resources/Sounds/acoustic_ff_mild.caf */; };
+		1E5D495D331D2F506CEF0B65 /* Trio/Resources/Sounds/acoustic_ff_medium.caf in Resources */ = {isa = PBXBuildFile; fileRef = 4068DDDDF7E04E8E4A949E8D /* Trio/Resources/Sounds/acoustic_ff_medium.caf */; };
+		7CD1822CBF966BC1328905CB /* Trio/Resources/Sounds/acoustic_ff_harsh.caf in Resources */ = {isa = PBXBuildFile; fileRef = BD8BBFAF7D300AC2430C526D /* Trio/Resources/Sounds/acoustic_ff_harsh.caf */; };
 		CAF500000000000000000003 /* Trio/Resources/Sounds/acoustic_cr_medium.caf in Resources */ = {isa = PBXBuildFile; fileRef = CAF500000000000000000002 /* Trio/Resources/Sounds/acoustic_cr_medium.caf */; };
 		CAF500000000000000000005 /* Trio/Resources/Sounds/acoustic_cr_mild.caf in Resources */ = {isa = PBXBuildFile; fileRef = CAF500000000000000000004 /* Trio/Resources/Sounds/acoustic_cr_mild.caf */; };
 		CAF500000000000000000007 /* Trio/Resources/Sounds/acoustic_dcr_harsh.caf in Resources */ = {isa = PBXBuildFile; fileRef = CAF500000000000000000006 /* Trio/Resources/Sounds/acoustic_dcr_harsh.caf */; };
@@ -801,6 +817,7 @@
 		BD11A001000000000000A006 /* ForecastedGlucoseEvaluatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD11A000000000000000A006 /* ForecastedGlucoseEvaluatorTests.swift */; };
 		BD11A001000000000000A007 /* GlucoseAlertConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD11A000000000000000A007 /* GlucoseAlertConfigurationTests.swift */; };
 		BD11A001000000000000A008 /* GlucoseAlertTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD11A000000000000000A008 /* GlucoseAlertTests.swift */; };
+		91F5AAF2538F3D67AFFEC91E /* HomeActiveTherapyProfileNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EE401EB31464F7F360B1F2 /* HomeActiveTherapyProfileNameTests.swift */; };
 		BD11A001000000000000A009 /* TrioAlertCategoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD11A000000000000000A009 /* TrioAlertCategoryTests.swift */; };
 		BD11A001000000000000A00A /* GlucoseAlertCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD11A000000000000000A00A /* GlucoseAlertCoordinatorTests.swift */; };
 		BD11A011000000000000A01A /* CGMManagerAlertOwnershipTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD11A010000000000000A01A /* CGMManagerAlertOwnershipTests.swift */; };
@@ -2006,6 +2023,22 @@
 		CAF300000000000000000001 /* CriticalAlertAlarmScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CriticalAlertAlarmScheduler.swift; sourceTree = "<group>"; };
 		CAF100000000000000000000 /* Trio/Resources/Sounds/alarm.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/alarm.caf; sourceTree = SOURCE_ROOT; };
 		CAF500000000000000000000 /* Trio/Resources/Sounds/acoustic_cr_harsh.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/acoustic_cr_harsh.caf; sourceTree = SOURCE_ROOT; };
+		A9C1E8370FD91F7C004ABA4D /* Trio/Resources/Sounds/voice_fr_bryce.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/voice_fr_bryce.caf; sourceTree = SOURCE_ROOT; };
+		27629514F5D4FBE8A887E6E0 /* Trio/Resources/Sounds/voice_fr_amy.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/voice_fr_amy.caf; sourceTree = SOURCE_ROOT; };
+		4A19B044BFC23BBEF9F3BBD2 /* Trio/Resources/Sounds/voice_ff_bryce.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/voice_ff_bryce.caf; sourceTree = SOURCE_ROOT; };
+		5B7CE079DC92F69415494B1B /* Trio/Resources/Sounds/voice_ff_amy.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/voice_ff_amy.caf; sourceTree = SOURCE_ROOT; };
+		597ADA0652A3B653A3DDA702 /* Trio/Resources/Sounds/electronic_fr_mild.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/electronic_fr_mild.caf; sourceTree = SOURCE_ROOT; };
+		00B07C05CE9080EE9F42C9A2 /* Trio/Resources/Sounds/electronic_fr_medium.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/electronic_fr_medium.caf; sourceTree = SOURCE_ROOT; };
+		BD2E23C1E6DA59BF57125224 /* Trio/Resources/Sounds/electronic_fr_harsh.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/electronic_fr_harsh.caf; sourceTree = SOURCE_ROOT; };
+		ECFF0EDB0870C3509482355A /* Trio/Resources/Sounds/electronic_ff_mild.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/electronic_ff_mild.caf; sourceTree = SOURCE_ROOT; };
+		11B23F56252DC7A40D7824A0 /* Trio/Resources/Sounds/electronic_ff_medium.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/electronic_ff_medium.caf; sourceTree = SOURCE_ROOT; };
+		520124A7DC905B969C224D1F /* Trio/Resources/Sounds/electronic_ff_harsh.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/electronic_ff_harsh.caf; sourceTree = SOURCE_ROOT; };
+		E9D7A9882EB9155686A87031 /* Trio/Resources/Sounds/acoustic_fr_mild.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/acoustic_fr_mild.caf; sourceTree = SOURCE_ROOT; };
+		FE11E25A8F9190FDE9B55323 /* Trio/Resources/Sounds/acoustic_fr_medium.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/acoustic_fr_medium.caf; sourceTree = SOURCE_ROOT; };
+		F12EA99B8CB05C1860B8792C /* Trio/Resources/Sounds/acoustic_fr_harsh.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/acoustic_fr_harsh.caf; sourceTree = SOURCE_ROOT; };
+		93F7C2CAF45EB122C038CFA3 /* Trio/Resources/Sounds/acoustic_ff_mild.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/acoustic_ff_mild.caf; sourceTree = SOURCE_ROOT; };
+		4068DDDDF7E04E8E4A949E8D /* Trio/Resources/Sounds/acoustic_ff_medium.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/acoustic_ff_medium.caf; sourceTree = SOURCE_ROOT; };
+		BD8BBFAF7D300AC2430C526D /* Trio/Resources/Sounds/acoustic_ff_harsh.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/acoustic_ff_harsh.caf; sourceTree = SOURCE_ROOT; };
 		CAF500000000000000000002 /* Trio/Resources/Sounds/acoustic_cr_medium.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/acoustic_cr_medium.caf; sourceTree = SOURCE_ROOT; };
 		CAF500000000000000000004 /* Trio/Resources/Sounds/acoustic_cr_mild.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/acoustic_cr_mild.caf; sourceTree = SOURCE_ROOT; };
 		CAF500000000000000000006 /* Trio/Resources/Sounds/acoustic_dcr_harsh.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/acoustic_dcr_harsh.caf; sourceTree = SOURCE_ROOT; };
@@ -2127,6 +2160,7 @@
 		BD11A000000000000000A006 /* ForecastedGlucoseEvaluatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastedGlucoseEvaluatorTests.swift; sourceTree = "<group>"; };
 		BD11A000000000000000A007 /* GlucoseAlertConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseAlertConfigurationTests.swift; sourceTree = "<group>"; };
 		BD11A000000000000000A008 /* GlucoseAlertTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseAlertTests.swift; sourceTree = "<group>"; };
+		67EE401EB31464F7F360B1F2 /* HomeActiveTherapyProfileNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeActiveTherapyProfileNameTests.swift; path = TrioTests/HomeActiveTherapyProfileNameTests.swift; sourceTree = SOURCE_ROOT; };
 		BD11A000000000000000A009 /* TrioAlertCategoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrioAlertCategoryTests.swift; sourceTree = "<group>"; };
 		BD11A000000000000000A00A /* GlucoseAlertCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseAlertCoordinatorTests.swift; sourceTree = "<group>"; };
 		BD11A010000000000000A01A /* CGMManagerAlertOwnershipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGMManagerAlertOwnershipTests.swift; sourceTree = "<group>"; };
@@ -3352,6 +3386,22 @@
 				388E597125AD9CF10019842D /* json */,
 				CAF100000000000000000000 /* Trio/Resources/Sounds/alarm.caf */,
 				CAF500000000000000000000 /* Trio/Resources/Sounds/acoustic_cr_harsh.caf */,
+				A9C1E8370FD91F7C004ABA4D /* Trio/Resources/Sounds/voice_fr_bryce.caf */,
+				27629514F5D4FBE8A887E6E0 /* Trio/Resources/Sounds/voice_fr_amy.caf */,
+				4A19B044BFC23BBEF9F3BBD2 /* Trio/Resources/Sounds/voice_ff_bryce.caf */,
+				5B7CE079DC92F69415494B1B /* Trio/Resources/Sounds/voice_ff_amy.caf */,
+				597ADA0652A3B653A3DDA702 /* Trio/Resources/Sounds/electronic_fr_mild.caf */,
+				00B07C05CE9080EE9F42C9A2 /* Trio/Resources/Sounds/electronic_fr_medium.caf */,
+				BD2E23C1E6DA59BF57125224 /* Trio/Resources/Sounds/electronic_fr_harsh.caf */,
+				ECFF0EDB0870C3509482355A /* Trio/Resources/Sounds/electronic_ff_mild.caf */,
+				11B23F56252DC7A40D7824A0 /* Trio/Resources/Sounds/electronic_ff_medium.caf */,
+				520124A7DC905B969C224D1F /* Trio/Resources/Sounds/electronic_ff_harsh.caf */,
+				E9D7A9882EB9155686A87031 /* Trio/Resources/Sounds/acoustic_fr_mild.caf */,
+				FE11E25A8F9190FDE9B55323 /* Trio/Resources/Sounds/acoustic_fr_medium.caf */,
+				F12EA99B8CB05C1860B8792C /* Trio/Resources/Sounds/acoustic_fr_harsh.caf */,
+				93F7C2CAF45EB122C038CFA3 /* Trio/Resources/Sounds/acoustic_ff_mild.caf */,
+				4068DDDDF7E04E8E4A949E8D /* Trio/Resources/Sounds/acoustic_ff_medium.caf */,
+				BD8BBFAF7D300AC2430C526D /* Trio/Resources/Sounds/acoustic_ff_harsh.caf */,
 				CAF500000000000000000002 /* Trio/Resources/Sounds/acoustic_cr_medium.caf */,
 				CAF500000000000000000004 /* Trio/Resources/Sounds/acoustic_cr_mild.caf */,
 				CAF500000000000000000006 /* Trio/Resources/Sounds/acoustic_dcr_harsh.caf */,
@@ -3979,6 +4029,7 @@
 				CA06000000000000000010C1 /* GlucoseAlertsStoreTests.swift */,
 				BD11A000000000000000A009 /* TrioAlertCategoryTests.swift */,
 				BD11A000000000000000A008 /* GlucoseAlertTests.swift */,
+				67EE401EB31464F7F360B1F2 /* HomeActiveTherapyProfileNameTests.swift */,
 				BD11A000000000000000A007 /* GlucoseAlertConfigurationTests.swift */,
 				BD11A000000000000000A006 /* ForecastedGlucoseEvaluatorTests.swift */,
 				BD11A000000000000000A003 /* DeviceAlertsStoreTests.swift */,
@@ -6084,6 +6135,22 @@
 				8A91342A2D63D9A1007F8874 /* Localizable.xcstrings in Resources */,
 				CAF200000000000000000000 /* Trio/Resources/Sounds/alarm.caf in Resources */,
 				CAF500000000000000000001 /* Trio/Resources/Sounds/acoustic_cr_harsh.caf in Resources */,
+				1727B2BE39D8946C997EF0A3 /* Trio/Resources/Sounds/voice_fr_bryce.caf in Resources */,
+				3FC12322A52622DADC2A6C8D /* Trio/Resources/Sounds/voice_fr_amy.caf in Resources */,
+				948652E85BC5D7F345630F18 /* Trio/Resources/Sounds/voice_ff_bryce.caf in Resources */,
+				FBE1CB85C1F88AD76641D0CF /* Trio/Resources/Sounds/voice_ff_amy.caf in Resources */,
+				9E5AE9174753016F4FB89ED2 /* Trio/Resources/Sounds/electronic_fr_mild.caf in Resources */,
+				778FECFE41F8480EFE7BD851 /* Trio/Resources/Sounds/electronic_fr_medium.caf in Resources */,
+				10B7B62F7B770695F650A9CB /* Trio/Resources/Sounds/electronic_fr_harsh.caf in Resources */,
+				60FD77D97862D8173736949A /* Trio/Resources/Sounds/electronic_ff_mild.caf in Resources */,
+				5D8176A2E705A1D58B5EF015 /* Trio/Resources/Sounds/electronic_ff_medium.caf in Resources */,
+				4062197C44829FAE6891D094 /* Trio/Resources/Sounds/electronic_ff_harsh.caf in Resources */,
+				BF76C7DA9ED69FF290FE01CF /* Trio/Resources/Sounds/acoustic_fr_mild.caf in Resources */,
+				4FFE4409B5F71877FC4D1813 /* Trio/Resources/Sounds/acoustic_fr_medium.caf in Resources */,
+				3796A20AEEE3B226BE3A85F1 /* Trio/Resources/Sounds/acoustic_fr_harsh.caf in Resources */,
+				D06133FDD698FBBF8EF7BAFB /* Trio/Resources/Sounds/acoustic_ff_mild.caf in Resources */,
+				1E5D495D331D2F506CEF0B65 /* Trio/Resources/Sounds/acoustic_ff_medium.caf in Resources */,
+				7CD1822CBF966BC1328905CB /* Trio/Resources/Sounds/acoustic_ff_harsh.caf in Resources */,
 				CAF500000000000000000003 /* Trio/Resources/Sounds/acoustic_cr_medium.caf in Resources */,
 				CAF500000000000000000005 /* Trio/Resources/Sounds/acoustic_cr_mild.caf in Resources */,
 				CAF500000000000000000007 /* Trio/Resources/Sounds/acoustic_dcr_harsh.caf in Resources */,
@@ -7248,6 +7315,7 @@
 				CA06000000000000000010C2 /* GlucoseAlertsStoreTests.swift in Sources */,
 				BD11A001000000000000A009 /* TrioAlertCategoryTests.swift in Sources */,
 				BD11A001000000000000A008 /* GlucoseAlertTests.swift in Sources */,
+				91F5AAF2538F3D67AFFEC91E /* HomeActiveTherapyProfileNameTests.swift in Sources */,
 				BD11A001000000000000A007 /* GlucoseAlertConfigurationTests.swift in Sources */,
 				BD11A001000000000000A006 /* ForecastedGlucoseEvaluatorTests.swift in Sources */,
 				BD11A001000000000000A003 /* DeviceAlertsStoreTests.swift in Sources */,
