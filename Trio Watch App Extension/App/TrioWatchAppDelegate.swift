@@ -132,6 +132,8 @@ final class TrioWatchAppDelegate: NSObject, WKApplicationDelegate {
                 if UntetheredWatchManager.shared.isActive {
                     UntetheredWatchManager.shared.recheckCGM()
                 }
+                // put on the charger since the phone's last message: no "No Word From iPhone" warning
+                UntetheredWatchManager.shared.dropPhoneSilentWarningOnCharger()
                 // the reader's acquisition backstop (`WatchCGMHost`): a sensor connect still missing goes in now
                 MainActor.assumeIsolated { WatchCGMHost.shared.recheckAcquisition() }
                 // the session's own wake: one refresh is pending at a time

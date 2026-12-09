@@ -335,6 +335,27 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
                     )
                 }
 
+                // the watch reads the sensor itself while the CGM shares its configuration (G7: Read on Apple Watch),
+                // as LoopKit/Loop#2545's WatchDataManager does
+                let sharingCGM = self.fetchGlucoseManager.cgmManager as? DeviceConfigurationSharing
+                watchState.watchReadsSensor = sharingCGM?.isConfigurationSharingEnabled ?? false
+                if let cgm = sharingCGM, cgm.isConfigurationSharingEnabled {
+                    // without the export's time, so an unchanged sensor leaves the watch state unchanged
+                    let export = cgm.exportConfiguration()
+                    let configuration = SharedDeviceConfiguration(
+                        managerIdentifier: export.managerIdentifier,
+                        asOf: .distantPast,
+                        deliveredUnits: nil,
+                        state: export.state
+                    )
+                    watchState.watchSensorConfiguration = try? PropertyListSerialization.data(
+                        fromPropertyList: configuration.rawValue,
+                        format: .binary,
+                        options: 0
+                    )
+                }
+                watchState.watchNightscout = self.watchNightscoutCredentials()
+
                 guard let latestGlucose = glucoseObjects.first else {
                     return watchState
                 }
@@ -475,6 +496,7 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
                     )
                     watchState.watchReadsSensor = watchState.watchSensorConfiguration != nil
                 }
+                watchState.watchBatteryToNightscout = self.settingsManager.settings.watchBatteryToNightscout
                 watchState.glucoseRangeLow = self.lowGlucose
                 watchState.glucoseRangeHigh = self.highGlucose
                 watchState.glucoseRangeTarget = currentGlucoseTarget
@@ -657,9 +679,20 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
         }
     }
 
+    private func watchNightscoutCredentials() -> WatchNightscoutCredentials? {
+        let settings = settingsManager.settings
+        guard settings.uploadWatchReadingsToNightscout, settings.isUploadEnabled, settings.uploadGlucose,
+              let urlString = keychain.getValue(String.self, forKey: NightscoutConfig.Config.urlKey),
+              let url = URL(string: urlString), url.host != nil,
+              let secret = keychain.getValue(String.self, forKey: NightscoutConfig.Config.secretKey), !secret.isEmpty
+        else { return nil }
+        let hash = Insecure.SHA1.hash(data: Data(secret.utf8)).map { String(format: "%02hhx", $0) }.joined()
+        return WatchNightscoutCredentials(url: url, secretHash: hash)
+    }
+
     // MARK: - Send to Watch
 
-    func watchStateToDictionary(from state: WatchState) -> [String: Any] {
+    static func watchStateToDictionary(from state: WatchState) -> [String: Any] {
         var dictionary: [String: Any] = [
             WatchMessageKeys.date: state.date.timeIntervalSince1970,
             WatchMessageKeys.currentGlucose: state.currentGlucose ?? "--",
@@ -731,8 +764,6 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
                 ["mgdl": $0.mgdl, "date": $0.date.timeIntervalSince1970] as [String: Any]
             }
         }
-        dictionary[WatchMessageKeys.remoteControlSecret] = Self.remoteControlSecretForWatch(settingsManager.settings)
-
         var forecastData: [String: Any] = [
             WatchMessageKeys.forecastConeMin: state.forecastConeMin,
             WatchMessageKeys.forecastConeMax: state.forecastConeMax,
@@ -753,8 +784,10 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
         if let lastLoopDate = state.lastLoopDate {
             dictionary[WatchMessageKeys.lastLoopDate] = lastLoopDate.timeIntervalSince1970
         }
+        dictionary[WatchMessageKeys.watchBatteryToNightscout] = state.watchBatteryToNightscout
         dictionary[WatchMessageKeys.watchSensorConfiguration] = state.watchSensorConfiguration
         dictionary[WatchMessageKeys.watchReadsSensor] = state.watchReadsSensor
+        dictionary[WatchMessageKeys.watchNightscout] = state.watchNightscout?.dictionary ?? [String: String]()
         dictionary[WatchMessageKeys.glucoseRangeLow] = NSDecimalNumber(decimal: state.glucoseRangeLow).doubleValue
         dictionary[WatchMessageKeys.glucoseRangeHigh] = NSDecimalNumber(decimal: state.glucoseRangeHigh).doubleValue
         dictionary[WatchMessageKeys.glucoseRangeTarget] = NSDecimalNumber(decimal: state.glucoseRangeTarget).doubleValue
@@ -771,8 +804,6 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
         dictionary[WatchMessageKeys.strongHighWatch] = configuration.strongHighOnWatch
         dictionary[WatchMessageKeys.strongHighFromMinute] = configuration.strongHighFrom.minutesSinceMidnight
         dictionary[WatchMessageKeys.strongHighUntilMinute] = configuration.strongHighUntil.minutesSinceMidnight
-        dictionary.merge(watchG7Details()) { _, new in new }
-        dictionary[WatchMessageKeys.peripheralData] = peripheralDetails()
         return dictionary
     }
 
@@ -973,7 +1004,11 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
         var state = state
         state.date = Date()
 
-        var message: [String: Any] = watchStateToDictionary(from: state)
+        var message: [String: Any] = Self.watchStateToDictionary(from: state)
+        message[WatchMessageKeys.remoteControlSecret] = Self.remoteControlSecretForWatch(settingsManager.settings)
+        // the phone's paired devices, for the watch's own sensor and device views
+        message.merge(watchG7Details()) { _, new in new }
+        message[WatchMessageKeys.peripheralData] = peripheralDetails()
         // the target range the watch-face graph shades, as the Live Activity does
         message[Self.complicationRangeLowKey] = NSDecimalNumber(decimal: lowGlucose).doubleValue
         message[Self.complicationRangeHighKey] = NSDecimalNumber(decimal: highGlucose).doubleValue
@@ -1260,6 +1295,13 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
         }
     }
 
+    func session(_: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
+        if let battery = applicationContext[WatchMessageKeys.watchBattery] as? [String: Any] {
+            WatchBatteryStore.store(battery)
+            Task { @MainActor in await self.untethered.checkWatchBattery() }
+        }
+    }
+
     func session(_: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
         WatchAppPresence.heardFromWatch()
         if userInfo[UntetheredEnvelope.key] != nil {
@@ -1271,7 +1313,7 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
             return
         }
         if let battery = userInfo[WatchMessageKeys.watchBattery] as? [String: Any] {
-            WatchBattery.store(battery)
+            WatchBatteryStore.store(battery)
             Task { @MainActor in await self.untethered.checkWatchBattery() }
             if let readiness = userInfo[WatchMessageKeys.watchReadiness] as? [String: Any] {
                 WatchReadiness.store(readiness)

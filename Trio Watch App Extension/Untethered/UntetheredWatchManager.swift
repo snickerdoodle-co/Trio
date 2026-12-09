@@ -2081,6 +2081,13 @@ extension UntetheredWatchManager {
 
     static var batteryText: String { batteryPercent.map { "\($0) %" } ?? "–" }
 
+    /// The watch is on its charger (charging, or full and still on it).
+    static var isCharging: Bool {
+        let device = WKInterfaceDevice.current()
+        if !device.isBatteryMonitoringEnabled { device.isBatteryMonitoringEnabled = true }
+        return device.batteryState == .charging || device.batteryState == .full
+    }
+
     /// Below 20 % no session starts: on 16 November (tester) three started at 5 %, and the watch died later.
     static var batteryTooLow: String? {
         guard let battery = batteryPercent, battery < 20 else { return nil }

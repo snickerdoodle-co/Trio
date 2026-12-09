@@ -186,6 +186,8 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     /// Keeps Trio running while a start waits for the watch: suspended, its retries stopped (4 December, 15:08:08 to
     /// 15:11:21: Trio went to the background 6 s after the watch's tap and next ran to say "the watch did not answer").
     private var startWaitTask = UIBackgroundTaskIdentifier.invalid
+    private var loopWaitTask = UIBackgroundTaskIdentifier.invalid
+    private var loopWaitSince: Date?
     /// The start's prepare, sent again the moment the watch app runs.
     private var pendingPrepare: (message: UntetheredMessage, epoch: Int)?
     private var lastHandledForeignSessionAt: Date?
@@ -287,6 +289,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
                     await self?.tickWhileWaiting()
                     await self?.checkWatchSilence()
                     await self?.checkWatchBattery()
+                    self?.holdForWatchLoop()
                     self?.checkReadiness()
                 }
             }
@@ -584,9 +587,15 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         )
         let content = UNMutableNotificationContent()
         content.title = String(localized: "No Word From the Watch")
-        content.body = String(
-            localized: "The watch has the pump, but the iPhone hasn't heard from it for \(minutes) minutes, though both are near the sensor. Open Trio on the watch and check that it loops. If it doesn't open, take the pump back on the iPhone."
-        )
+        if let low = watchBatteryRanLow {
+            content.body = String(
+                localized: "The watch has the pump, but the iPhone hasn't heard from it for \(minutes) minutes, and its battery was at \(low) % when it last reported: it has probably run out. Take the pump back on the iPhone."
+            )
+        } else {
+            content.body = String(
+                localized: "The watch has the pump, but the iPhone hasn't heard from it for \(minutes) minutes, though both are near the sensor. Open Trio on the watch and check that it loops. If it doesn't open, take the pump back on the iPhone."
+            )
+        }
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         UNUserNotificationCenter.current().add(
@@ -614,7 +623,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     @MainActor func checkWatchBattery() async {
         guard state.session.phase == .active, !UntetheredGate.isLocked,
               watchBatteryHandBackFor != state.session.epoch,
-              let battery = WatchBattery.latest, !battery.isCharging, battery.battery <= Self.watchBatteryHandBackAt,
+              let battery = WatchBatteryStore.latest, !battery.isCharging, battery.battery <= Self.watchBatteryHandBackAt,
               let own = PhoneOwnGlucose.newest, Date().timeIntervalSince(own) < Self.phoneNearWithin
         else { return }
         watchBatteryHandBackFor = state.session.epoch
@@ -633,8 +642,39 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         await end()
     }
 
+    /// A watch that went quiet after a low battery report most likely ran out: then the notices say so and ask for
+    /// the take-back, instead of blaming the connection (7 December, third tester: "the connection seems down, restart
+    /// the iPhone" after 64 min, when the watch had reported 10 % and gone dark). The report must be from this session
+    /// and not from the charger.
+    static let watchBatteryLikelyEmptyAt = 15
+    private var watchBatteryRanLow: Int? {
+        guard let report = WatchBatteryStore.lastReport, !report.isCharging,
+              report.battery <= Self.watchBatteryLikelyEmptyAt,
+              report.timestamp >= (watchInChargeSince ?? .distantFuture)
+        else { return nil }
+        return report.battery
+    }
+
     /// The second notice of a long silence (`watchLinkDownAfter`): says what is most likely down and what fixed it.
     @MainActor private func notifyWatchLinkDown(minutes: Int) {
+        if let low = watchBatteryRanLow {
+            warning(
+                .watch,
+                "Untethered: nothing from the watch for \(minutes) min after its battery report of \(low) %: it has probably run out; take-back suggested"
+            )
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "Watch Battery Probably Empty")
+            content.body = String(
+                localized: "The iPhone hasn't heard from the watch for \(minutes) minutes, and the watch's battery was at \(low) % when it last reported. It has probably run out and stopped looping. Take the pump back on the iPhone, then charge the watch."
+            )
+            content.sound = .default
+            content.interruptionLevel = .timeSensitive
+            UNUserNotificationCenter.current().add(
+                UNNotificationRequest(identifier: Self.watchLinkDownID, content: content, trigger: nil),
+                withCompletionHandler: nil
+            )
+            return
+        }
         warning(
             .watch,
             "Untethered: nothing from the watch for \(minutes) min with both near the sensor: the connection between iPhone and watch seems down; restarting the iPhone suggested"
@@ -1130,6 +1170,13 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         switch envelope.message {
         case let .records(records):
             let stored = await self.ingestInOrder(records, epoch: envelope.epoch)
+            // how late the watch's loops arrive: the Live Activity and the screens show them only from then
+            let newestLoop = records.filter { if case .determination = $0.kind { return true } else { return false } }
+                .map(\.date).max()
+            if let newestLoop {
+                debug(.watch, "Untethered: \(records.count) record(s) in, the newest loop \(Int(Date().timeIntervalSince(newestLoop))) s old")
+                self.endLoopWait(timedOut: false)
+            }
             // acknowledged as soon as stored, so the watch's backlog stays small while it loops
             if let replyHandler,
                let payload = try? UntetheredEnvelope(epoch: envelope.epoch, message: .recordsStored(stored)).payload()
@@ -1400,6 +1447,39 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             clearHandbackAsked()
         }
         Task { await scheduleLinkedOverrideCheck() }
+    }
+
+    /// In watch mode the watch loops on the same reading seconds after the phone got it, and its loop comes queued:
+    /// delivered only while Trio runs (as the ownership answer, 9 November). The phone went back to sleep first and
+    /// took the loop at its next reading, 5 minutes late, so the Live Activity and Trio's screens showed the loop
+    /// before (9 December, first tester: the Live Activity "often outdated"). After each of the phone's own readings
+    /// Trio keeps running up to 30 s, until the watch's records come in.
+    static let watchLoopWait: TimeInterval = 30
+
+    @MainActor private func holdForWatchLoop() {
+        guard state.session.phase == .active, loopWaitTask == .invalid,
+              let own = PhoneOwnGlucose.newest, Date().timeIntervalSince(own) < 60
+        else { return }
+        let task = UIApplication.shared.beginBackgroundTask(withName: "Untethered watch loop") { [weak self] in
+            self?.endLoopWait(timedOut: true)
+        }
+        guard task != .invalid else { return }
+        loopWaitTask = task
+        loopWaitSince = Date()
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.watchLoopWait) { [weak self] in
+            guard let self, self.loopWaitTask == task else { return }
+            self.endLoopWait(timedOut: true)
+        }
+    }
+
+    @MainActor private func endLoopWait(timedOut: Bool) {
+        guard loopWaitTask != .invalid else { return }
+        if timedOut, let since = loopWaitSince {
+            debug(.watch, "Untethered: no loop from the watch within \(Int(Date().timeIntervalSince(since))) s of the reading")
+        }
+        UIApplication.shared.endBackgroundTask(loopWaitTask)
+        loopWaitTask = .invalid
+        loopWaitSince = nil
     }
 
     @MainActor private func endStartWait() {

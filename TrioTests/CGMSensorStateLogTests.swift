@@ -1,4 +1,4 @@
-import CGMBLEKit
+import G6SensorCore
 import Foundation
 import G7SensorKit
 import Testing

@@ -7,8 +7,8 @@ import Security
 ///
 /// The address and the API secret's SHA-1 come from the phone with the watch state and are kept in the watch's
 /// keychain; the secret itself never reaches the watch. Neither appears in the log.
-actor WatchNightscoutUploader {
-    static let shared = WatchNightscoutUploader()
+actor UntetheredNightscoutUploader {
+    static let shared = UntetheredNightscoutUploader()
 
     struct Outcome {
         var entries = 0
@@ -21,7 +21,9 @@ actor WatchNightscoutUploader {
     static let timeout: TimeInterval = 12
 
     private static let keychainService = "org.nightscout.trio.watch.nightscout"
-    private static let keychainAccount = "credentials"
+    /// Its own item: the watch's readings upload (`WatchNightscoutUploader`, from dev) keeps its credentials under
+    /// "credentials" in the same service, in another format.
+    private static let keychainAccount = "untethered-credentials"
     private static let lastEntryKey = "WatchNightscoutUploader.lastEntry"
     /// Fingerprint and time of each treatment uploaded, kept a day: one goes up again only when it changed.
     private static let uploadedTreatmentsKey = "WatchNightscoutUploader.treatments"
@@ -30,8 +32,8 @@ actor WatchNightscoutUploader {
 
     private let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = WatchNightscoutUploader.timeout
-        configuration.timeoutIntervalForResource = WatchNightscoutUploader.timeout
+        configuration.timeoutIntervalForRequest = UntetheredNightscoutUploader.timeout
+        configuration.timeoutIntervalForResource = UntetheredNightscoutUploader.timeout
         configuration.waitsForConnectivity = false
         configuration.allowsCellularAccess = true
         configuration.allowsExpensiveNetworkAccess = true

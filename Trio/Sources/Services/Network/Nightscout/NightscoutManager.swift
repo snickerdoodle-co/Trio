@@ -751,7 +751,7 @@ final class BaseNightscoutManager: NightscoutManager, Injectable {
             uploader: uploader,
             // the loop's own time: a backlog uploaded newest first still leaves Nightscout on the newest loop
             created_at: fetchedEnactedDetermination?.timestamp ?? modifiedSuggestedDetermination?.deliverAt,
-            watchBattery: WatchBattery.latest
+            watchBattery: settingsManager.settings.watchBatteryToNightscout ? WatchBatteryStore.latest : nil
         )
 
         do {
@@ -1067,12 +1067,14 @@ final class BaseNightscoutManager: NightscoutManager, Injectable {
         }
     }
 
-    /// While the watch uploads to Nightscout in watch mode (Upload to Nightscout From the Watch), the readings
-    /// Nightscout doesn't have yet: the watch uploads its readings while the iPhone is away, and the iPhone's own
-    /// backfill from the sensor when it is back can come before the session's records, with timestamps a few seconds
-    /// apart; Nightscout would keep both. Without that setting, all of them, without asking Nightscout.
+    /// While the watch uploads to Nightscout (watch mode's Upload to Nightscout From the Watch, or the watch's own
+    /// readings with Upload Watch Readings), the readings Nightscout doesn't have yet: the watch's copy of a reading
+    /// can reach Nightscout before the iPhone's, with timestamps a few seconds apart; Nightscout would keep both.
+    /// Without either setting, all of them, without asking Nightscout.
     private func readingsNightscoutLacks(_ glucose: [BloodGlucose], nightscout: NightscoutAPI) async throws -> [BloodGlucose] {
-        guard settingsManager.settings.nightscoutUploadWatch, let oldest = glucose.map(\.dateString).min() else { return glucose }
+        guard settingsManager.settings.nightscoutUploadWatch || settingsManager.settings.uploadWatchReadingsToNightscout,
+              let oldest = glucose.map(\.dateString).min()
+        else { return glucose }
         let existing = try await nightscout.fetchLastGlucose(sinceDate: oldest.addingTimeInterval(-Self.sameReading))
             .map(\.dateString)
         return Self.readings(glucose, notIn: existing)
