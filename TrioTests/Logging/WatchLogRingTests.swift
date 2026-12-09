@@ -115,6 +115,24 @@ import Testing
         #expect(third.entries(after: 0).map(\.seq) == [6])
     }
 
+    @Test("A relaunch reads only the newest segment and keeps seqs, counts and caps right") func relaunchScan() throws {
+        let fixture = Fixture()
+        let limits = WatchLogRing.Limits(maxEntries: 12, segmentEntries: 4)
+        fixture.ring(limits).append(Self.drafts(10))
+
+        let ring = fixture.ring(limits)
+        #expect(ring.count == 10)
+        #expect(ring.lastSeq == 10)
+        #expect(ring.entries(after: 5).map(\.seq) == [6, 7, 8, 9, 10])
+
+        ring.append(Self.drafts(5, message: "relaunch"))
+        ring.prune()
+        let seqs = ring.entries(after: 0).map(\.seq)
+        #expect(ring.count <= 12)
+        #expect(seqs == Array(try #require(seqs.first) ... 15))
+        #expect(ring.entries(after: 0).last?.message == "relaunch 4")
+    }
+
     @Test("An ack moves the unsent window and persists, clamped to what exists") func unsentWindowAfterAck() {
         let fixture = Fixture()
         let ring = fixture.ring()

@@ -62,7 +62,17 @@ extension WatchState {
         if UntetheredWatchManager.shared.isActive {
             // the watch doses itself and answers when the pod has; no phone to wait for
             showCommsAnimation = true
-            UntetheredWatchManager.shared.bolus(amount) { success, message in
+            UntetheredWatchManager.shared.bolus(
+                amount,
+                confirming: pendingOverride,
+                needsConfirmation: { question in
+                    DispatchQueue.main.async {
+                        // the crown asks again, as for the phone's answer `.bolusNeedsOverride`
+                        self.showCommsAnimation = false
+                        self.pendingBolusOverride = question
+                    }
+                }
+            ) { success, message in
                 DispatchQueue.main.async {
                     if success, minutes > 0 { UntetheredWatchManager.shared.remindToEat(after: minutes, bolus: amount) }
                     self.handleAcknowledgment(success: success, message: message)

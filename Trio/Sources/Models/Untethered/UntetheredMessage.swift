@@ -60,18 +60,23 @@ struct UntetheredRemoteAdjustment: Codable, Equatable {
         case cancelOverride
         /// A custom target in mg/dL for its minutes, as the phone's remote control sets one.
         case startTempTarget(targetMgdl: Decimal, minutes: Decimal)
+        /// A temp target preset by name, from the iPhone's own screens: the watch runs it as the preset, shown as such.
+        case startTempTargetPreset(name: String)
         case cancelTempTarget
     }
 
     let id: UUID
     let sentAt: Date
     let action: Action
+    /// Set for a command from the iPhone's own screens (`UntetheredRemoteTreatment.phoneWindow`); nil: `window`.
+    var validFor: TimeInterval? = nil
 
     var summary: String {
         switch action {
         case let .startOverride(name): return "start override \(name)"
         case .cancelOverride: return "cancel override"
         case let .startTempTarget(target, minutes): return "temp target \(target) mg/dL for \(minutes) min"
+        case let .startTempTargetPreset(name): return "temp target preset \(name)"
         case .cancelTempTarget: return "cancel temp target"
         }
     }
@@ -102,9 +107,16 @@ struct UntetheredRemoteTreatment: Codable, Equatable {
     let protein: Decimal?
     /// A meal's own time, when it was given one.
     let carbsDate: Date?
+    /// The meal's note from the iPhone's own screens; nil for a remote meal, noted as one.
+    var note: String? = nil
+    /// Set for a command from the iPhone's own screens (`phoneWindow`); nil: `window`.
+    var validFor: TimeInterval? = nil
 
     /// As the phone's remote control (`TrioRemoteControl.timeWindow`).
     static let window: TimeInterval = 600
+    /// A command from the iPhone's own screens is refused after 2 minutes: the user is waiting for it right then, and a
+    /// bolus must not arrive later by surprise.
+    static let phoneWindow: TimeInterval = 120
 
     /// The same for the copy the phone passes on and the copy sent straight to the watch, so the watch acts on one.
     static func id(sentAt: TimeInterval, commandType: String, bolus: Decimal?, carbs: Int?, fat: Int?, protein: Int?) -> UUID {

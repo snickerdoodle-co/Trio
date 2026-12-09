@@ -159,6 +159,27 @@ extension UntetheredWatchData {
 
 final class UntetheredStore {
     private let url: URL
+    /// c290: the history on its way to the phone, in a file of its own. A 20-hour silence (5 December) left over
+    /// 1000 records waiting, and the one file holding them and everything else was rewritten at every change, many
+    /// times per loop: 4.3 GB written in 10 hours (watchOS's disk-writes report). Now each part is written only when
+    /// it changed, the history at once as before, so nothing waits in memory.
+    private let syncURL: URL
+    private struct SyncPart: Codable, Equatable {
+        var pending: [Int: [String: UntetheredRecord]]
+        var entries: [Int: [String: UntetheredSyncEntry]]
+        var unsent: Set<UUID>
+    }
+
+    /// What each file holds as last written or read; a change that leaves a part as it is writes nothing for it.
+    private var writtenMain: Data?
+    private var writtenSync: SyncPart?
+    private static let encoder: JSONEncoder = {
+        let encoder = JSONEncoder()
+        // the same state encodes to the same bytes, so an unchanged part is seen as such
+        encoder.outputFormatting = .sortedKeys
+        return encoder
+    }()
+
     private(set) var data: UntetheredWatchData
     /// The saved state is there but can't be read yet, as before the first unlock after a restart (its file is
     /// protected until then). Nothing is saved over it meanwhile: an idle state written then would wipe out a running
@@ -169,6 +190,7 @@ final class UntetheredStore {
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         url = directory.appendingPathComponent(fileName)
+        syncURL = url.deletingPathExtension().appendingPathExtension("sync.json")
         data = UntetheredWatchData()
         _ = load()
     }
@@ -192,6 +214,20 @@ final class UntetheredStore {
         isLocked = false
         do {
             data = try JSONDecoder().decode(UntetheredWatchData.self, from: saved)
+            // the history's own file, once there is one; before, it was part of the one file
+            if let syncData = try? Data(contentsOf: syncURL) {
+                do {
+                    let sync = try JSONDecoder().decode(SyncPart.self, from: syncData)
+                    data.pending = sync.pending
+                    data.entries = sync.entries
+                    data.unsent = sync.unsent
+                    writtenSync = sync
+                } catch {
+                    try? FileManager.default.removeItem(at: syncURL.appendingPathExtension("unreadable"))
+                    try? FileManager.default.moveItem(at: syncURL, to: syncURL.appendingPathExtension("unreadable"))
+                    Task { await WatchLogger.shared.log("⌚️ Untethered: saved history unreadable, kept aside: \(error)", force: true) }
+                }
+            }
         } catch {
             // kept aside rather than overwritten by the next save, so nothing is lost silently
             try? FileManager.default.removeItem(at: url.appendingPathExtension("unreadable"))
@@ -216,7 +252,21 @@ final class UntetheredStore {
         // locked: the change stays in memory only; the saved state, once read, is what counts
         guard !isLocked else { return result }
         do {
-            try JSONEncoder().encode(data).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            let sync = SyncPart(pending: data.pending, entries: data.entries, unsent: data.unsent)
+            if sync != writtenSync {
+                try Self.encoder.encode(sync)
+                    .write(to: syncURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                writtenSync = sync
+            }
+            var main = data
+            main.pending = [:]
+            main.entries = [:]
+            main.unsent = []
+            let mainData = try Self.encoder.encode(main)
+            if mainData != writtenMain {
+                try mainData.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                writtenMain = mainData
+            }
             lastWriteFailed = false
         } catch {
             lastWriteFailed = true

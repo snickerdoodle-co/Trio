@@ -1175,7 +1175,11 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
                 .map(\.date).max()
             if let newestLoop {
                 debug(.watch, "Untethered: \(records.count) record(s) in, the newest loop \(Int(Date().timeIntervalSince(newestLoop))) s old")
-                self.endLoopWait(timedOut: false)
+                // the waiting is for the loop on this reading: an earlier one, queued since the last wake, often comes
+                // first (9 December: the wait ended on it and Trio slept before this reading's loop arrived)
+                if let since = self.loopWaitSince, newestLoop >= since.addingTimeInterval(-Self.ownReadingLeadsLoop) {
+                    self.endLoopWait(timedOut: false)
+                }
             }
             // acknowledged as soon as stored, so the watch's backlog stays small while it loops
             if let replyHandler,
@@ -1455,6 +1459,8 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     /// before (9 December, first tester: the Live Activity "often outdated"). After each of the phone's own readings
     /// Trio keeps running up to 30 s, until the watch's records come in.
     static let watchLoopWait: TimeInterval = 30
+    /// The watch loops on the reading the phone got: its loop is at most this much older than the phone's wake for it.
+    static let ownReadingLeadsLoop: TimeInterval = 60
 
     @MainActor private func holdForWatchLoop() {
         guard state.session.phase == .active, loopWaitTask == .invalid,
@@ -1624,7 +1630,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         )
     }
 
-    private func send(_ message: UntetheredMessage, epoch: Int) {
+    private func send(_ message: UntetheredMessage, epoch: Int, wakingWatch: Bool = false) {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated,
               let payload = try? UntetheredEnvelope(epoch: epoch, message: message).payload()
         else { return }
@@ -1639,6 +1645,15 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
              .statusQuery:
             // queued as well: the watch must hear it whenever it comes back
             session.transferUserInfo(payload)
+            // a command from the iPhone's own screens: the user waits for it, and a complication transfer wakes the
+            // sleeping watch app at once, as for the ownership question below
+            if wakingWatch, session.isComplicationEnabled, session.remainingComplicationUserInfoTransfers > 0 {
+                session.transferCurrentComplicationUserInfo(payload)
+                debug(
+                    .watch,
+                    "Untethered: command from the iPhone's screens also sent as a complication transfer (\(session.remainingComplicationUserInfoTransfers) left today)"
+                )
+            }
             // The ownership question after a foreign pod session: the phone doesn't dose until it has the answer, and
             // a queued message waits for the watch's next wake (2 November, 19:49 to 19:53: the watch had only looked
             // at the pod, and the phone's SMB waited 4.5 minutes). With Trio on the watch face, a complication
@@ -1722,6 +1737,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         _ message: UntetheredMessage,
         id: UUID,
         summary: String,
+        wakingWatch: Bool = false,
         late: @escaping (RemoteTreatmentAnswer) -> Void
     ) async -> RemoteTreatmentAnswer {
         guard state.session.phase == .active else {
@@ -1741,7 +1757,70 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         }
         return await withCheckedContinuation { continuation in
             remoteTreatmentWaits[id] = continuation
-            send(message, epoch: epoch)
+            send(message, epoch: epoch, wakingWatch: wakingWatch)
+        }
+    }
+
+    // MARK: - Commands from the iPhone's own screens
+
+    /// While the watch has the pump, a bolus, a meal, or an override or temp target entered on the iPhone's own
+    /// screens goes to the watch as a remote command does (Deniz Cengiz's question, 1 December): the watch checks it
+    /// with its own insulin on board and history, which the iPhone's lag behind (on the night of 30 November the
+    /// watch's records reached the iPhone hours late), and carries it out or refuses it. So one device still doses.
+    /// Queued and with a complication transfer that wakes the sleeping watch app at once (the iPhone sees the watch
+    /// app as reachable only while it is open); the watch refuses it once it is 2 minutes old, so nothing arrives
+    /// later by surprise.
+    @MainActor func sendFromPhone(_ treatment: UntetheredRemoteTreatment) async -> RemoteTreatmentAnswer {
+        await forwardRemote(
+            .remoteTreatment(treatment),
+            id: treatment.id,
+            summary: "from the iPhone's screens: " + treatment.summary,
+            wakingWatch: true,
+            late: Self.notifyLateWatchAnswer
+        )
+    }
+
+    @MainActor func sendFromPhone(_ adjustment: UntetheredRemoteAdjustment) async -> RemoteTreatmentAnswer {
+        await forwardRemote(
+            .remoteAdjustment(adjustment),
+            id: adjustment.id,
+            summary: "from the iPhone's screens: " + adjustment.summary,
+            wakingWatch: true,
+            late: Self.notifyLateWatchAnswer
+        )
+    }
+
+    /// The watch answered after the screen stopped waiting.
+    private static func notifyLateWatchAnswer(_ answer: RemoteTreatmentAnswer) {
+        let body: String
+        switch answer {
+        case let .delivered(message): body = message
+        case let .refused(message): body = message
+        case .noAnswer: return
+        }
+        guard !body.isEmpty else { return }
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Apple Watch")
+        content.body = body
+        content.sound = .default
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: "untethered.phoneCommand." + UUID().uuidString, content: content, trigger: nil),
+            withCompletionHandler: nil
+        )
+    }
+
+    /// What the screens say for the watch's answer: a title and a message.
+    static func describe(_ answer: RemoteTreatmentAnswer) -> (title: String, message: String) {
+        switch answer {
+        case let .delivered(message):
+            return (String(localized: "Sent to the Apple Watch"), message)
+        case let .refused(message):
+            return (String(localized: "Refused by the Apple Watch"), message)
+        case .noAnswer:
+            return (
+                String(localized: "No Answer Yet"),
+                String(localized: "The Apple Watch hasn't answered yet. It may still carry this out within 2 minutes of sending: check the watch before trying again.")
+            )
         }
     }
 
@@ -2234,13 +2313,14 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         do {
             // an earlier verdict's booking is replaced, never counted as a record
             await removeGap(epoch: point.epoch)
-            let expected = UntetheredAudit.expectedDelivery(
+            let parts = UntetheredAudit.expectedDeliveryParts(
                 from: point.start,
                 to: point.end,
                 history: try await pumpHistoryStorage.getPumpHistory(),
                 basalProfile: storage.retrieve(OpenAPS.Settings.basalProfile, as: [BasalProfileEntry].self) ?? [],
                 bolusDeliveryRate: (apsManager.pumpManager as? PumpDeliveryOdometer)?.bolusDeliveryRate ?? 0
             )
+            let expected = parts.total
             // to the hundredth: the records' sum came out as 0.000050868113835652676 U after a look at the pod
             let rounded = { (value: Decimal) in value.formatted(.number.precision(.fractionLength(0 ... 2))) }
             // Records that already explain all the pod delivered can't lack insulin: no wait for the watch's
@@ -2253,6 +2333,11 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             debug(
                 .watch,
                 "Untethered: audit\(notes.isEmpty ? "" : " (\(notes.joined(separator: ", ")))") — pump \(rounded(point.delivered)) U, records \(rounded(expected)) U"
+            )
+            // where a difference comes from (9 December, first tester: records 0.42 U over the pod after 25 h)
+            debug(
+                .watch,
+                "Untethered: audit records — boluses \(rounded(parts.boluses)) U, temps as reported \(rounded(parts.reportedTemps)) U, temps by rate × time \(rounded(parts.unreportedTemps)) U (\(parts.unreportedCount)), scheduled basal \(rounded(parts.scheduledBasal)) U"
             )
             let verdict = UntetheredAudit.verdict(delivered: point.delivered, expected: expected)
             // insulin no record explains counts at once, whatever the history still lacks: dosing must not go over it

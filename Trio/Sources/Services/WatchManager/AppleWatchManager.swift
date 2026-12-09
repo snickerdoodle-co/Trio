@@ -612,19 +612,29 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
     }
 
     /// Carb entries (without fat and protein equivalents) and boluses of the last 24 hours, for the watch chart.
-    private func chartTreatments() async -> (carbs: [TimeInterval], boluses: [[String: Any]], iobCob: [[String: Double]]) {
+    private func chartTreatments() async
+        -> (carbs: [TimeInterval], carbAmounts: [Double], boluses: [[String: Any]], iobCob: [[String: Double]])
+    {
         let context = CoreDataStack.shared.newTaskContext()
         context.name = "watchChartTreatments"
         let since = Date.oneDayAgo
         return await context.perform {
             let carbRequest = NSFetchRequest<CarbEntryStored>(entityName: "CarbEntryStored")
             carbRequest.predicate = NSPredicate.carbsForChart(since: since)
-            let carbs = ((try? context.fetch(carbRequest)) ?? []).compactMap { $0.date?.timeIntervalSince1970 }
+            let carbEntries = ((try? context.fetch(carbRequest)) ?? []).compactMap { entry in
+                entry.date.map { ($0.timeIntervalSince1970, entry.carbs) }
+            }
+            let carbs = carbEntries.map(\.0)
+            let carbAmounts = carbEntries.map(\.1)
             let bolusRequest = NSFetchRequest<PumpEventStored>(entityName: "PumpEventStored")
             bolusRequest.predicate = NSPredicate(format: "timestamp >= %@ AND bolus != nil", since as NSDate)
             let boluses: [[String: Any]] = ((try? context.fetch(bolusRequest)) ?? []).compactMap { event in
                 guard let date = event.timestamp, let bolus = event.bolus else { return nil }
-                return ["date": date.timeIntervalSince1970, "smb": bolus.isSMB]
+                return [
+                    "date": date.timeIntervalSince1970,
+                    "smb": bolus.isSMB,
+                    "amount": bolus.amount?.doubleValue ?? 0
+                ]
             }
             // the loops' IOB and COB, as the phone's chart shows them under its scrub line
             let determinationRequest = NSFetchRequest<OrefDetermination>(entityName: "OrefDetermination")
@@ -637,7 +647,7 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
                     "cob": Double(determination.cob)
                 ]
             }
-            return (carbs, boluses, iobCob)
+            return (carbs, carbAmounts, boluses, iobCob)
         }
     }
 
@@ -1031,6 +1041,7 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
         // carbs and boluses as markers on the watch chart: times only, the values would crowd a watch screen
         let treatments = await chartTreatments()
         message[WatchMessageKeys.chartCarbs] = treatments.carbs
+        message[WatchMessageKeys.chartCarbAmounts] = treatments.carbAmounts
         message[WatchMessageKeys.chartBoluses] = treatments.boluses
         message[WatchMessageKeys.chartIobCob] = treatments.iobCob
 

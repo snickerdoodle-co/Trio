@@ -4,10 +4,51 @@ import Foundation
 import SwiftUI
 
 extension Adjustments.StateModel {
+    // MARK: - The watch has the pump
+
+    /// Starts and stops go to the watch (`UntetheredPhoneManager.sendFromPhone`), which runs them on its own loop.
+    var watchWithPump: UntetheredPhoneManager? {
+        guard let manager = TrioApp.resolver.resolve(UntetheredPhoneManager.self), manager.isWatchInCharge else { return nil }
+        return manager
+    }
+
+    @MainActor func sendAdjustmentToWatch(_ action: UntetheredRemoteAdjustment.Action, _ watch: UntetheredPhoneManager) async {
+        // one at a time: on 1 December at 17:12 one override preset went four times within 2 s (taps while the first
+        // waited for its answer) and the watch started it four times; harmless for an override, but not to repeat
+        guard !isSendingToWatch else {
+            info(.treatments, "Watch mode: \(action) not sent, the last command still waits for the watch's answer")
+            return
+        }
+        isSendingToWatch = true
+        defer { isSendingToWatch = false }
+        let adjustment = UntetheredRemoteAdjustment(
+            id: UUID(),
+            sentAt: Date(),
+            action: action,
+            validFor: UntetheredRemoteTreatment.phoneWindow
+        )
+        info(.treatments, "Watch mode: \(adjustment.summary) sent to the Apple Watch from the adjustments screen")
+        let shown = UntetheredPhoneManager.describe(await watch.sendFromPhone(adjustment))
+        watchAnswerTitle = shown.title
+        watchAnswerMessage = shown.message
+        showWatchAnswerAlert = true
+    }
+
+    @MainActor func refuseOnWatch(_ message: String) {
+        watchAnswerTitle = String(localized: "Not Sent")
+        watchAnswerMessage = message
+        showWatchAnswerAlert = true
+    }
+
     // MARK: - Enact Overrides
 
     /// Enacts an Override Preset by enabling it and disabling others.
     @MainActor func enactOverridePreset(withID id: NSManagedObjectID) async {
+        if let watch = watchWithPump {
+            // the watch starts a preset by its name, as a remote command does
+            guard let name = (try? viewContext.existingObject(with: id) as? OverrideStored)?.name, !name.isEmpty else { return }
+            return await sendAdjustmentToWatch(.startOverride(name: name), watch)
+        }
         do {
             guard let overrideToEnact = try viewContext.existingObject(with: id) as? OverrideStored else { return }
             /// Wait for currently active override to be disabled before storing the new one
@@ -36,6 +77,10 @@ extension Adjustments.StateModel {
         except overrideID: NSManagedObjectID? = nil,
         createOverrideRunEntry: Bool
     ) async {
+        // Stop: the watch ends its override too (the iPhone's own, if any, stops below as before)
+        if overrideID == nil, let watch = watchWithPump {
+            await sendAdjustmentToWatch(.cancelOverride, watch)
+        }
         do {
             // Get ALL NSManagedObject IDs of ALL active Override to cancel every single Override
             let ids = try await overrideStorage.loadLatestOverrideConfigurations(fetchLimit: 0)
@@ -84,6 +129,10 @@ extension Adjustments.StateModel {
 
     /// Saves a custom Override and activates it.
     func saveCustomOverride() async {
+        if watchWithPump != nil {
+            await refuseOnWatch(String(localized: "The Apple Watch has the pump and starts only saved override presets. Start a preset, or take the pump back first."))
+            return
+        }
         do {
             let override = Override(
                 name: overrideName,

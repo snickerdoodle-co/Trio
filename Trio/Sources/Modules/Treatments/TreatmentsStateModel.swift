@@ -148,6 +148,17 @@ extension Treatments {
         var showDeterminationFailureAlert = false
         var determinationFailureMessage = ""
 
+        /// The watch's answer to a bolus or meal sent to it from here (`sendTreatmentToWatch`).
+        var showWatchAnswerAlert = false
+        var watchAnswerTitle = ""
+        var watchAnswerMessage = ""
+
+        /// The watch has the pump: a bolus or meal from here goes to it (`UntetheredPhoneManager.sendFromPhone`).
+        var watchWithPump: UntetheredPhoneManager? {
+            guard let manager = TrioApp.resolver.resolve(UntetheredPhoneManager.self), manager.isWatchInCharge else { return nil }
+            return manager
+        }
+
         // MARK: - NSFetchedResultsControllers
 
         //
@@ -517,6 +528,11 @@ extension Treatments {
 
                 let leadTime = TimeInterval(Double(mealTimeReminderMinutes) * 60)
 
+                if let watch = watchWithPump {
+                    await sendTreatmentToWatch(watch, reminderArmed: reminderArmed, leadTime: leadTime)
+                    return
+                }
+
                 if isCarbsPresent || isFatPresent || isProteinPresent {
                     await saveMeal(reminderArmed: reminderArmed)
                 }
@@ -562,6 +578,65 @@ extension Treatments {
                     return hideModal()
                 }
             }
+        }
+
+        // MARK: - The watch has the pump
+
+        /// The meal and the bolus go to the watch as one command; the watch logs the meal, checks the bolus with its own
+        /// insulin on board and gives it, or refuses. The amount is the one entered here: the recommendation above it
+        /// comes from the iPhone's insulin on board, which may lag the watch's.
+        private func sendTreatmentToWatch(_ watch: UntetheredPhoneManager, reminderArmed: Bool, leadTime: TimeInterval) async {
+            func show(_ title: String, _ message: String) async {
+                await MainActor.run {
+                    self.isAwaitingDeterminationResult = false
+                    self.watchAnswerTitle = title
+                    self.watchAnswerMessage = message
+                    self.showWatchAnswerAlert = true
+                }
+            }
+            if externalInsulin, amount > 0 {
+                return await show(
+                    String(localized: "Not Sent"),
+                    String(localized: "External insulin can't be logged on the iPhone while the Apple Watch has the pump. Log it after taking the pump back.")
+                )
+            }
+            let units: Decimal? = amount > 0 ? min(amount, maxBolus) : nil
+            let hasMeal = carbs > 0 || fat > 0 || protein > 0
+            guard units != nil || hasMeal else {
+                hideModal()
+                return
+            }
+            if units != nil {
+                do {
+                    guard try await unlockmanager.unlock() else { return }
+                } catch {
+                    warning(.bolus, "Authentication for bolus failed", error: error)
+                    await MainActor.run {
+                        self.showDeterminationFailureAlert = true
+                        self.determinationFailureMessage = parseAuthenticationError(from: error)
+                    }
+                    return
+                }
+            }
+            await MainActor.run { self.isAwaitingDeterminationResult = true }
+            let treatment = UntetheredRemoteTreatment(
+                id: UUID(),
+                sentAt: Date(),
+                bolus: units,
+                carbs: hasMeal ? min(carbs, maxCarbs) : nil,
+                fat: hasMeal ? min(fat, maxFat) : nil,
+                protein: hasMeal ? min(protein, maxProtein) : nil,
+                carbsDate: hasMeal ? date : nil,
+                note: hasMeal ? noteWithMealTimeReminder(reminderArmed: reminderArmed) : nil,
+                validFor: UntetheredRemoteTreatment.phoneWindow
+            )
+            info(.bolus, "Watch mode: \(treatment.summary) sent to the Apple Watch from the treatments screen")
+            let answer = await watch.sendFromPhone(treatment)
+            if case .delivered = answer, reminderArmed {
+                await mealTimeReminderService.scheduleEatReminder(after: leadTime, carbs: carbs, bolusAmount: units ?? 0)
+            }
+            let shown = UntetheredPhoneManager.describe(answer)
+            await show(shown.title, shown.message)
         }
 
         // MARK: - Insulin

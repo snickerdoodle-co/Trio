@@ -15,9 +15,26 @@ struct WatchTreatmentMarker: Identifiable {
     let id: String
     let date: Date
     let kind: Kind
+    /// Units or grams; nil from a phone build that sends times only.
+    var amount: Double? = nil
+
+    /// The phone's chart grows its markers with the amount; here at about two thirds, capped so a large dose doesn't
+    /// cover the readings. One size per kind without an amount. After dnzxy's watch mode (2 December).
+    var size: CGFloat {
+        switch kind {
+        case .bolus,
+             .smb:
+            guard let amount else { return kind == .smb ? 6 : 9 }
+            return min(4 + 1.2 * amount, 14)
+        case .carbs:
+            guard let amount else { return 7 }
+            return min(4 + 0.2 * amount, 14)
+        }
+    }
 }
 
-/// As on the phone's main chart: a blue triangle above the reading for insulin, an orange dot below it for carbs.
+/// As on the phone's main chart: a blue triangle above the reading for insulin, an orange dot below it for carbs,
+/// sized by the amount.
 struct TreatmentMarks: ChartContent {
     let markers: [WatchTreatmentMarker]
     let glucose: [(date: Date, glucose: Double, color: Color)]
@@ -36,11 +53,13 @@ struct TreatmentMarks: ChartContent {
                     case .bolus,
                          .smb:
                         Image(systemName: "arrowtriangle.down.fill")
-                            .font(.system(size: placed.marker.kind == .smb ? 6 : 9))
+                            .font(.system(size: placed.marker.size))
                             .foregroundStyle(Color.insulin)
-                            .offset(y: -8)
+                            .offset(y: -(placed.marker.size / 2 + 4))
                     case .carbs:
-                        Circle().fill(Color.orange).frame(width: 7, height: 7).offset(y: 8)
+                        Circle().fill(Color.orange)
+                            .frame(width: placed.marker.size, height: placed.marker.size)
+                            .offset(y: placed.marker.size / 2 + 4)
                     }
                 }
         }
@@ -92,6 +111,13 @@ struct GlucoseChartView: View {
     private var lowLine: Double? { state.chartLowMgDL.map { $0 * displayFactor } }
     private var highLine: Double? { state.chartHighMgDL.map { $0 * displayFactor } }
     private var targetLine: Double? { state.chartTargetMgDL.map { $0 * displayFactor } }
+    /// With the dynamic colors, each line in the color a reading at its value gets; red and yellow otherwise
+    /// (dnzxy's watch mode, 2 December).
+    private var isDynamicScheme: Bool { GlucoseColorScheme(rawValue: state.glucoseRange.colorScheme) == .dynamicColor }
+    private func lineColor(_ mgdl: Double?, otherwise color: Color) -> Color {
+        guard isDynamicScheme, let mgdl else { return color }
+        return state.glucoseRange.color(Int(mgdl.rounded()))
+    }
 
     enum TimeWindow: Int {
         case oneHour = 1
@@ -285,12 +311,12 @@ struct GlucoseChartView: View {
                     // the low and high thresholds dashed, the target solid, as on the watch face
                     if let lowLine {
                         RuleMark(y: .value("Low", lowLine))
-                            .foregroundStyle(Color.red.opacity(0.6))
+                            .foregroundStyle(lineColor(state.chartLowMgDL, otherwise: .red).opacity(0.6))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                     }
                     if let highLine {
                         RuleMark(y: .value("High", highLine))
-                            .foregroundStyle(Color.yellow.opacity(0.6))
+                            .foregroundStyle(lineColor(state.chartHighMgDL, otherwise: .yellow).opacity(0.6))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                     }
                     if let targetLine {
@@ -410,8 +436,8 @@ struct GlucoseChartView: View {
         .focused($crownFocused)
         .digitalCrownRotation(
             $scrubSteps,
-            // one step below now ends scrubbing
-            from: -1,
+            // stops at now: the rest of a turn must not page away from the chart (dnzxy, 3 December)
+            from: 0,
             through: Self.maxScrubSteps(glucoseValues),
             by: 1,
             sensitivity: .medium,

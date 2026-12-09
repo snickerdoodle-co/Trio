@@ -47,6 +47,9 @@ struct LiveActivityAttributes: ActivityAttributes {
         /// The watch has the pump (watch mode): the iPhone's loop data is the watch's to give, so the activity shows
         /// "Watch mode" instead of its last loop, and goes stale by the readings only. Optional: older states decode.
         var watchMode: Bool? = nil
+
+        /// Watch mode without a loop of the watch's in the last 30 minutes on the phone: IOB and COB show "--".
+        var hidesLoopValues: Bool { watchMode == true && date == nil }
     }
 
     struct ContentAdditionalState: Codable, Hashable {

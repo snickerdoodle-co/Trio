@@ -117,6 +117,15 @@ extension Adjustments.StateModel {
 
     /// Saves a Temp Target based on whether it is scheduled or custom.
     func invokeSaveOfCustomTempTargets() async throws {
+        if let watch = watchWithPump {
+            guard date <= Date() else {
+                await refuseOnWatch(String(localized: "The Apple Watch has the pump: a temp target can only start now, not be scheduled. Start it when it's due, or take the pump back first."))
+                return
+            }
+            await sendAdjustmentToWatch(.startTempTarget(targetMgdl: tempTargetTarget, minutes: tempTargetDuration), watch)
+            await resetTempTargetState()
+            return
+        }
         if date > Date() {
             try await saveScheduledTempTarget()
         } else {
@@ -245,6 +254,13 @@ extension Adjustments.StateModel {
 
     /// Enacts a Temp Target preset by enabling it.
     @MainActor func enactTempTargetPreset(withID id: NSManagedObjectID) async {
+        if let watch = watchWithPump {
+            // by name: the watch runs the preset itself, its own insulin setting included, and shows it as the preset
+            // (1 December, 11:41: sent as a custom target, it ran on the watch but its list showed no temp target)
+            guard let name = (try? viewContext.existingObject(with: id) as? TempTargetStored)?.name, !name.isEmpty
+            else { return }
+            return await sendAdjustmentToWatch(.startTempTargetPreset(name: name), watch)
+        }
         do {
             guard let tempTargetToEnact = try viewContext.existingObject(with: id) as? TempTargetStored else { return }
             /// Wait for currently active temp target to be disabled before storing the new temp target
@@ -285,6 +301,10 @@ extension Adjustments.StateModel {
         except id: NSManagedObjectID? = nil,
         createTempTargetRunEntry: Bool
     ) async {
+        // Stop: the watch ends its temp target too (the iPhone's own, if any, stops below as before)
+        if id == nil, let watch = watchWithPump {
+            await sendAdjustmentToWatch(.cancelTempTarget, watch)
+        }
         do {
             // Get ALL NSManagedObject IDs of ALL active Temp Targets to cancel every single Temp Target
             let ids = try await tempTargetStorage.loadLatestTempTargetConfigurations(fetchLimit: 0) // 0 = no fetch limit

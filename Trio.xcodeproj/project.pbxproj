@@ -690,6 +690,16 @@
 		BD1179322F4E22C100F90001 /* CriticalAlertAudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1179312F4E22C100F90001 /* CriticalAlertAudioPlayer.swift */; };
 		CAF300000000000000000002 /* CriticalAlertAlarmScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF300000000000000000001 /* CriticalAlertAlarmScheduler.swift */; };
 		CAF200000000000000000000 /* Trio/Resources/Sounds/alarm.caf in Resources */ = {isa = PBXBuildFile; fileRef = CAF100000000000000000000 /* Trio/Resources/Sounds/alarm.caf */; };
+		E5D77360DC4585D16F2584AC /* Trio/Resources/Icons/trioWhiteShadow.icon in Resources */ = {isa = PBXBuildFile; fileRef = 1B4723325541A9F1C9C1BA21 /* Trio/Resources/Icons/trioWhiteShadow.icon */; };
+		7D48E37FBE6B0984C652F8D0 /* Trio/Resources/Icons/trioWhite.icon in Resources */ = {isa = PBXBuildFile; fileRef = D7B0423CF3FA323B74ADC5AF /* Trio/Resources/Icons/trioWhite.icon */; };
+		9BB636C2C28569E620A3B406 /* Trio/Resources/Icons/trioColorBG.icon in Resources */ = {isa = PBXBuildFile; fileRef = 69D22882CAAFE2706E834862 /* Trio/Resources/Icons/trioColorBG.icon */; };
+		1F42BB4439FD2E433235310A /* Trio/Resources/Icons/trioCircledNoBackground.icon in Resources */ = {isa = PBXBuildFile; fileRef = E0EFE730735EEC3D76860FCA /* Trio/Resources/Icons/trioCircledNoBackground.icon */; };
+		322CED862AD9D02FFB5A27C8 /* Trio/Resources/Icons/trioBlack.icon in Resources */ = {isa = PBXBuildFile; fileRef = 4E5B3A0C12EE5E5BD59D07F1 /* Trio/Resources/Icons/trioBlack.icon */; };
+		DCCFB29FA93F171A48542A76 /* Trio/Resources/Icons/trio3D.icon in Resources */ = {isa = PBXBuildFile; fileRef = FC0C2ABB63AC69FDB0E13814 /* Trio/Resources/Icons/trio3D.icon */; };
+		F5218C6AA6F691A051E5C4F3 /* Trio/Resources/Icons/liqglass.icon in Resources */ = {isa = PBXBuildFile; fileRef = D415DCEBFF0991DB038E791F /* Trio/Resources/Icons/liqglass.icon */; };
+		DCCE82506F7330B2934AAF6B /* Trio/Resources/Icons/diabeetus.icon in Resources */ = {isa = PBXBuildFile; fileRef = FDC45ADDE85585D97FEAAE00 /* Trio/Resources/Icons/diabeetus.icon */; };
+		EAF8B049F337385068B2D0DC /* Trio/Resources/Icons/catWithPodWhiteBG.icon in Resources */ = {isa = PBXBuildFile; fileRef = C042AC169A1E9EA0F7830151 /* Trio/Resources/Icons/catWithPodWhiteBG.icon */; };
+		39134DA842537572F4581434 /* Trio/Resources/Icons/catWithPod.icon in Resources */ = {isa = PBXBuildFile; fileRef = C5B955682760379BB8F90D76 /* Trio/Resources/Icons/catWithPod.icon */; };
 		CAF500000000000000000001 /* Trio/Resources/Sounds/acoustic_cr_harsh.caf in Resources */ = {isa = PBXBuildFile; fileRef = CAF500000000000000000000 /* Trio/Resources/Sounds/acoustic_cr_harsh.caf */; };
 		1727B2BE39D8946C997EF0A3 /* Trio/Resources/Sounds/voice_fr_bryce.caf in Resources */ = {isa = PBXBuildFile; fileRef = A9C1E8370FD91F7C004ABA4D /* Trio/Resources/Sounds/voice_fr_bryce.caf */; };
 		3FC12322A52622DADC2A6C8D /* Trio/Resources/Sounds/voice_fr_amy.caf in Resources */ = {isa = PBXBuildFile; fileRef = 27629514F5D4FBE8A887E6E0 /* Trio/Resources/Sounds/voice_fr_amy.caf */; };
@@ -2047,6 +2057,16 @@
 		BD1179312F4E22C100F90001 /* CriticalAlertAudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CriticalAlertAudioPlayer.swift; sourceTree = "<group>"; };
 		CAF300000000000000000001 /* CriticalAlertAlarmScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CriticalAlertAlarmScheduler.swift; sourceTree = "<group>"; };
 		CAF100000000000000000000 /* Trio/Resources/Sounds/alarm.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/alarm.caf; sourceTree = SOURCE_ROOT; };
+		1B4723325541A9F1C9C1BA21 /* Trio/Resources/Icons/trioWhiteShadow.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Trio/Resources/Icons/trioWhiteShadow.icon; sourceTree = SOURCE_ROOT; };
+		D7B0423CF3FA323B74ADC5AF /* Trio/Resources/Icons/trioWhite.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Trio/Resources/Icons/trioWhite.icon; sourceTree = SOURCE_ROOT; };
+		69D22882CAAFE2706E834862 /* Trio/Resources/Icons/trioColorBG.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Trio/Resources/Icons/trioColorBG.icon; sourceTree = SOURCE_ROOT; };
+		E0EFE730735EEC3D76860FCA /* Trio/Resources/Icons/trioCircledNoBackground.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Trio/Resources/Icons/trioCircledNoBackground.icon; sourceTree = SOURCE_ROOT; };
+		4E5B3A0C12EE5E5BD59D07F1 /* Trio/Resources/Icons/trioBlack.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Trio/Resources/Icons/trioBlack.icon; sourceTree = SOURCE_ROOT; };
+		FC0C2ABB63AC69FDB0E13814 /* Trio/Resources/Icons/trio3D.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Trio/Resources/Icons/trio3D.icon; sourceTree = SOURCE_ROOT; };
+		D415DCEBFF0991DB038E791F /* Trio/Resources/Icons/liqglass.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Trio/Resources/Icons/liqglass.icon; sourceTree = SOURCE_ROOT; };
+		FDC45ADDE85585D97FEAAE00 /* Trio/Resources/Icons/diabeetus.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Trio/Resources/Icons/diabeetus.icon; sourceTree = SOURCE_ROOT; };
+		C042AC169A1E9EA0F7830151 /* Trio/Resources/Icons/catWithPodWhiteBG.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Trio/Resources/Icons/catWithPodWhiteBG.icon; sourceTree = SOURCE_ROOT; };
+		C5B955682760379BB8F90D76 /* Trio/Resources/Icons/catWithPod.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Trio/Resources/Icons/catWithPod.icon; sourceTree = SOURCE_ROOT; };
 		CAF500000000000000000000 /* Trio/Resources/Sounds/acoustic_cr_harsh.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/acoustic_cr_harsh.caf; sourceTree = SOURCE_ROOT; };
 		A9C1E8370FD91F7C004ABA4D /* Trio/Resources/Sounds/voice_fr_bryce.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/voice_fr_bryce.caf; sourceTree = SOURCE_ROOT; };
 		27629514F5D4FBE8A887E6E0 /* Trio/Resources/Sounds/voice_fr_amy.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Trio/Resources/Sounds/voice_fr_amy.caf; sourceTree = SOURCE_ROOT; };
@@ -3422,6 +3442,16 @@
 			children = (
 				388E597125AD9CF10019842D /* json */,
 				CAF100000000000000000000 /* Trio/Resources/Sounds/alarm.caf */,
+				1B4723325541A9F1C9C1BA21 /* Trio/Resources/Icons/trioWhiteShadow.icon */,
+				D7B0423CF3FA323B74ADC5AF /* Trio/Resources/Icons/trioWhite.icon */,
+				69D22882CAAFE2706E834862 /* Trio/Resources/Icons/trioColorBG.icon */,
+				E0EFE730735EEC3D76860FCA /* Trio/Resources/Icons/trioCircledNoBackground.icon */,
+				4E5B3A0C12EE5E5BD59D07F1 /* Trio/Resources/Icons/trioBlack.icon */,
+				FC0C2ABB63AC69FDB0E13814 /* Trio/Resources/Icons/trio3D.icon */,
+				D415DCEBFF0991DB038E791F /* Trio/Resources/Icons/liqglass.icon */,
+				FDC45ADDE85585D97FEAAE00 /* Trio/Resources/Icons/diabeetus.icon */,
+				C042AC169A1E9EA0F7830151 /* Trio/Resources/Icons/catWithPodWhiteBG.icon */,
+				C5B955682760379BB8F90D76 /* Trio/Resources/Icons/catWithPod.icon */,
 				CAF500000000000000000000 /* Trio/Resources/Sounds/acoustic_cr_harsh.caf */,
 				A9C1E8370FD91F7C004ABA4D /* Trio/Resources/Sounds/voice_fr_bryce.caf */,
 				27629514F5D4FBE8A887E6E0 /* Trio/Resources/Sounds/voice_fr_amy.caf */,
@@ -6183,6 +6213,16 @@
 				19DA48E829CD339B00EEA1E7 /* Assets.xcassets in Resources */,
 				8A91342A2D63D9A1007F8874 /* Localizable.xcstrings in Resources */,
 				CAF200000000000000000000 /* Trio/Resources/Sounds/alarm.caf in Resources */,
+				E5D77360DC4585D16F2584AC /* Trio/Resources/Icons/trioWhiteShadow.icon in Resources */,
+				7D48E37FBE6B0984C652F8D0 /* Trio/Resources/Icons/trioWhite.icon in Resources */,
+				9BB636C2C28569E620A3B406 /* Trio/Resources/Icons/trioColorBG.icon in Resources */,
+				1F42BB4439FD2E433235310A /* Trio/Resources/Icons/trioCircledNoBackground.icon in Resources */,
+				322CED862AD9D02FFB5A27C8 /* Trio/Resources/Icons/trioBlack.icon in Resources */,
+				DCCFB29FA93F171A48542A76 /* Trio/Resources/Icons/trio3D.icon in Resources */,
+				F5218C6AA6F691A051E5C4F3 /* Trio/Resources/Icons/liqglass.icon in Resources */,
+				DCCE82506F7330B2934AAF6B /* Trio/Resources/Icons/diabeetus.icon in Resources */,
+				EAF8B049F337385068B2D0DC /* Trio/Resources/Icons/catWithPodWhiteBG.icon in Resources */,
+				39134DA842537572F4581434 /* Trio/Resources/Icons/catWithPod.icon in Resources */,
 				CAF500000000000000000001 /* Trio/Resources/Sounds/acoustic_cr_harsh.caf in Resources */,
 				1727B2BE39D8946C997EF0A3 /* Trio/Resources/Sounds/voice_fr_bryce.caf in Resources */,
 				3FC12322A52622DADC2A6C8D /* Trio/Resources/Sounds/voice_fr_amy.caf in Resources */,

@@ -462,10 +462,15 @@ struct UntetheredStatusView: View {
 /// deleted, and a meter's BG added while untethered; both reach the phone with the rest of the history.
 struct UntetheredHistoryView: View {
     let manager: UntetheredWatchManager
-    /// Picked in the bottom bar.
-    @State private var kind = Kind.glucose
+    /// Picked in the bottom bar; IOB and COB on the main page open it on insulin and carbs (after dnzxy's watch mode).
+    @State private var kind: Kind
 
-    enum Kind: CaseIterable {
+    init(manager: UntetheredWatchManager, kind: Kind = .glucose) {
+        self.manager = manager
+        _kind = State(initialValue: kind)
+    }
+
+    enum Kind: CaseIterable, Hashable {
         case glucose
         case carbs
         case insulin
@@ -538,7 +543,9 @@ struct UntetheredHistoryView: View {
         ForEach(entries, id: \.self) { entry in
             let shown = row(
                 entry.actualDate ?? entry.createdAt,
-                Text("\(entry.carbs.formatted(.number.precision(.fractionLength(0)))) g").foregroundStyle(.orange)
+                Text("\(entry.carbs.formatted(.number.precision(.fractionLength(0)))) g").foregroundStyle(.orange),
+                detail: fatProtein(entry),
+                fromPhone: isFromPhone(entry.actualDate ?? entry.createdAt)
             )
             // an entry with fat or protein is edited on the phone: its carb equivalents go with it
             Group {
@@ -556,32 +563,103 @@ struct UntetheredHistoryView: View {
         }
     }
 
-    @ViewBuilder private var insulinRows: some View {
+    private struct HourGroup: Identifiable {
+        let hour: Date
+        var events: [PumpHistoryEvent]
+        var id: Date { hour }
+    }
+
+    /// Newest first, grouped by the hour, as dnzxy's watch history shows them.
+    private var insulinGroups: [HourGroup] {
         let events = manager.data.pumpHistory
             .filter { [.bolus, .smb, .tempBasal, .pumpSuspend, .pumpResume].contains($0.type) && $0.timestamp >= since }
             .sorted { $0.timestamp > $1.timestamp }
-        if events.isEmpty { Text("No insulin").foregroundStyle(.secondary) }
-        ForEach(events, id: \.id) { event in
-            row(event.timestamp, Text(describe(event)).foregroundStyle(.blue))
+        var groups: [HourGroup] = []
+        for event in events {
+            let hour = Calendar.current.dateInterval(of: .hour, for: event.timestamp)?.start ?? event.timestamp
+            if groups.last?.hour == hour {
+                groups[groups.count - 1].events.append(event)
+            } else {
+                groups.append(HourGroup(hour: hour, events: [event]))
+            }
+        }
+        return groups
+    }
+
+    @ViewBuilder private var insulinRows: some View {
+        let groups = insulinGroups
+        if groups.isEmpty { Text("No insulin").foregroundStyle(.secondary) }
+        ForEach(groups) { group in
+            Section {
+                ForEach(group.events, id: \.id) { event in
+                    row(
+                        event.timestamp,
+                        Text(describe(event)).foregroundStyle(.blue),
+                        detail: tempBasalEnd(event),
+                        fromPhone: isFromPhone(event.timestamp)
+                    )
+                }
+            } header: {
+                Text(group.hour.formatted(date: .omitted, time: .shortened))
+            }
         }
     }
 
-    private func row(_ date: Date, _ value: Text) -> some View {
-        HStack {
-            Text(date, style: .time).font(.footnote).foregroundStyle(.secondary)
-            Spacer()
-            value
+    /// Before the session began: the phone's record, taken over with the pump.
+    private func isFromPhone(_ date: Date) -> Bool {
+        let epoch = manager.data.session.epoch
+        return epoch > 0 && date < Date(timeIntervalSince1970: TimeInterval(epoch))
+    }
+
+    /// A temp basal's planned end, from its duration record.
+    private func tempBasalEnd(_ event: PumpHistoryEvent) -> String? {
+        guard event.type == .tempBasal,
+              let minutes = manager.data.pumpHistory
+              .first(where: { $0.type == .tempBasalDuration && $0.timestamp == event.timestamp })?.durationMin,
+              minutes > 0
+        else { return nil }
+        let end = event.timestamp.addingTimeInterval(Double(minutes) * 60)
+        return String(localized: "to \(end.formatted(date: .omitted, time: .shortened))", comment: "Watch history: temp basal end")
+    }
+
+    private func fatProtein(_ entry: CarbsEntry) -> String? {
+        let parts = [
+            (entry.fat ?? 0) > 0 ? String(localized: "Fat \((entry.fat ?? 0).formatted(.number.precision(.fractionLength(0)))) g") : nil,
+            (entry.protein ?? 0) > 0
+                ? String(localized: "Protein \((entry.protein ?? 0).formatted(.number.precision(.fractionLength(0)))) g") : nil
+        ].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// The time, with an iPhone symbol for the phone's records from before the session; a detail line below.
+    private func row(_ date: Date, _ value: Text, detail: String? = nil, fromPhone: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack {
+                if fromPhone {
+                    Image(systemName: "iphone").font(.caption2).foregroundStyle(.secondary)
+                        .accessibilityLabel(Text("From iPhone"))
+                }
+                Text(date, style: .time).font(.footnote).foregroundStyle(.secondary)
+                Spacer()
+                value
+            }
+            if let detail {
+                Text(detail).font(.caption2).foregroundStyle(.secondary)
+            }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private func describe(_ event: PumpHistoryEvent) -> String {
         switch event.type {
         case .bolus,
              .smb:
-            let units = String(format: "%.2f U", NSDecimalNumber(decimal: event.amount ?? 0).doubleValue)
-            return (event.isSMB ?? false) ? "SMB " + units : "Bolus " + units
+            let units = String(format: "%.2f", NSDecimalNumber(decimal: event.amount ?? 0).doubleValue)
+            return event.type == .smb || (event.isSMB ?? false)
+                ? String(localized: "SMB \(units) U") : String(localized: "Bolus \(units) U")
         case .tempBasal:
-            return String(format: "Temp %.2f U/h", NSDecimalNumber(decimal: event.rate ?? 0).doubleValue)
+            let rate = String(format: "%.2f", NSDecimalNumber(decimal: event.rate ?? 0).doubleValue)
+            return String(localized: "Temp \(rate) U/h")
         case .pumpSuspend: return String(localized: "Suspended")
         case .pumpResume: return String(localized: "Resumed")
         default: return event.type.rawValue

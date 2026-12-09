@@ -1315,9 +1315,22 @@ import WidgetKit
             phoneTreatmentMarkers = boluses.compactMap { entry -> WatchTreatmentMarker? in
                 guard let time = entry["date"] as? TimeInterval else { return nil }
                 let smb = entry["smb"] as? Bool ?? false
-                return WatchTreatmentMarker(id: "bolus-\(time)", date: Date(timeIntervalSince1970: time), kind: smb ? .smb : .bolus)
-            } + carbs.map { time in
-                WatchTreatmentMarker(id: "carbs-\(time)", date: Date(timeIntervalSince1970: time), kind: .carbs)
+                return WatchTreatmentMarker(
+                    id: "bolus-\(time)",
+                    date: Date(timeIntervalSince1970: time),
+                    kind: smb ? .smb : .bolus,
+                    amount: entry["amount"] as? Double
+                )
+            }
+            // grams from a phone build that sends them; without, the markers keep one size
+            let grams = (message[WatchMessageKeys.chartCarbAmounts] as? [Double]).flatMap { $0.count == carbs.count ? $0 : nil }
+            phoneTreatmentMarkers += carbs.indices.map { index in
+                WatchTreatmentMarker(
+                    id: "carbs-\(carbs[index])",
+                    date: Date(timeIntervalSince1970: carbs[index]),
+                    kind: .carbs,
+                    amount: grams?[index]
+                )
             }
         }
 

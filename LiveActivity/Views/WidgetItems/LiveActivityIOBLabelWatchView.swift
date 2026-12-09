@@ -15,14 +15,13 @@ struct LiveActivityIOBLabelWatchView: View {
 
     var body: some View {
         (
-            // watch mode: the phone's insulin on board lags the watch's doses (c215)
-            Text(context.state.watchMode == true ? "--" : bolusFormatter.string(from: additionalState.iob as NSNumber) ?? "--")
+            Text(context.state.hidesLoopValues ? "--" : bolusFormatter.string(from: additionalState.iob as NSNumber) ?? "--")
                 .fontWeight(.bold) +
                 Text(" ") + Text(String(localized: "U", comment: "Insulin unit"))
         )
         .font(.callout)
-        .foregroundStyle(context.isStale || context.state.watchMode == true ? Color.secondary : Color("Insulin"))
-        .strikethrough(context.isStale && context.state.watchMode != true, pattern: .solid, color: .red.opacity(0.6))
+        .foregroundStyle(context.isStale ? Color.secondary : Color("Insulin"))
+        .strikethrough(context.isStale, pattern: .solid, color: .red.opacity(0.6))
         .minimumScaleFactor(0.5)
         .lineLimit(1)
     }

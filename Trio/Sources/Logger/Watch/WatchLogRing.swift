@@ -12,8 +12,8 @@ struct WatchLogDraft: Sendable {
 final class WatchLogRing {
     struct Limits {
         var maxAge: TimeInterval = 2 * 24 * 60 * 60
-        var maxEntries = 5000
-        var maxBytes = 1_000_000
+        var maxEntries = 40000
+        var maxBytes = 8_000_000
         var segmentEntries = 500
         var segmentBytes = 100_000
     }
@@ -173,31 +173,47 @@ final class WatchLogRing {
         return segments.count - 1
     }
 
+    // Only the newest segment is read; an older one ends where the next begins
     private func scan() -> [Segment] {
-        let files = (try? FileManager.default.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: [.contentModificationDateKey]
-        )) ?? []
-        return files.filter { $0.pathExtension == "jsonl" }.compactMap { url -> Segment? in
-            guard let firstSeq = UInt64(url.deletingPathExtension().lastPathComponent),
-                  let data = try? Data(contentsOf: url)
-            else { return nil }
-            let entries = WatchLogEntry.entries(fromJSONLines: data)
-            guard let last = entries.last else {
-                try? FileManager.default.removeItem(at: url)
-                return nil
+        let keys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey]
+        let files = ((try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))) ?? [])
+            .filter { $0.pathExtension == "jsonl" }
+            .compactMap { url in UInt64(url.deletingPathExtension().lastPathComponent).map { (url: url, firstSeq: $0) } }
+            .sorted { $0.firstSeq < $1.firstSeq }
+        var segments: [Segment] = []
+        for (index, file) in files.enumerated() {
+            if index + 1 < files.count {
+                let values = try? file.url.resourceValues(forKeys: keys)
+                let lastSeq = files[index + 1].firstSeq - 1
+                guard lastSeq >= file.firstSeq else { continue }
+                segments.append(Segment(
+                    url: file.url,
+                    firstSeq: file.firstSeq,
+                    lastSeq: lastSeq,
+                    count: Int(lastSeq - file.firstSeq + 1),
+                    bytes: values?.fileSize ?? 0,
+                    lastDate: values?.contentModificationDate ?? Date(),
+                    isOpen: false
+                ))
+                continue
             }
-            return Segment(
-                url: url,
-                firstSeq: firstSeq,
+            guard let data = try? Data(contentsOf: file.url),
+                  let last = WatchLogEntry.entries(fromJSONLines: data).last
+            else {
+                try? FileManager.default.removeItem(at: file.url)
+                continue
+            }
+            segments.append(Segment(
+                url: file.url,
+                firstSeq: file.firstSeq,
                 lastSeq: last.seq,
-                count: entries.count,
+                count: Int(last.seq - file.firstSeq + 1),
                 bytes: data.count,
                 lastDate: last.date,
                 // A torn final line would swallow the next append
                 isOpen: data.last == 0x0A
-            )
+            ))
         }
-        .sorted { $0.firstSeq < $1.firstSeq }
+        return segments
     }
 }

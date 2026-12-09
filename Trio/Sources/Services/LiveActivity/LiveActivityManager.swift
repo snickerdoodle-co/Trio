@@ -268,8 +268,9 @@ final class LiveActivityData: ObservableObject {
                 debug(.liveActivity, "Pushing update after recreation")
                 await pushUpdate(state)
             } else {
-                // in watch mode stale by the newest reading, as the iPhone doesn't loop
-                let freshAt = state.watchMode == true ? state.detailedViewState.chart.map(\.date).max() : state.date
+                // in watch mode by the watch's last loop, which the phone stores as its own; by the newest reading
+                // before the watch's first loop has reached the phone
+                let freshAt = state.date ?? (state.watchMode == true ? state.detailedViewState.chart.map(\.date).max() : nil)
                 let content = ActivityContent(
                     state: state,
                     staleDate: min(freshAt ?? Date.now, Date.now).addingTimeInterval(360)
@@ -402,7 +403,25 @@ final class LiveActivityData: ObservableObject {
         }
         let prevGlucose = data.glucoseFromPersistence?.dropFirst().first
 
-        guard let determination = data.determination else {
+        // In watch mode the watch's loops reach the phone with its records and are stored as the phone's own
+        // determinations, so the Live Activity shows them as usual: IOB, COB, forecast and the loop time with a small
+        // watch (c294, after dnzxy's watch mode; c215 showed "Watch mode" and "--"). Without one in the last 30 min
+        // (the watch's records wait while the phone is out of reach) the readings still update, IOB and COB show "--".
+        let watchMode = !UntetheredGate.state.session.isIdle
+        let determination: DeterminationData
+        if let phoneOrWatch = data.determination {
+            determination = phoneOrWatch
+        } else if watchMode {
+            determination = DeterminationData(
+                cob: 0,
+                tdd: 0,
+                target: 0,
+                date: nil,
+                minForecast: [],
+                maxForecast: [],
+                forecastLines: []
+            )
+        } else {
             debug(.liveActivity, "Live Activity not updated, no determination available")
             return
         }
@@ -419,8 +438,7 @@ final class LiveActivityData: ObservableObject {
             tempTarget: data.tempTarget,
             widgetItems: data.widgetItems
         )
-        // the watch loops: the iPhone's last loop is old by design, not stale
-        if !UntetheredGate.state.session.isIdle { content.watchMode = true }
+        if watchMode { content.watchMode = true }
 
         await pushUpdate(content)
     }

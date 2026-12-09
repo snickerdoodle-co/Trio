@@ -670,7 +670,18 @@ extension UntetheredWatchManager {
         case remote
     }
 
-    func bolus(_ units: Decimal, source: BolusSource = .watch, completion: @escaping (Bool, String) -> Void) {
+    /// - Parameters:
+    ///   - confirming: the checks the user dialed the crown to bolus through (a watch bolus), with when they were
+    ///     asked; past `overrideLifetime` every check runs again on current IOB.
+    ///   - needsConfirmation: a watch bolus over max IOB, or with IOB unknown: asks the user to dial the crown again,
+    ///     as the phone's bolus screen does since #1648 (dnzxy's watch mode, 4 December). Max bolus still limits.
+    func bolus(
+        _ units: Decimal,
+        source: BolusSource = .watch,
+        confirming: PendingBolusOverride? = nil,
+        needsConfirmation: ((PendingBolusOverride) -> Void)? = nil,
+        completion: @escaping (Bool, String) -> Void
+    ) {
         func log(_ line: String) {
             Task { await WatchLogger.shared.log("⌚️ Untethered bolus (\(source.rawValue)): \(line)", force: true) }
         }
@@ -701,6 +712,11 @@ extension UntetheredWatchManager {
             return completion(false, reason)
         }
         let amount = min(units, grant.maxBolus)
+        if let needsConfirmation, let question = iobQuestion(amount, grant: grant, confirming: confirming) {
+            log("needs confirmation: \(question.reason)")
+            return needsConfirmation(question)
+        }
+        if let confirming { log("confirmed past \(confirming.overriddenChecks.sorted())") }
         // the watch's amount can come as a Float: 0.7 as 0.69999998, which the pod's step rounds down to 0.65 (third
         // tester, 2 December); to the thousandth first, then to the pod's step
         let rounded = pump.roundToSupportedBolusVolume(units: (amount.nearestDouble * 1000).rounded() / 1000)
@@ -776,7 +792,7 @@ extension UntetheredWatchManager {
         func log(_ line: String) {
             Task { await WatchLogger.shared.log("⌚️ Untethered remote command (\(via)): \(line)", force: true) }
         }
-        log("\(treatment.summary), sent \(Int(age)) s ago")
+        log("\(treatment.summary), sent \(Int(age)) s ago\(treatment.validFor != nil ? ", from the iPhone's screens" : "")")
         func answer(_ delivered: Bool, _ message: String) {
             log(delivered ? "done: \(message)" : "refused: \(message)")
             if let reply {
@@ -792,7 +808,7 @@ extension UntetheredWatchManager {
         guard data.session.phase == .active, epoch == data.session.epoch, !isFinalizing, pumpManager != nil,
               let grant = data.grant
         else { return refuse(String(localized: "Command rejected: the Apple Watch doesn't have the pump right now.")) }
-        guard age <= UntetheredRemoteTreatment.window else {
+        guard age <= treatment.validFor ?? UntetheredRemoteTreatment.window else {
             return refuse(String(localized: "Command rejected: the message is too old (sent \(Int(age)) seconds ago)."))
         }
         guard age >= -UntetheredRemoteTreatment.window else {
@@ -815,7 +831,7 @@ extension UntetheredWatchManager {
                 fat: NSDecimalNumber(decimal: fat).intValue,
                 protein: NSDecimalNumber(decimal: protein).intValue,
                 at: treatment.carbsDate ?? now,
-                note: Self.remoteMealNote
+                note: treatment.note ?? Self.remoteMealNote
             )
         }
         guard let units = treatment.bolus, units > 0 else {
@@ -877,7 +893,7 @@ extension UntetheredWatchManager {
         guard data.session.phase == .active, epoch == data.session.epoch, !isFinalizing, let grant = data.grant else {
             return answer(false, String(localized: "Command rejected: the Apple Watch doesn't have the pump right now."))
         }
-        guard age <= UntetheredRemoteTreatment.window else {
+        guard age <= adjustment.validFor ?? UntetheredRemoteTreatment.window else {
             return answer(false, String(localized: "Command rejected: the message is too old (sent \(Int(age)) seconds ago)."))
         }
         guard age >= -UntetheredRemoteTreatment.window else {
@@ -900,6 +916,12 @@ extension UntetheredWatchManager {
                 return answer(false, String(localized: "Command rejected: temp target data is incomplete or invalid."))
             }
             activateTempTarget(targetMgdl: target, minutes: minutes, halfBasalTarget: grant.preferences.halfBasalExerciseTarget)
+            answer(true, String(localized: "Temp target set on the Apple Watch"))
+        case let .startTempTargetPreset(name):
+            guard grant.tempTargetPresets.contains(where: { $0.name == name }) else {
+                return answer(false, String(localized: "Command rejected: Preset \"\(name)\" not found."))
+            }
+            activateTempTarget(named: name)
             answer(true, String(localized: "Temp target set on the Apple Watch"))
         case .cancelTempTarget:
             endTempTarget()
@@ -1045,20 +1067,57 @@ extension UntetheredWatchManager {
         return true
     }
 
+    /// The last loop's IOB, while it is recent, with the boluses since it: the loop's own SMB and anything after
+    /// it, which its IOB (calculated before them) doesn't hold. Nil if the watch hasn't looped lately.
+    private func currentIOB() -> Decimal? {
+        guard let lastLoop = data.lastLoopDate, Date().timeIntervalSince(lastLoop) < Self.remoteIOBMaxAge,
+              let loopIOB = data.lastDetermination?.iob
+        else { return nil }
+        let sinceLoop = data.pumpHistory
+            .filter { [.bolus, .smb].contains($0.type) && $0.timestamp >= lastLoop }
+            .reduce(Decimal(0)) { $0 + ($1.amount ?? 0) }
+        return loopIOB + sinceLoop
+    }
+
+    /// How long a confirmation past a failed check holds, as the phone's `BolusSafetyCheck.overrideLifetimeMinutes`.
+    static let overrideLifetime: TimeInterval = 6 * 60
+
+    /// The question to ask before a watch bolus, as the phone's `BolusSafetyEvaluator.evaluateLimits`: IOB unknown,
+    /// or the bolus would go over max IOB, and the user hasn't confirmed past that check in the last 6 minutes.
+    /// The raw values are the phone's `BolusSafetyCheck` ones.
+    private func iobQuestion(_ units: Decimal, grant: UntetheredGrant, confirming: PendingBolusOverride?) -> PendingBolusOverride? {
+        let now = Date().timeIntervalSince1970
+        var confirmed = Set<String>()
+        if let confirming, (0 ... Self.overrideLifetime).contains(now - confirming.issuedAt) {
+            confirmed = Set(confirming.overriddenChecks)
+        }
+        guard let iob = currentIOB() else {
+            guard !confirmed.contains("iob_available") else { return nil }
+            return PendingBolusOverride(
+                amount: units,
+                reason: String(localized: "Bolus blocked: current IOB is not available."),
+                overriddenChecks: Array(confirmed.union(["iob_available"])),
+                issuedAt: now
+            )
+        }
+        let maxIOB = grant.preferences.clamped(for: grant.dosingMode).maxIOB
+        guard iob + units > maxIOB, !confirmed.contains("max_iob") else { return nil }
+        return PendingBolusOverride(
+            amount: units,
+            reason: String(
+                localized: "Bolus blocked: a \(units.formatted()) U bolus would exceed max IOB (\(maxIOB.formatted()) U). Current IOB: \(iob.rounded(scale: 2, roundingMode: .plain).formatted()) U."
+            ),
+            overriddenChecks: Array(confirmed.union(["max_iob"])),
+            issuedAt: now
+        )
+    }
+
     /// `BolusSafetyEvaluator`'s rules (phone only) with the watch's numbers.
     private func remoteBolusRejection(_ units: Decimal, since sentAt: Date, grant: UntetheredGrant) -> String? {
         if units > grant.maxBolus {
             return String(localized: "Command rejected: bolus amount (\(units) units) exceeds the maximum allowed (\(grant.maxBolus) units).")
         }
-        // the last loop's IOB, while it is recent, with the boluses since it: the loop's own SMB and anything after
-        // it, which its IOB (calculated before them) doesn't hold
-        guard let lastLoop = data.lastLoopDate, Date().timeIntervalSince(lastLoop) < Self.remoteIOBMaxAge,
-              let loopIOB = data.lastDetermination?.iob
-        else { return String(localized: "Command rejected: current IOB is not available.") }
-        let sinceLoop = data.pumpHistory
-            .filter { [.bolus, .smb].contains($0.type) && $0.timestamp >= lastLoop }
-            .reduce(Decimal(0)) { $0 + ($1.amount ?? 0) }
-        let iob = loopIOB + sinceLoop
+        guard let iob = currentIOB() else { return String(localized: "Command rejected: current IOB is not available.") }
         let maxIOB = grant.preferences.clamped(for: grant.dosingMode).maxIOB
         if iob + units > maxIOB {
             return String(localized: "Command rejected: bolus amount (\(units) units) would exceed max IOB (\(maxIOB) units). Current IOB: \(iob) units.")
@@ -2954,13 +3013,19 @@ extension UntetheredWatchManager {
                 WatchTreatmentMarker(
                     id: event.id,
                     date: event.timestamp,
-                    kind: event.type == .smb || event.isSMB == true ? .smb : .bolus
+                    kind: event.type == .smb || event.isSMB == true ? .smb : .bolus,
+                    amount: event.amount.map { NSDecimalNumber(decimal: $0).doubleValue }
                 )
             }
         let carbs = data.carbs.filter { ($0.actualDate ?? $0.createdAt) >= dayAgo && !($0.isFPU ?? false) && $0.carbs > 0 }
             .map { entry in
                 let date = entry.actualDate ?? entry.createdAt
-                return WatchTreatmentMarker(id: entry.id ?? "\(date.timeIntervalSince1970)", date: date, kind: .carbs)
+                return WatchTreatmentMarker(
+                    id: entry.id ?? "\(date.timeIntervalSince1970)",
+                    date: date,
+                    kind: .carbs,
+                    amount: NSDecimalNumber(decimal: entry.carbs).doubleValue
+                )
             }
         state.treatmentMarkers = boluses + carbs
         state.showSyncingAnimation = false

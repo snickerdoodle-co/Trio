@@ -61,6 +61,38 @@ enum UntetheredAudit {
         bolusDeliveryRate: Double,
         calendar: Calendar = .current
     ) -> Decimal {
+        expectedDeliveryParts(
+            from: start,
+            to: end,
+            history: history,
+            basalProfile: basalProfile,
+            bolusDeliveryRate: bolusDeliveryRate,
+            calendar: calendar
+        ).total
+    }
+
+    /// What the records explain, by kind, for the audit's log line: a difference shows where it comes from.
+    struct ExpectedParts: Equatable {
+        var boluses: Decimal = 0
+        /// Temps with the units the pump reported for them.
+        var reportedTemps: Decimal = 0
+        /// Temps without reported units, counted as rate × time.
+        var unreportedTemps: Decimal = 0
+        var scheduledBasal: Decimal = 0
+        /// How many temps had no reported units.
+        var unreportedCount = 0
+
+        var total: Decimal { boluses + reportedTemps + unreportedTemps + scheduledBasal }
+    }
+
+    static func expectedDeliveryParts(
+        from start: Date,
+        to end: Date,
+        history: [PumpHistoryEvent],
+        basalProfile: [BasalProfileEntry],
+        bolusDeliveryRate: Double,
+        calendar: Calendar = .current
+    ) -> ExpectedParts {
         let events = history.sorted { $0.timestamp < $1.timestamp }
 
         // one still running at either edge, as one the phone started just before the watch took over without it
@@ -92,24 +124,31 @@ enum UntetheredAudit {
         let suspensions = events.filter { $0.type == .pumpSuspend || $0.type == .pumpResume }
         let profile = basalProfile.sorted { $0.minutes < $1.minutes }
 
-        var basal: Decimal = 0
+        var unreportedTemps: Decimal = 0
+        var scheduled: Decimal = 0
         var time = start
         while time < end {
             let step = min(60, end.timeIntervalSince(time))
-            let rate: Decimal
             if suspensions.last(where: { $0.timestamp <= time })?.type == .pumpSuspend {
-                rate = 0
+                // nothing delivered
             } else if let temp = temps.last(where: { $0.start <= time }), time < temp.end {
                 // a reported temp is counted by its total
-                rate = temp.reported == nil ? temp.rate : 0
+                if temp.reported == nil { unreportedTemps += temp.rate * Decimal(step) / 3600 }
             } else {
                 let minute = calendar.component(.hour, from: time) * 60 + calendar.component(.minute, from: time)
-                rate = profile.last(where: { $0.minutes <= minute })?.rate ?? profile.first?.rate ?? 0
+                let rate = profile.last(where: { $0.minutes <= minute })?.rate ?? profile.first?.rate ?? 0
+                scheduled += rate * Decimal(step) / 3600
             }
-            basal += rate * Decimal(step) / 3600
             time = time.addingTimeInterval(step)
         }
-        return boluses + reportedTemps + basal
+        let unreportedCount = temps.filter { $0.reported == nil && $0.end > start && $0.start < end }.count
+        return ExpectedParts(
+            boluses: boluses,
+            reportedTemps: reportedTemps,
+            unreportedTemps: unreportedTemps,
+            scheduledBasal: scheduled,
+            unreportedCount: unreportedCount
+        )
     }
 }
 

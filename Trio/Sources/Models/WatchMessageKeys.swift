@@ -6,6 +6,8 @@ enum WatchMessageKeys {
     static let chartCarbs = "chartCarbs"
     /// Boluses of the last 24 hours: `["date": seconds since 1970, "smb": Bool]`, for the watch chart's markers.
     static let chartBoluses = "chartBoluses"
+    /// The carb entries' grams, parallel to `chartCarbs`, for the markers' sizes. Boluses carry `"amount"` (U).
+    static let chartCarbAmounts = "chartCarbAmounts"
     /// IOB and COB at each loop of the last 24 hours: `["date": seconds since 1970, "iob": U, "cob": g]`, for the
     /// watch chart's scrub line, as the phone's chart shows them.
     static let chartIobCob = "chartIobCob"

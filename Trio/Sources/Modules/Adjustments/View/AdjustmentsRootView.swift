@@ -140,6 +140,19 @@ extension Adjustments {
                         EditTempTargetForm(tempTargetToEdit: tempTarget, state: state)
                     }
                 }
+                .overlay {
+                    // the watch answers in a few seconds when its app was asleep: shown at once, so a start isn't tapped again
+                    if state.isSendingToWatch {
+                        ProgressView(String(localized: "Sending to the Apple Watch…"))
+                            .padding(20)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                    }
+                }
+                .alert(state.watchAnswerTitle, isPresented: $state.showWatchAnswerAlert) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(state.watchAnswerMessage)
+                }
                 .glassActionSheet(
                     "Override to Stop",
                     message: Text("Stop the Override \"\(state.currentActiveOverride?.name ?? "")\"?"),

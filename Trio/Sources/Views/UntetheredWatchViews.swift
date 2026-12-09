@@ -389,8 +389,15 @@ struct UntetheredTreatmentGate<Content: View>: View {
     @State private var confirmEnd = false
     @State private var confirmForce = false
 
+    /// With the watch looping, the treatments screen sends its bolus or meal to the watch (`sendFromPhone`): only
+    /// while the pump changes hands, or is coming back, does this screen stand in for it (1 December: it stood in
+    /// for the whole session, so no bolus could be sent).
+    private var sendsToWatch: Bool {
+        manager.state.session.phase == .active && !manager.state.pumpReturnPending
+    }
+
     var body: some View {
-        if manager.isWatchInCharge || manager.state.pumpReturnPending {
+        if (manager.isWatchInCharge || manager.state.pumpReturnPending) && !sendsToWatch {
             VStack(spacing: 24) {
                 Spacer()
                 Image(systemName: "applewatch.radiowaves.left.and.right")
