@@ -53,6 +53,7 @@ extension WatchState {
         confirming pendingOverride: PendingBolusOverride? = nil
     ) {
         pendingBolusOverride = nil
+        guard isAllowedByUsageMode(\.allowsTreatments, .bolus, action: "Bolus") else { return }
 
         guard amount > 0 else {
             WatchLogger.shared.warning(.bolus, "Bolus of \(amount) U not sent, amount must be above 0")
@@ -120,6 +121,7 @@ extension WatchState {
         acknowledge: Bool = true,
         remindAfter minutes: Int = 0
     ) {
+        guard isAllowedByUsageMode(\.allowsTreatments, .treatments, action: "Carbs") else { return }
         if UntetheredWatchManager.shared.isActive {
             UntetheredWatchManager.shared.addCarbs(amount, fat: fat ?? fatAmount, protein: protein ?? proteinAmount, at: date)
             if minutes > 0 { UntetheredWatchManager.shared.remindToEat(after: minutes, bolus: 0) }
@@ -156,6 +158,7 @@ extension WatchState {
 
     /// Sends a request to cancel the current override preset to the paired iPhone
     func sendCancelOverrideRequest() {
+        guard isAllowedByUsageMode(\.allowsAdjustments, .treatments, action: "Override cancel") else { return }
         if UntetheredWatchManager.shared.isActive {
             UntetheredWatchManager.shared.endOverride()
             handleAcknowledgment(success: true, message: String(localized: "Override stopped."))
@@ -172,6 +175,7 @@ extension WatchState {
     /// Sends a request to activate an override preset to the paired iPhone
     /// - Parameter presetName: The name of the override preset to activate
     func sendActivateOverrideRequest(presetName: String) {
+        guard isAllowedByUsageMode(\.allowsAdjustments, .treatments, action: "Override") else { return }
         if UntetheredWatchManager.shared.isActive {
             UntetheredWatchManager.shared.activateOverride(named: presetName)
             handleAcknowledgment(success: true, message: String(localized: "Override started."))
@@ -192,6 +196,7 @@ extension WatchState {
 
     /// Sends a request to cancel the current temporary target to the paired iPhone
     func sendCancelTempTargetRequest() {
+        guard isAllowedByUsageMode(\.allowsAdjustments, .treatments, action: "Temp target cancel") else { return }
         if UntetheredWatchManager.shared.isActive {
             UntetheredWatchManager.shared.endTempTarget()
             handleAcknowledgment(success: true, message: String(localized: "Temp target stopped."))
@@ -213,6 +218,7 @@ extension WatchState {
     /// Sends a request to activate a temporary target preset to the paired iPhone
     /// - Parameter presetName: The name of the temporary target preset to activate
     func sendActivateTempTargetRequest(presetName: String) {
+        guard isAllowedByUsageMode(\.allowsAdjustments, .treatments, action: "Temp target") else { return }
         if UntetheredWatchManager.shared.isActive {
             UntetheredWatchManager.shared.activateTempTarget(named: presetName)
             handleAcknowledgment(success: true, message: String(localized: "Temp target started."))
@@ -229,6 +235,20 @@ extension WatchState {
             .treatments,
             failureLog: "Sending temp target request failed"
         )
+    }
+
+    /// Refuses a request the phone's Watch Usage Mode does not allow, before anything is sent
+    private func isAllowedByUsageMode(
+        _ permission: KeyPath<WatchUsageMode, Bool>,
+        _ category: WatchLogEntry.Category,
+        action: String
+    ) -> Bool {
+        guard watchUsageMode[keyPath: permission] else {
+            WatchLogger.shared.warning(category, "\(action) not sent, not allowed in watch usage mode \(watchUsageMode.rawValue)")
+            handleRequestNotSent(WatchUsageMode.notAllowedMessage)
+            return false
+        }
+        return true
     }
 
     /// The session when the phone can take a request; otherwise tells the user nothing was sent
