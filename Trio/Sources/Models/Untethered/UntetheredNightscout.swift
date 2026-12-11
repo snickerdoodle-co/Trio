@@ -224,7 +224,8 @@ enum UntetheredNightscout {
         units: GlucoseUnits,
         bolusIncrement: Decimal,
         dosingMode: String,
-        version: String
+        version: String,
+        watchBattery: (percent: Int, charging: Bool, at: Date)? = nil
     ) throws -> Data {
         var determination = determination
         if units == .mmolL {
@@ -255,7 +256,8 @@ enum UntetheredNightscout {
                 dosingMode: dosingMode
             ),
             pump: Pump(clock: time, reservoir: determination.reservoir, bolusIncrement: bolusIncrement),
-            created_at: time
+            created_at: time,
+            watchBattery: watchBattery.map { WatchBatteryField(battery: $0.percent, isCharging: $0.charging, timestamp: $0.at) }
         )
         return try JSONCoding.encoder.encode(status)
     }
@@ -265,6 +267,14 @@ enum UntetheredNightscout {
         let openaps: OpenAPS
         let pump: Pump
         let created_at: Date
+        /// c308: the watch's battery, as the phone's status carries it (`WatchBattery`), while that setting is on.
+        var watchBattery: WatchBatteryField?
+    }
+
+    private struct WatchBatteryField: Encodable {
+        let battery: Int
+        let isCharging: Bool
+        let timestamp: Date
     }
 
     private struct OpenAPS: Encodable {

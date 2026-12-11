@@ -98,6 +98,9 @@ import WatchKit
     @ObservationIgnored var podConnectedAt: Date?
     /// When an SMB was last left for the next reading after a long temp connection (c225): only once in a row.
     @ObservationIgnored var smbLeftAt: Date?
+    /// c306: this loop kept a temp one pod step off its determination's rate (c305): the rate that runs, and its
+    /// minutes left.
+    @ObservationIgnored var keptTemp: (rate: Double, minutesLeft: Int)?
     /// A treatment came in while a loop ran; its determination follows.
     @ObservationIgnored var isDeterminationPending = false
     /// A mode changed while a loop ran; its constrained determination and enactment follow.
@@ -139,7 +142,6 @@ import WatchKit
     /// (`noteBackgroundLinkCut`).
     @ObservationIgnored var podCutPauseUntil: Date?
     /// The first link through after a force quit was asked is logged once.
-    @ObservationIgnored var forceQuitThroughLogged = false
     /// The pod tried with Trio in front after that notice: waiting for a loop in flight, or running.
     @ObservationIgnored var podFrontTry: PodFrontTry?
     enum PodFrontTry { case pending, running }
@@ -186,6 +188,8 @@ import WatchKit
     private static let handbackPodLimit: TimeInterval = 60
     /// Batches the phone has not confirmed storing yet. This also bounds durable transfers while the phone is away.
     @ObservationIgnored private var recordFlights: [UUID: (ids: Set<UUID>, sentAt: Date)] = [:]
+    /// A background batch is being put together (`queueBatchInBackground`): the next waits for it.
+    @ObservationIgnored private var queueingInBackground = false
     private static let takeoverReadInterval: UInt64 = 8_000_000_000
     /// A missing standing grant is asked for at most this often.
     private static let standingGrantRequestInterval: TimeInterval = 5 * 60
@@ -1429,6 +1433,8 @@ import WatchKit
         // new-pod notice, and nothing showed whether it was tapped
         Task { await WatchLogger.shared.log("⌚️ Untethered: Start Untethered tapped on the watch", force: true) }
         if let reason = versionMismatch ?? Self.batteryTooLow ?? Self.sensorNotPaired {
+            // c306: the refusal in the log too
+            Task { await WatchLogger.shared.log("⌚️ Untethered: start refused: \(reason)", force: true) }
             setError(reason)
             return
         }
@@ -1660,12 +1666,14 @@ import WatchKit
     /// keeps the pump and keeps trying until the phone's revoke arrives, so a phone that is away changes nothing.
     enum HandbackReason { case podStall, noReadings }
 
-    func requestHandback(minutes: Int, reason: HandbackReason, now: Date = Date()) {
+    /// Whether the request went (c307).
+    @discardableResult
+    func requestHandback(minutes: Int, reason: HandbackReason, now: Date = Date(), notifyUser: Bool = true) -> Bool {
         let phoneNearby = WCSession.default.isReachable
             || lastPhoneContact.map { now.timeIntervalSince($0) < Self.phoneContactWindow } ?? false
         guard data.session.phase == .active, !isBolusing, phoneNearby,
               now.timeIntervalSince(handbackRequestedAt ?? .distantPast) > Self.handbackRequestRepeat
-        else { return }
+        else { return false }
         handbackRequestedAt = now
         Task {
             await WatchLogger.shared.log(
@@ -1673,7 +1681,7 @@ import WatchKit
                 force: true
             )
         }
-        notify(
+        if notifyUser { notify(
             id: Self.notificationPrefix + "handbackRequest",
             title: String(localized: "Handing Back to iPhone"),
             body: reason == .podStall
@@ -1683,7 +1691,7 @@ import WatchKit
                 : String(
                     localized: "The watch has had no sensor reading and no loop for \(minutes) minutes. The iPhone takes the pump back as soon as it gets the request; keep it nearby. Bolus on the iPhone; the watch takes boluses again in 5 minutes if the iPhone hasn't taken the pump."
                 )
-        )
+        ) }
         send(.handbackRequested(minutesWithoutLoop: minutes), epoch: data.session.epoch, queueing: true)
         holdOffPodForTakeBack(for: Self.podQuietForHandbackRequest)
         // A reconnect armed before the request keeps its search for the pod going until a loop gets through, and
@@ -1701,6 +1709,7 @@ import WatchKit
                 self.reconnectPodIfStalled()
             }
         }
+        return true
     }
 
     /// The phone has used the pod since the watch took it (the pod resynchronized to another controller's newer
@@ -1865,23 +1874,70 @@ import WatchKit
     /// phone reachable only for a moment as a reading wakes both, and the app is suspended before the history goes.
     /// Night of 30 November, first tester: the records waited for the morning (the hand-back found the history
     /// incomplete), and 15 times the iPhone heard nothing from the watch for 9 minutes and asked whether it still held
-    /// the pump. One batch at a time, never while another of the watch's messages is still queued, so no backlog goes
-    /// at once; never with the sensor's link up or in the 30 s before the next reading. The phone's confirmation comes
+    /// the pump. One batch waiting at a time: a newer one replaces it with everything not yet confirmed (c304), so no
+    /// backlog builds up; never with the sensor's link up or in the 30 s before the next reading. The phone's confirmation comes
     /// queued too.
     private func queueBatchInBackground(_ batch: (epoch: Int, records: [UntetheredRecord])) -> Bool {
+        guard backgroundBatchAllowed(), !queueingInBackground else { return false }
+        let epoch = batch.epoch
+        let unsent = store.data.unsent
+        var records = (store.data.pending[epoch] ?? [:]).values
+            .filter { unsent.contains($0.id) }
+            .sorted { $0.date < $1.date }
+        // the newest loop always goes: with more than one message's worth, the oldest wait
+        if records.count > Self.recordsPerMessage { records = Array(records.suffix(Self.recordsPerMessage)) }
+        guard !records.isEmpty else { return false }
+        queueingInBackground = true
+        // A batch still waiting in WatchConnectivity's queue is replaced, not added to: only the one being sent counts
+        // as going out. Checking that one alone let a batch pile up at every wake (9–10 December, first tester: about
+        // 8 waiting at night, delivered oldest first, one a wake, so the newest loop reached the iPhone 35–50 min
+        // late). c307 (Claude's review): the cancel and the new transfer go in one block, the waiting batch's records
+        // ride in the new one, and nothing leaves `unsent` until it is queued: an app suspended between the steps
+        // loses nothing. The list is read off the main thread (`WCTransfers`).
+        WCTransfers.run {
+            var waiting: [WCSessionUserInfoTransfer] = []
+            var carried: [UUID: UntetheredRecord] = [:]
+            for transfer in WCSession.default.outstandingUserInfoTransfers {
+                guard let envelope = try? UntetheredEnvelope.decode(transfer.userInfo),
+                      case let .records(batchRecords) = envelope.message
+                else { continue }
+                if transfer.isTransferring {
+                    // one going out arrives on its own; this wake's records wait for the next
+                    DispatchQueue.main.async { self.queueingInBackground = false }
+                    return
+                }
+                guard envelope.epoch == epoch else { continue }
+                waiting.append(transfer)
+                for record in batchRecords { carried[record.id] = record }
+            }
+            for record in records { carried[record.id] = record }
+            let all = carried.values.sorted { $0.date < $1.date }
+            guard let payload = try? UntetheredEnvelope(epoch: epoch, message: .records(all)).payload() else {
+                DispatchQueue.main.async { self.queueingInBackground = false }
+                return
+            }
+            for transfer in waiting {
+                WCCancelledTransfers.mark(transfer)
+                transfer.cancel()
+            }
+            WCSession.default.transferUserInfo(payload)
+            let sent = Set(records.map(\.id))
+            let count = all.count, replaced = waiting.count
+            DispatchQueue.main.async {
+                self.queueingInBackground = false
+                self.store.update { $0.unsent.subtract(sent) }
+                let note = replaced > 0 ? ", replacing \(replaced) still waiting" : ""
+                Task { await WatchLogger.shared.log("⌚️ Untethered: \(count) record(s) queued for the phone in the background\(note)") }
+            }
+        }
+        return true
+    }
+
+    /// In the background, clear of the sensor's link and of the 30 s before the next reading.
+    private func backgroundBatchAllowed() -> Bool {
         guard WKApplication.shared().applicationState != .active, !watchCGMIsConnected(cgmManager) else { return false }
         let now = Date()
         if let end = sensorWindowEnd(now: now), end.timeIntervalSince(now) > UntetheredSensorWindow.tail { return false }
-        let session = WCSession.default
-        guard !session.outstandingUserInfoTransfers.contains(where: {
-            $0.isTransferring && $0.userInfo[UntetheredEnvelope.key] != nil
-        }),
-            let payload = try? UntetheredEnvelope(epoch: batch.epoch, message: .records(batch.records)).payload()
-        else { return false }
-        session.transferUserInfo(payload)
-        let ids = Set(batch.records.map(\.id))
-        store.update { $0.unsent.subtract(ids) }
-        Task { await WatchLogger.shared.log("⌚️ Untethered: \(ids.count) record(s) queued for the phone in the background") }
         return true
     }
 
@@ -2941,5 +2997,25 @@ extension UntetheredWatchManager {
               let phoneNewest = WatchPhoneSigns.shared.phoneGlucoseDate, Date().timeIntervalSince(phoneNewest) < 10 * 60
         else { return }
         scheduleFallbackHandback()
+    }
+}
+
+/// Transfers the watch cancelled itself (c304's replacing): their "failure" isn't one (c307, Claude's review: it
+/// would requeue everything and start the replacing again).
+enum WCCancelledTransfers {
+    private static let lock = NSLock()
+    private static var ids = Set<ObjectIdentifier>()
+
+    static func mark(_ transfer: WCSessionUserInfoTransfer) {
+        lock.lock()
+        defer { lock.unlock() }
+        ids.insert(ObjectIdentifier(transfer))
+    }
+
+    /// Whether this one was ours to cancel; forgotten once asked.
+    static func take(_ transfer: WCSessionUserInfoTransfer) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return ids.remove(ObjectIdentifier(transfer)) != nil
     }
 }

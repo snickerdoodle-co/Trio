@@ -787,9 +787,16 @@ final class BaseNightscoutManager: NightscoutManager, Injectable {
         let units = settingsManager.settings.units
         let automates = settingsManager.settings.dosingMode.automation != .off
         let bolusIncrement = settingsManager.preferences.bolusIncrement
-        for var determination in determinations.sorted(by: { ($0.deliverAt ?? .distantPast) < ($1.deliverAt ?? .distantPast) }) {
+        let sorted = determinations.sorted(by: { ($0.deliverAt ?? .distantPast) < ($1.deliverAt ?? .distantPast) })
+        // c308: while the watch has the pump the phone has no loop of its own, so its live status (with both
+        // batteries) never goes up: the newest of the watch's loops, if recent, carries them instead (10 December:
+        // no battery in Nightscout for the second and third testers, who are mostly in watch mode)
+        let batteryLevel = await UIDevice.current.batteryLevel
+        let batteryState = await UIDevice.current.batteryState
+        for (index, var determination) in sorted.enumerated() {
             let enactedAt = determination.received == true ? determination.timestamp : nil
             let time = enactedAt ?? determination.deliverAt ?? Date()
+            let isLive = index == sorted.count - 1 && Date().timeIntervalSince(time) < 10 * 60
             if units == .mmolL {
                 determination.reason = parseReasonGlucoseValuesToMmolL(determination.reason)
                 determination.current_target = determination.current_target?.asMmolL
@@ -822,8 +829,15 @@ final class BaseNightscoutManager: NightscoutManager, Injectable {
                     status: nil,
                     bolusIncrement: bolusIncrement
                 ),
-                uploader: nil,
-                created_at: time
+                uploader: isLive && batteryLevel >= 0
+                    ? Uploader(
+                        batteryVoltage: nil,
+                        battery: Int(batteryLevel * 100),
+                        isCharging: batteryState == .charging || batteryState == .full
+                    )
+                    : nil,
+                created_at: time,
+                watchBattery: isLive && settingsManager.settings.watchBatteryToNightscout ? WatchBatteryStore.latest : nil
             )
             do {
                 try await nightscout.uploadDeviceStatus(status)

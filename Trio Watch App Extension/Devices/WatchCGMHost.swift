@@ -281,7 +281,8 @@ extension WatchCGMHost: CGMManagerDelegate {
         MainActor.assumeIsolated {
             switch readingResult {
             case let .newData(samples):
-                noteLive(samples.filter { !$0.isBackfill && !$0.wasUserEntered }.map(\.date))
+                let live = samples.filter { !$0.isBackfill && !$0.wasUserEntered }.map(\.date)
+                noteLive(live)
                 let readings = Self.readings(from: samples)
                 guard !readings.isEmpty else { return }
                 WatchLogger.shared.info(.data, "Direct reading: \(readings.count) sample(s)")
@@ -303,6 +304,13 @@ extension WatchCGMHost: CGMManagerDelegate {
                 if let newest = readings.map(\.dateString).max() { WatchAlarms.shared.bookNoReadings(after: newest) }
                 WatchAlarms.shared.clearNewSensorNotice()
                 scheduleAcquisitionBackstop()
+                // each live reading is a wake for watch mode, as G7Direct's were: until 10 December nothing called these
+                // since G7Direct went (27 November), so Start by Itself never took over (9 December, third tester:
+                // the phone out of reach for 40 minutes, the watch reading, "No Word From iPhone" and no takeover)
+                if !live.isEmpty {
+                    UntetheredWatchManager.shared.checkFallback(readerReadings: liveReadingDates)
+                    UntetheredWatchManager.shared.resendOwnershipAnswerIfUnconfirmed()
+                }
             case .unreliableData:
                 noteSensorProblem(true)
             case let .error(error):

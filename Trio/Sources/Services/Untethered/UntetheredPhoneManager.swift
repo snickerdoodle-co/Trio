@@ -411,6 +411,15 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             missing.append(
                 String(localized: "the watch isn't paired with this sensor yet: open Trio on the watch near the sensor until the first reading")
             )
+        } else if let heard = WatchAppPresence.lastHeard, Date().timeIntervalSince(heard) > Self.watchAppQuietFor,
+                  let own = PhoneOwnGlucose.newest, Date().timeIntervalSince(own) < Self.phoneNearWithin
+        {
+            // c306: after a restart or an update of the watch, Trio on the watch runs again only once opened, and
+            // until then reads no sensor and says nothing (10 December, first tester, and the third tester after
+            // updates): the iPhone, near the sensor, notices the silence
+            missing.append(
+                String(localized: "Trio on the watch hasn't been heard from for \(Int(Date().timeIntervalSince(heard) / 60)) minutes, so it isn't reading the sensor (after a restart or an update of the watch it starts only once opened): open Trio on the watch near the sensor until a reading shows")
+            )
         }
         return missing.isEmpty ? .ready : .missing(missing)
     }
@@ -468,6 +477,10 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
 
     /// A report older than this says nothing about now.
     private static let readinessMaxAge: TimeInterval = 6 * 60 * 60
+    /// c306: a watch app that reads the sensor wakes at every reading and asks for the watch state; this long without
+    /// a word from it, with the iPhone near the sensor, it isn't running.
+    /// c307 (Claude's review): 90 minutes, not 30: in the background, outside watch mode, the watch app sends little.
+    private static let watchAppQuietFor: TimeInterval = 90 * 60
     /// Time for the watch to get the new pod's copy and answer, and for the user to open Trio on it.
     private static let readinessNoticeAfter: TimeInterval = 15 * 60
     private static let readinessNoticeEvery: TimeInterval = 2 * 60 * 60
@@ -969,7 +982,11 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         guard state.session.isIdle, !state.pumpReturnPending else {
             return String(localized: "The phone is still taking the pump back from the last session.")
         }
-        if let reason = watchSensorNotPaired { return reason }
+        if let reason = watchSensorNotPaired {
+            // c306: said in the log too (10 December: a refusal about the sensor nobody could find afterwards)
+            warning(.watch, "Untethered: start refused: \(reason)")
+            return reason
+        }
         setError(nil)
         // about the last session; this one is judged on its own
         UntetheredGate.update {
@@ -3084,6 +3101,13 @@ struct WatchReadiness {
     private static let key = "untethered.watchReadiness"
 
     static func store(_ payload: [String: Any]) {
+        // c306: a change shows in the log (no sensor name: only whether it is the phone's)
+        let before = latest
+        let on = payload["readerOn"] as? Bool ?? false, ready = payload["sensorReady"] as? Bool ?? false
+        let pod = payload["podKnown"] as? Bool ?? false
+        if before?.readerOn != on || before?.sensorReady != ready || before?.podKnown != pod {
+            debug(.watch, "Untethered: the watch reports reader \(on ? "on" : "off"), sensor \(ready ? "ready" : "not ready"), pod \(pod ? "known" : "not known")")
+        }
         var saved = payload
         saved["at"] = Date().timeIntervalSince1970
         UserDefaults.standard.set(saved, forKey: key)
