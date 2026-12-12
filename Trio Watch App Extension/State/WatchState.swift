@@ -415,7 +415,7 @@ import WidgetKit
     )
 
     /// Debounce only in the foreground.
-    private var isAppActive = false
+    private(set) var isAppActive = false
 
     /// A flag to tell the UI we’re still updating.
     var showSyncingAnimation: Bool = false
@@ -427,6 +427,9 @@ import WidgetKit
     var watchBatteryToNightscout: Bool = UserDefaults.standard.bool(forKey: WatchMessageKeys.watchBatteryToNightscout) {
         didSet { UserDefaults.standard.set(watchBatteryToNightscout, forKey: WatchMessageKeys.watchBatteryToNightscout) }
     }
+
+    /// c309: the iPhone's battery as it last sent it, for the watch's own Nightscout status.
+    @ObservationIgnored var phoneBattery: (percent: Int, charging: Bool, at: Date)?
 
     /// The last CGM export from the phone. Persisted so the link comes back after watchOS ends the app while the phone
     /// is away; `watchReadsSensor` controls whether the watch uses it.
@@ -1271,6 +1274,12 @@ import WidgetKit
             phoneAppVersion = version
         }
 
+        if let phone = message[WatchMessageKeys.phoneBattery] as? [String: Any],
+           let percent = (phone["percent"] as? NSNumber)?.intValue,
+           let date = phone["date"] as? TimeInterval
+        {
+            phoneBattery = (percent, phone["charging"] as? Bool ?? false, Date(timeIntervalSince1970: date))
+        }
         if let battery = message[WatchMessageKeys.watchBatteryToNightscout] as? Bool, battery != watchBatteryToNightscout {
             watchBatteryToNightscout = battery
             if battery { WatchBatteryReport.sendIfChanged() }

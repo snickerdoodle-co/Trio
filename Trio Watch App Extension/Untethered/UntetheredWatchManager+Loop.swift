@@ -278,6 +278,8 @@ extension UntetheredWatchManager {
                 )
             }
         }
+        // c309: the iPhone's battery as it last sent it, if within 15 minutes
+        let phone = WatchState.shared.phoneBattery.flatMap { Date().timeIntervalSince($0.at) < 15 * 60 ? ($0.percent, $0.charging) : nil }
         let status = loop.flatMap { loop in
             try? UntetheredNightscout.deviceStatus(
                 determination: loop.determination,
@@ -287,7 +289,8 @@ extension UntetheredWatchManager {
                 bolusIncrement: grant.preferences.bolusIncrement,
                 dosingMode: grant.dosingMode.rawValue,
                 version: version,
-                watchBattery: battery
+                watchBattery: battery,
+                phoneBattery: phone
             )
         }
         // the session's own doses and carbs: the phone's copy uploaded them before the start

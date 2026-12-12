@@ -19,12 +19,17 @@ enum WatchAppPresence {
     /// Anything from the watch app this recent counts as the app being there.
     static let trustFor: TimeInterval = 3 * 60 * 60
     private static let key = "WatchAppPresence.lastHeard"
+    /// Only around the copy in memory, never around the write to UserDefaults: that write tells its observers at
+    /// once, SwiftUI's among them, which wait for a screen update while the screen's readiness waited for this lock
+    /// (11 December, 16:21: the watch connection's thread held it while writing, the main thread waited to read
+    /// `lastHeard` for the readiness list, and iOS ended Trio as stuck).
     private static let lock = NSLock()
+    private static var cached: Double?
 
     static func heardFromWatch() {
-        lock.lock()
-        defer { lock.unlock() }
-        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: key)
+        let now = Date().timeIntervalSince1970
+        lock.withLock { cached = now }
+        UserDefaults.standard.set(now, forKey: key)
         // the watch spoke: a "No Word From the Watch" booked ahead for this silence isn't said
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [UntetheredPhoneManager.watchSilentID])
         // the connection is back: its notice no longer stands
@@ -32,9 +37,11 @@ enum WatchAppPresence {
     }
 
     static var lastHeard: Date? {
-        lock.lock()
-        defer { lock.unlock() }
-        let seconds = UserDefaults.standard.double(forKey: key)
+        let seconds = lock.withLock { cached } ?? {
+            let saved = UserDefaults.standard.double(forKey: key)
+            lock.withLock { if cached == nil { cached = saved } }
+            return saved
+        }()
         return seconds > 0 ? Date(timeIntervalSince1970: seconds) : nil
     }
 
@@ -354,7 +361,13 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
                         options: 0
                     )
                 }
-                watchState.watchNightscout = self.watchNightscoutCredentials()
+                // only to a watch that reads the sensor: a watch without readings of its own has nothing to upload.
+                // On this branch the G7 has no Read on Apple Watch: the watch reads it when its session is direct
+                // (set further down, after the early return without readings), so that counts too.
+                let watchReadsG7Directly = (self.fetchGlucoseManager?.cgmManager as? G7CGMManager)
+                    .map { $0.state.sessionMode == .direct && $0.state.sensorID != nil } ?? false
+                watchState.watchNightscout = watchState.watchReadsSensor || watchReadsG7Directly ?
+                    self.watchNightscoutCredentials() : nil
 
                 guard let latestGlucose = glucoseObjects.first else {
                     return watchState
@@ -795,6 +808,17 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
             dictionary[WatchMessageKeys.lastLoopDate] = lastLoopDate.timeIntervalSince1970
         }
         dictionary[WatchMessageKeys.watchBatteryToNightscout] = state.watchBatteryToNightscout
+        // c309: the iPhone's battery, so the watch's own Nightscout status carries it too (11 December, second
+        // tester: in watch mode the watch uploads the loop's status itself, and the iPhone's battery went missing)
+        let device = UIDevice.current
+        if !device.isBatteryMonitoringEnabled { device.isBatteryMonitoringEnabled = true }
+        if device.batteryLevel >= 0 {
+            dictionary[WatchMessageKeys.phoneBattery] = [
+                "percent": Int((device.batteryLevel * 100).rounded()),
+                "charging": device.batteryState == .charging || device.batteryState == .full,
+                "date": Date().timeIntervalSince1970
+            ]
+        }
         dictionary[WatchMessageKeys.watchSensorConfiguration] = state.watchSensorConfiguration
         dictionary[WatchMessageKeys.watchReadsSensor] = state.watchReadsSensor
         dictionary[WatchMessageKeys.watchNightscout] = state.watchNightscout?.dictionary ?? [String: String]()

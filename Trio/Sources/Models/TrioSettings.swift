@@ -83,8 +83,6 @@ struct TrioSettings: JSON, Equatable, Encodable {
     /// While untethered with the phone out of reach, the watch uploads its readings and loops to Nightscout itself,
     /// over Wi-Fi or its own cellular connection. Off until chosen.
     var nightscoutUploadWatch: Bool = false
-    /// The home screen's background takes the untethered color while the watch has the pump.
-    var untetheredTintHomeWatch: Bool = true
     var watchUsageMode: WatchUsageMode = .companion
     /// The watch’s own urgent low alarm sounds through Silent Mode.
     var useCriticalAlertsWatch: Bool = false
@@ -402,10 +400,6 @@ extension TrioSettings: Decodable {
 
         if let nightscoutUploadWatch = try? container.decode(Bool.self, forKey: .nightscoutUploadWatch) {
             settings.nightscoutUploadWatch = nightscoutUploadWatch
-        }
-
-        if let untetheredTintHomeWatch = try? container.decode(Bool.self, forKey: .untetheredTintHomeWatch) {
-            settings.untetheredTintHomeWatch = untetheredTintHomeWatch
         }
 
         if let watchUsageMode = try? container.decode(WatchUsageMode.self, forKey: .watchUsageMode) {

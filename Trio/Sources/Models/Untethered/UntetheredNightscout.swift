@@ -225,7 +225,8 @@ enum UntetheredNightscout {
         bolusIncrement: Decimal,
         dosingMode: String,
         version: String,
-        watchBattery: (percent: Int, charging: Bool, at: Date)? = nil
+        watchBattery: (percent: Int, charging: Bool, at: Date)? = nil,
+        phoneBattery: (percent: Int, charging: Bool)? = nil
     ) throws -> Data {
         var determination = determination
         if units == .mmolL {
@@ -257,7 +258,8 @@ enum UntetheredNightscout {
             ),
             pump: Pump(clock: time, reservoir: determination.reservoir, bolusIncrement: bolusIncrement),
             created_at: time,
-            watchBattery: watchBattery.map { WatchBatteryField(battery: $0.percent, isCharging: $0.charging, timestamp: $0.at) }
+            watchBattery: watchBattery.map { WatchBatteryField(battery: $0.percent, isCharging: $0.charging, timestamp: $0.at) },
+            uploader: phoneBattery.map { UploaderField(battery: $0.percent, isCharging: $0.charging) }
         )
         return try JSONCoding.encoder.encode(status)
     }
@@ -269,6 +271,14 @@ enum UntetheredNightscout {
         let created_at: Date
         /// c308: the watch's battery, as the phone's status carries it (`WatchBattery`), while that setting is on.
         var watchBattery: WatchBatteryField?
+        /// c309: the iPhone's battery, where Nightscout and LoopFollow look for it, while the iPhone's last one is
+        /// recent.
+        var uploader: UploaderField?
+    }
+
+    private struct UploaderField: Encodable {
+        let battery: Int
+        let isCharging: Bool
     }
 
     private struct WatchBatteryField: Encodable {

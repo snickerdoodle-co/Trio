@@ -269,6 +269,8 @@ struct WatchConfigAppleWatchView: BaseView {
                     headerText: nil
                 )
 
+                watchReadingsUploadSection
+
                 // a workout session that is discarded at the end keeps Trio running through the session
                 SettingInputSection(
                     decimalValue: $decimalPlaceholder,
@@ -326,27 +328,6 @@ struct WatchConfigAppleWatchView: BaseView {
                     }
                     .listRowBackground(Color.chart)
                 }
-                SettingInputSection(
-                    decimalValue: $decimalPlaceholder,
-                    booleanValue: $state.untetheredTintHomeWatch,
-                    shouldDisplayHint: $shouldDisplayHint,
-                    selectedVerboseHint: Binding(
-                        get: { selectedVerboseHint },
-                        set: {
-                            selectedVerboseHint = $0.map { AnyView($0) }
-                            hintLabel = String(localized: "Tint Home Screen While Watch Loops")
-                        }
-                    ),
-                    units: state.units,
-                    type: .boolean,
-                    label: String(localized: "Tint Home Screen While Watch Loops"),
-                    miniHint: String(localized: "Color the whole home screen while the watch has the pump"),
-                    verboseHint: Text(
-                        "While the watch runs the loop, the home screen's background takes the watch mode color, so you see at a glance that the phone doesn't dose. When this is off, only the bar at the bottom shows it."
-                    ),
-                    headerText: nil
-                )
-
                 UntetheredSettingsSection(manager: resolver.resolve(UntetheredPhoneManager.self)!)
             }
 
@@ -398,15 +379,12 @@ struct WatchConfigAppleWatchView: BaseView {
                         .foregroundStyle(Color.accentColor)
                     }
                 ).listRowBackground(Color.chart)
+            }
 
-                Section(
-                    footer: Text(
-                        "When your iPhone stops getting readings, your watch sends its own readings to Nightscout, so your followers still see them.\n\nYour watch needs internet for this, through your iPhone, Wi-Fi or cellular. Without it, the watch sends the readings later, up to one day after they were taken."
-                    ),
-                    content: {
-                        Toggle("Upload Watch Readings to Nightscout", isOn: $state.uploadWatchReadingsToNightscout)
-                    }
-                ).listRowBackground(Color.chart)
+            // also for a G7 the watch reads directly: there the upload is the only setting of the watch's own readings;
+            // in watch mode it sits under Upload to Nightscout From the Watch
+            if !state.untetheredModeWatch {
+                watchReadingsUploadSection
             }
 
             Section(
@@ -522,6 +500,20 @@ struct WatchConfigAppleWatchView: BaseView {
         .settingsHighlightScroll()
         .scrollContentBackground(.hidden)
         .background(appState.trioBackgroundColor(for: colorScheme))
+    }
+
+    /// The watch's own readings to Nightscout: under the watch's loop upload while watch mode is on, on its own otherwise.
+    @ViewBuilder private var watchReadingsUploadSection: some View {
+        if state.cgmSharesWithWatch || state.watchReadsG7Directly {
+            Section(
+                footer: Text(
+                    "When your iPhone stops getting readings, your watch sends its own readings to Nightscout, so your followers still see them.\n\nYour watch needs internet for this, through your iPhone, Wi-Fi or cellular. Without it, the watch sends the readings later, up to one day after they were taken."
+                ),
+                content: {
+                    Toggle("Upload Watch Readings to Nightscout", isOn: $state.uploadWatchReadingsToNightscout)
+                }
+            ).listRowBackground(Color.chart)
+        }
     }
 }
 
@@ -798,4 +790,5 @@ private struct WatchComplicationPreviewsView: View {
         .scrollContentBackground(.hidden)
         .background(appState.trioBackgroundColor(for: colorScheme))
     }
+
 }
