@@ -523,6 +523,11 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     private var watchInChargeSince: Date?
     /// The silence already said: once per silence.
     private var watchSilenceNotifiedFor: Date?
+    /// When No Word From the Watch was last said for the current silence: it is said again every 15 minutes while
+    /// the silence lasts (12 December, third tester: the watch restarted in the cold and Trio stayed closed on it; the
+    /// one notice went by, and the watch looped again only when Trio was opened 30 minutes later).
+    private var watchSilenceLastNoticeAt: Date?
+    private static let watchSilenceRepeatEvery: TimeInterval = 15 * 60
     /// The silence the watch was asked about: once per silence. Kept until its answer or the session's end.
     private var watchSilenceAskedFor: Date?
     /// First the watch is asked whether it still holds the pump; a watch that answers it doesn't is relieved at once.
@@ -555,6 +560,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         guard isWatchInCharge, !state.session.isCheckingForeignSession else {
             watchInChargeSince = nil
             watchSilenceNotifiedFor = nil
+            watchSilenceLastNoticeAt = nil
             watchSilenceAskedFor = nil
             watchSilentNoticeDue = nil
             watchLinkDownNotifiedFor = nil
@@ -577,7 +583,10 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             notifyWatchLinkDown(minutes: Int(silence / 60))
         }
         let dueIn = Self.watchSilenceAfter - silence
-        guard dueIn <= Self.watchSilenceLookahead, watchSilenceNotifiedFor != reference else { return }
+        let firstNotice = watchSilenceNotifiedFor != reference
+        let repeatDue = !firstNotice &&
+            (watchSilenceLastNoticeAt.map { now.timeIntervalSince($0) >= Self.watchSilenceRepeatEvery } ?? false)
+        guard firstNotice ? dueIn <= Self.watchSilenceLookahead : repeatDue else { return }
         let minutes = max(Int(Self.watchSilenceAfter / 60), Int(silence / 60))
         let settings = settingsManager.settings
         if settings.nightscoutUploadWatch, settings.isUploadEnabled,
@@ -590,9 +599,14 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             return
         }
         // still in charge, and still the same silence, after the wait for Nightscout
-        guard isWatchInCharge, watchSilenceNotifiedFor != reference else { return }
-        watchSilenceNotifiedFor = reference
-        watchSilentNoticeDue = now.addingTimeInterval(max(dueIn, 0))
+        guard isWatchInCharge, firstNotice ? watchSilenceNotifiedFor != reference :
+            (WatchAppPresence.lastHeard ?? .distantPast) <= reference
+        else { return }
+        if firstNotice {
+            watchSilenceNotifiedFor = reference
+            watchSilentNoticeDue = now.addingTimeInterval(max(dueIn, 0))
+        }
+        watchSilenceLastNoticeAt = now.addingTimeInterval(max(dueIn, 0))
         warning(
             .watch,
             "Untethered: nothing from the watch for \(Int(silence / 60)) min while the phone reads the sensor" +
@@ -606,7 +620,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             )
         } else {
             content.body = String(
-                localized: "The watch has the pump, but the iPhone hasn't heard from it for \(minutes) minutes, though both are near the sensor. Open Trio on the watch and check that it loops. If it doesn't open, take the pump back on the iPhone."
+                localized: "The watch has the pump, but the iPhone hasn't heard from it for \(minutes) minutes, though both are near the sensor. The watch may have restarted, or Trio was closed on it: open Trio on the watch and check that it loops. If it doesn't open, take the pump back on the iPhone."
             )
         }
         content.sound = .default

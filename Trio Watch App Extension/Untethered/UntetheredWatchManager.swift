@@ -872,6 +872,7 @@ import WatchKit
             Task { await WatchLogger.shared.log("⌚️ Untethered: the takeover let go of the new-pod search's manager and searches with its own", force: true) }
         }
         let pump: PumpManager & ExclusiveDeviceControl
+        var freshSearch: (() -> (PumpManager & ExclusiveDeviceControl)?)?
         if let witness, data.session.startedWithoutPhone, data.handover == nil,
            witness.issuedAt != nil, witness.issuedAt == startCopyIssuedAt
         {
@@ -894,11 +895,18 @@ import WatchKit
                 return
             }
             pump = made
+            // a pod the watch hasn't met yet: its search may need a fresh manager (`takeover(continuing:)`)
+            if type.takeControlNeedsSearch(adopting: configuration, localState: localState(for: configuration.managerIdentifier)) {
+                freshSearch = { [weak self] in
+                    guard let self else { return nil }
+                    return type.init(adopting: configuration, localState: self.localState(for: configuration.managerIdentifier))
+                }
+            }
         }
         install(pump)
         // the phone's sessions before the hand-over are expected; only one after the watch has the pod counts
         pump.refusesForeignSessionsSince = nil
-        takeover(continuing: pump, showsBusy: true)
+        takeover(continuing: pump, showsBusy: true, freshSearch: freshSearch)
     }
 
     /// A bolus ends by the clock: the pump reports no change when it runs out, so the end is checked
@@ -1203,13 +1211,48 @@ import WatchKit
     }
 
     /// Reads the pod until the session's start succeeds; a later tick past the lease releases the pump.
-    private func takeover(continuing pump: PumpManager & ExclusiveDeviceControl, showsBusy: Bool = false) {
+    /// A takeover's search for a pod the watch hasn't met yet starts over with a fresh pod manager once, after this long.
+    /// 13 December (first tester, after a pod change): the takeover's manager never started its scan in the whole
+    /// 2 minutes, while one made 4 s after it was let go scanned at once and found the pod in 10 s. Each of OmnipodKit's
+    /// managers registers with watchOS's Bluetooth under the same restore identifier; one made while an older one is
+    /// still alive seems never to be told that Bluetooth is ready.
+    private static let takeoverFreshSearchAfter: TimeInterval = 30
+    /// The released manager's Bluetooth goes first.
+    private static let takeoverFreshSearchPause: UInt64 = 3_000_000_000
+
+    private func takeover(
+        continuing pump: PumpManager & ExclusiveDeviceControl,
+        showsBusy: Bool = false,
+        freshSearch: (() -> (PumpManager & ExclusiveDeviceControl)?)? = nil
+    ) {
         pump.takeControl()
         let epoch = data.session.epoch
         if showsBusy { isBusy = true }
         Task { @MainActor in
             defer { if showsBusy { self.isBusy = false } }
+            var pump = pump
+            var freshSearch = freshSearch
+            let started = Date()
             while self.data.session.phase == .starting, self.data.session.epoch == epoch {
+                if let make = freshSearch, Date().timeIntervalSince(started) >= Self.takeoverFreshSearchAfter {
+                    freshSearch = nil
+                    if !pump.isControlReleased { pump.releaseControl() }
+                    await WatchLogger.shared.log(
+                        "⌚️ Untethered: the takeover hasn't found the new pod in \(Int(Date().timeIntervalSince(started))) s; searching again with a fresh pod manager",
+                        force: true
+                    )
+                    try? await Task.sleep(nanoseconds: Self.takeoverFreshSearchPause)
+                    guard self.data.session.phase == .starting, self.data.session.epoch == epoch else { return }
+                    if let fresh = make() {
+                        self.install(fresh)
+                        fresh.refusesForeignSessionsSince = nil
+                        fresh.takeControl()
+                        pump = fresh
+                    } else {
+                        pump.takeControl()
+                    }
+                    continue
+                }
                 if let status = await self.readPump(pump) {
                     // a read that outlasted its try (the lease ran out, a newer try began) doesn't start the next one
                     guard self.data.session.phase == .starting, self.data.session.epoch == epoch else { return }

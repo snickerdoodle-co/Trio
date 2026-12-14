@@ -223,6 +223,12 @@ struct UntetheredStatusView: View {
             if unsynced > 0 {
                 return ("arrow.triangle.2.circlepath", .blue, "Syncing History", "\(unsynced) entries on the way to the phone")
             }
+            // the header agrees with the checklist below (14 December, second tester: “can take over” over a sensor
+            // the watch hadn't read yet after its pairing)
+            if UntetheredWatchManager.sensorNotPaired != nil {
+                return ("applewatch.slash", .secondary, "Phone in Charge",
+                        "The watch can take over once it reads the sensor itself")
+            }
             return ("applewatch.slash", .secondary, "Phone in Charge", "The watch can take over pump and sensor")
         }
     }
