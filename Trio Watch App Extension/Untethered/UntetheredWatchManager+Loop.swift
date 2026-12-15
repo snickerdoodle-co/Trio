@@ -278,8 +278,17 @@ extension UntetheredWatchManager {
                 )
             }
         }
-        // c309: the iPhone's battery as it last sent it, if within 15 minutes
-        let phone = WatchState.shared.phoneBattery.flatMap { Date().timeIntervalSince($0.at) < 15 * 60 ? ($0.percent, $0.charging) : nil }
+        // c309: the iPhone's battery as it last sent it, if within the hour: the watch uploads only while the phone
+        // is out of reach, so 15 minutes left Nightscout's battery blank for most of a day apart. An hour matches the
+        // watch's own battery in the phone's status.
+        let phone = WatchState.shared.phoneBattery.flatMap { Date().timeIntervalSince($0.at) < 60 * 60 ? ($0.percent, $0.charging) : nil }
+        // the TDD and the bolus recommendation the phone's own status carries (NightscoutManager.uploadDeviceStatus):
+        // its newest TDD row of the last 30 minutes, and the bolus calculator with no carbs
+        let tdd = data.tddRows.filter { $0.date > Date().addingTimeInterval(-30 * 60) }.max(by: { $0.date < $1.date })?.total
+        var recommendedBolus: Decimal?
+        if loop != nil {
+            recommendedBolus = await recommendBolus(carbs: 0, useReducedBolus: false, useSuperBolus: false)
+        }
         let status = loop.flatMap { loop in
             try? UntetheredNightscout.deviceStatus(
                 determination: loop.determination,
@@ -290,7 +299,9 @@ extension UntetheredWatchManager {
                 dosingMode: grant.dosingMode.rawValue,
                 version: version,
                 watchBattery: battery,
-                phoneBattery: phone
+                phoneBattery: phone,
+                tdd: tdd,
+                recommendedBolus: recommendedBolus
             )
         }
         // the session's own doses and carbs: the phone's copy uploaded them before the start

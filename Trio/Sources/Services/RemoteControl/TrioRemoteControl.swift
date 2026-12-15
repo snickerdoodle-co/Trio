@@ -258,10 +258,11 @@ extension TrioRemoteControl {
             protein: payload.commandType == .meal ? protein : nil,
             carbsDate: payload.scheduledTime.map { Date(timeIntervalSince1970: $0) }
         )
+        let order = WatchAnswerOrder()
         let answer = await manager.forwardRemoteTreatment(treatment) { [weak self] late in
-            Task { await self?.reportWatchAnswer(late, payload: payload, late: true) }
+            Task { await self?.reportLateWatchAnswer(late, payload: payload, order: order) }
         }
-        await reportWatchAnswer(answer, payload: payload, late: false)
+        await reportFirstWatchAnswer(answer, payload: payload, order: order)
     }
 
     /// An override or temp target while the watch has the pump: started or cancelled on the watch's own loop, which the
@@ -301,10 +302,40 @@ extension TrioRemoteControl {
             sentAt: Date(timeIntervalSince1970: payload.timestamp),
             action: action
         )
+        let order = WatchAnswerOrder()
         let answer = await manager.forwardRemoteAdjustment(adjustment) { [weak self] late in
-            Task { await self?.reportWatchAnswer(late, payload: payload, late: true) }
+            Task { await self?.reportLateWatchAnswer(late, payload: payload, order: order) }
         }
-        await reportWatchAnswer(answer, payload: payload, late: false)
+        await reportFirstWatchAnswer(answer, payload: payload, order: order)
+    }
+
+    /// c325: the wait's own answer. A "no answer" is left out once the watch's late answer has come: on 14 December
+    /// (third tester) the watch's answer reached the phone 1 s after the 25 s wait, and "processed (late answer)" and
+    /// "No answer from the Apple Watch yet" went out in the same second, so LoopFollow showed the second, the carbs
+    /// were sent again, and logged twice.
+    private func reportFirstWatchAnswer(
+        _ answer: UntetheredPhoneManager.RemoteTreatmentAnswer,
+        payload: CommandPayload,
+        order: WatchAnswerOrder
+    ) async {
+        if case .noAnswer = answer, await order.lateAnswerCame {
+            debug(.remote, "Remote command: the watch's answer came just after the wait, no \"no answer\" sent")
+        } else {
+            await reportWatchAnswer(answer, payload: payload, late: false)
+        }
+        await order.firstReported()
+    }
+
+    /// The watch's answer after the wait: always after the wait's own answer went out, so it is the last one the
+    /// sender sees.
+    private func reportLateWatchAnswer(
+        _ answer: UntetheredPhoneManager.RemoteTreatmentAnswer,
+        payload: CommandPayload,
+        order: WatchAnswerOrder
+    ) async {
+        await order.lateArrived()
+        await order.untilFirstReported()
+        await reportWatchAnswer(answer, payload: payload, late: true)
     }
 
     private func reportWatchAnswer(
@@ -331,6 +362,26 @@ extension TrioRemoteControl {
                 payload: payload
             )
         }
+    }
+}
+
+/// c325: one remote command passed to the watch: whether its late answer came, and the wait's own answer sent first.
+actor WatchAnswerOrder {
+    private(set) var lateAnswerCame = false
+    private var firstDone = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    func lateArrived() { lateAnswerCame = true }
+
+    func firstReported() {
+        firstDone = true
+        waiting.forEach { $0.resume() }
+        waiting.removeAll()
+    }
+
+    func untilFirstReported() async {
+        if firstDone { return }
+        await withCheckedContinuation { waiting.append($0) }
     }
 }
 

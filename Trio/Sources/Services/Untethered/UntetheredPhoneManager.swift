@@ -1394,7 +1394,14 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
                 UntetheredGate.update { $0.applied[epoch] = $0.applied[epoch] ?? [:] }
                 requestSync(epoch: epoch)
             case let .failed(reason):
-                setError(reason)
+                // c324: the end of the watch's own look at the pod (no word from the phone for 10 min) is no failed
+                // takeover: nobody asked the watch to take over, so no error on the watch-mode page (third tester,
+                // 14 December: "The watch did not take over the pump." three times outside watch mode)
+                if afterLook {
+                    debug(.watch, "Untethered: the watch only looked at the pod; the pump stays on the phone")
+                } else {
+                    setError(reason)
+                }
             case .releasePump:
                 // the watch started without the phone and has the pod: the phone stops reaching for it
                 for _ in 0 ..< 60 where apsManager.isLooping.value {

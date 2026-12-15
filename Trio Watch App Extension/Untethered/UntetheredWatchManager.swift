@@ -190,6 +190,8 @@ import WatchKit
     @ObservationIgnored private var recordFlights: [UUID: (ids: Set<UUID>, sentAt: Date)] = [:]
     /// A background batch is being put together (`queueBatchInBackground`): the next waits for it.
     @ObservationIgnored private var queueingInBackground = false
+    /// c326: when the watch last logged why it queued no history in the background, once per 4 min.
+    @ObservationIgnored private var lastBackgroundSkipLog: Date?
     private static let takeoverReadInterval: UInt64 = 8_000_000_000
     /// A missing standing grant is asked for at most this often.
     private static let standingGrantRequestInterval: TimeInterval = 5 * 60
@@ -1921,7 +1923,10 @@ import WatchKit
     /// backlog builds up; never with the sensor's link up or in the 30 s before the next reading. The phone's confirmation comes
     /// queued too.
     private func queueBatchInBackground(_ batch: (epoch: Int, records: [UntetheredRecord])) -> Bool {
-        guard backgroundBatchAllowed(), !queueingInBackground else { return false }
+        if let blocker = backgroundBatchBlocker() ?? (queueingInBackground ? "a batch is being queued" : nil) {
+            logBackgroundSkip(blocker)
+            return false
+        }
         let epoch = batch.epoch
         let unsent = store.data.unsent
         var records = (store.data.pending[epoch] ?? [:]).values
@@ -1929,7 +1934,10 @@ import WatchKit
             .sorted { $0.date < $1.date }
         // the newest loop always goes: with more than one message's worth, the oldest wait
         if records.count > Self.recordsPerMessage { records = Array(records.suffix(Self.recordsPerMessage)) }
-        guard !records.isEmpty else { return false }
+        guard !records.isEmpty else {
+            logBackgroundSkip("no unsent record in this session")
+            return false
+        }
         queueingInBackground = true
         // A batch still waiting in WatchConnectivity's queue is replaced, not added to: only the one being sent counts
         // as going out. Checking that one alone let a batch pile up at every wake (9–10 December, first tester: about
@@ -1978,10 +1986,36 @@ import WatchKit
 
     /// In the background, clear of the sensor's link and of the 30 s before the next reading.
     private func backgroundBatchAllowed() -> Bool {
-        guard WKApplication.shared().applicationState != .active, !watchCGMIsConnected(cgmManager) else { return false }
+        backgroundBatchBlocker() == nil
+    }
+
+    /// c326: what keeps the history from WatchConnectivity's background queue right now, nil when it may go. The third
+    /// tester's watch queued nothing in the background all day on 14 December (the first tester's: 488 times in
+    /// 32 h), and its loops reached the iPhone up to 3 h late; their log couldn't show why.
+    private func backgroundBatchBlocker() -> String? {
+        if WKApplication.shared().applicationState == .active { return "Trio is in front on the watch" }
+        if watchCGMIsConnected(cgmManager) { return "the sensor link is up" }
         let now = Date()
-        if let end = sensorWindowEnd(now: now), end.timeIntervalSince(now) > UntetheredSensorWindow.tail { return false }
-        return true
+        if let end = sensorWindowEnd(now: now), end.timeIntervalSince(now) > UntetheredSensorWindow.tail {
+            return "inside the sensor's reading window"
+        }
+        return nil
+    }
+
+    /// c326: once per 4 min, with the phone's reachability and how many records wait, so a day's log shows why the
+    /// history didn't go.
+    private func logBackgroundSkip(_ reason: String) {
+        let now = Date()
+        if let last = lastBackgroundSkipLog, now.timeIntervalSince(last) < 4 * 60 { return }
+        lastBackgroundSkipLog = now
+        let waiting = store.data.unsent.count
+        let reachable = WCSession.default.isReachable
+        Task {
+            await WatchLogger.shared.log(
+                "⌚️ Untethered: no history queued in the background: \(reason) (\(waiting) record(s) waiting, phone reachable: \(reachable))",
+                force: true
+            )
+        }
     }
 
     private func recordBatchFailed(flightID: UUID, ids: [UUID]) {

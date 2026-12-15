@@ -126,6 +126,44 @@ import Testing
         #expect(pump["bolusIncrement"] as? Double == 0.05)
         #expect(pump["battery"] == nil)
         #expect(status["uploader"] == nil)
+        // a past loop, as the phone uploads one synced from the watch: no recommendation, no TDD
+        #expect(openaps["recommendedBolus"] == nil)
+        #expect(suggested["TDD"] == nil)
+    }
+
+    @Test("status: a live loop from the watch carries the TDD and the bolus recommendation, as the phone's does")
+    func liveStatus() throws {
+        let data = try UntetheredNightscout.deviceStatus(
+            determination: try determination(),
+            enactedAt: Date(timeIntervalSince1970: 1_793_088_810),
+            automates: true,
+            units: .mgdL,
+            bolusIncrement: 0.05,
+            dosingMode: "closed",
+            version: "1.0.2",
+            phoneBattery: (64, false),
+            tdd: 23.45,
+            recommendedBolus: 0.35
+        )
+        let status = try object(data)
+        let openaps = try #require(status["openaps"] as? [String: Any])
+        #expect(openaps["recommendedBolus"] as? Double == 0.35)
+        for part in ["suggested", "enacted"] {
+            let determination = try #require(openaps[part] as? [String: Any])
+            #expect(determination["TDD"] as? Double == 23.45)
+            let reason = determination["reason"] as? String
+            #expect(reason == "COB: 0, Dev: 18, BGI: -2, ISF: 180→170, Target: 100, minPredBG 90, TDD: 23.45 U")
+        }
+        #expect((status["uploader"] as? [String: Any])?["battery"] as? Int == 64)
+    }
+
+    @Test("status: the TDD goes where the phone puts it in the reason")
+    func tddInReason() {
+        #expect(
+            UntetheredNightscout.injectTDD(into: "COB: 0, minPredBG 90, IOBpredBG 110; Setting basal to 0.8", tdd: 20)
+                == "COB: 0, minPredBG 90, IOBpredBG 110, TDD: 20 U; Setting basal to 0.8"
+        )
+        #expect(UntetheredNightscout.injectTDD(into: "Waiting for data", tdd: 20) == "Waiting for data, TDD: 20 U")
     }
 
     @Test("status: no enacted part when the pump didn't take it, or the loop doesn't dose")
