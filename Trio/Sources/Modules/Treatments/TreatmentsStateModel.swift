@@ -153,6 +153,16 @@ extension Treatments {
         var watchAnswerTitle = ""
         var watchAnswerMessage = ""
 
+        /// c327: the iPhone hasn't heard from the watch lately: asked before a bolus or meal goes to it.
+        var showWatchContactWarning = false
+        var watchContactWarningMessage = ""
+        @ObservationIgnored private var watchContactWarningAnswer: CheckedContinuation<Bool, Never>?
+
+        @MainActor func answerWatchContactWarning(send: Bool) {
+            watchContactWarningAnswer?.resume(returning: send)
+            watchContactWarningAnswer = nil
+        }
+
         /// The watch has the pump: a bolus or meal from here goes to it (`UntetheredPhoneManager.sendFromPhone`).
         var watchWithPump: UntetheredPhoneManager? {
             guard let manager = TrioApp.resolver.resolve(UntetheredPhoneManager.self), manager.isWatchInCharge else { return nil }
@@ -605,6 +615,16 @@ extension Treatments {
             guard units != nil || hasMeal else {
                 hideModal()
                 return
+            }
+            if let contactWarning = UntetheredPhoneManager.phoneCommandContactWarning() {
+                let goAhead = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+                    Task { @MainActor in
+                        self.watchContactWarningAnswer = continuation
+                        self.watchContactWarningMessage = contactWarning
+                        self.showWatchContactWarning = true
+                    }
+                }
+                guard goAhead else { return }
             }
             if units != nil {
                 do {

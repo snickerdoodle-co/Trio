@@ -618,6 +618,16 @@ extension Treatments {
             } message: {
                 Text(state.watchAnswerMessage)
             }
+            .alert("Apple Watch Out of Touch", isPresented: $state.showWatchContactWarning) {
+                Button("Send Anyway") {
+                    state.answerWatchContactWarning(send: true)
+                }
+                Button("Cancel", role: .cancel) {
+                    state.answerWatchContactWarning(send: false)
+                }
+            } message: {
+                Text(state.watchContactWarningMessage)
+            }
         }
 
         var progressText: ProgressText {

@@ -1826,22 +1826,58 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     /// app as reachable only while it is open); the watch refuses it once it is 2 minutes old, so nothing arrives
     /// later by surprise.
     @MainActor func sendFromPhone(_ treatment: UntetheredRemoteTreatment) async -> RemoteTreatmentAnswer {
-        await forwardRemote(
+        let answer = await forwardRemote(
             .remoteTreatment(treatment),
             id: treatment.id,
             summary: "from the iPhone's screens: " + treatment.summary,
             wakingWatch: true,
             late: Self.notifyLateWatchAnswer
         )
+        Self.notifyIfNotOnScreen(answer)
+        return answer
     }
 
     @MainActor func sendFromPhone(_ adjustment: UntetheredRemoteAdjustment) async -> RemoteTreatmentAnswer {
-        await forwardRemote(
+        let answer = await forwardRemote(
             .remoteAdjustment(adjustment),
             id: adjustment.id,
             summary: "from the iPhone's screens: " + adjustment.summary,
             wakingWatch: true,
             late: Self.notifyLateWatchAnswer
+        )
+        Self.notifyIfNotOnScreen(answer)
+        return answer
+    }
+
+    /// c327: the iPhone hasn't heard from the watch for this long, so a command from its screens may not reach the
+    /// watch within the 2 minutes it accepts one.
+    private static let phoneCommandContactWarnAfter: TimeInterval = 5 * 60
+
+    /// c327: a warning to show before a command from the iPhone's screens goes to the watch, nil when the watch was
+    /// heard from lately. On 15 December (third tester) a meal bolus from the iPhone's bolus screen reached the watch
+    /// only after 129 s, was refused as too old, and was entered again 15 minutes later.
+    static func phoneCommandContactWarning(now: Date = Date()) -> String? {
+        guard let heard = WatchAppPresence.lastHeard else { return nil }
+        let silent = now.timeIntervalSince(heard)
+        guard silent >= phoneCommandContactWarnAfter else { return nil }
+        let minutes = Int(silent / 60)
+        return String(
+            localized: "The iPhone last heard from the Apple Watch \(minutes) minutes ago. If the watch doesn't get this within 2 minutes, it refuses it, and you get a notice to enter it again."
+        )
+    }
+
+    /// c327: the watch's answer arrived while Trio wasn't on screen, so its alert wouldn't be seen: a notice instead.
+    /// On 15 December the screen was left 8 s after sending, and the watch's refusal came 2 minutes later unseen.
+    @MainActor private static func notifyIfNotOnScreen(_ answer: RemoteTreatmentAnswer) {
+        guard UIApplication.shared.applicationState != .active else { return }
+        let shown = describe(answer)
+        let content = UNMutableNotificationContent()
+        content.title = shown.title
+        content.body = shown.message.isEmpty ? String(localized: "The Apple Watch carried it out.") : shown.message
+        content.sound = .default
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: "untethered.phoneCommand." + UUID().uuidString, content: content, trigger: nil),
+            withCompletionHandler: nil
         )
     }
 
