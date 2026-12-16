@@ -96,8 +96,6 @@ import WatchKit
     @ObservationIgnored var podPrefetch: (task: Task<Date?, Never>, at: Date)?
     /// When the session's pod connection last came up, for the watchOS count's clock (c225).
     @ObservationIgnored var podConnectedAt: Date?
-    /// When an SMB was last left for the next reading after a long temp connection (c225): only once in a row.
-    @ObservationIgnored var smbLeftAt: Date?
     /// c306: this loop kept a temp one pod step off its determination's rate (c305): the rate that runs, and its
     /// minutes left.
     @ObservationIgnored var keptTemp: (rate: Double, minutesLeft: Int)?

@@ -428,16 +428,32 @@ extension UntetheredWatchManager {
         // 2026-10-20 02:25 and 12:11): none starts once the loop has no background time left
         guard !loopHoldExpired else { throw UntetheredWatchError.noBackgroundTime }
         keptTemp = nil
+        // c328: the SMB first, then the temp, each in a fresh pod connection. Before, the temp went first and an SMB
+        // after a temp whose connection ran past 4.5 s waited for the next reading (c225): 203 of 690 SMB decisions
+        // in 20 days of watch logs, about 5 minutes late, and 63 of them gone at the next loop. An SMB connection takes
+        // about 3 s, so it rarely runs long; the temp after it isn't held back (a zero temp is the dosing engine's
+        // safety), and the log shows whether its connection then counts toward the watchOS limit.
+        var smbSent = false
+        // as the phone: no SMB on top of a bolus still running, e.g. the meal bolus just started
+        if data.grant?.dosingMode == dosingMode, let units = determination.units, units > 0,
+           pump.status.bolusState == .noBolus
+        {
+            let smbLinkAt = Date()
+            await freshPodLink(pump, for: "SMB")
+            guard !loopHoldExpired else { throw UntetheredWatchError.noBackgroundTime }
+            guard mayDose else { throw UntetheredWatchError.noPump }
+            try await pump.enactBolus(units: units.nearestDouble, automatic: true)
+            notePodConnectionRun(pump, since: smbLinkAt, doneAt: Date(), for: "SMB")
+            smbSent = true
+        }
         var sentTemp = false
-        var tempLinkAt: Date?
-        var tempDoneAt: Date?
         if let rate = determination.rate, let duration = determination.duration,
            tempAlreadyRunning(rate.nearestDouble, minutes: Double(truncating: duration as NSNumber), pump: pump)
         {
-            // not sent again; an SMB after it then goes in this wake
+            // not sent again
         } else if let rate = determination.rate, let duration = determination.duration {
-            tempLinkAt = Date()
-            await freshPodLink(pump, for: "temp basal")
+            let tempLinkAt = Date()
+            await freshPodLink(pump, for: smbSent ? "temp basal after the SMB" : "temp basal")
             guard !loopHoldExpired else { throw UntetheredWatchError.noBackgroundTime }
             guard mayDose else { throw UntetheredWatchError.noPump }
             try await pump.enactTempBasal(
@@ -445,36 +461,9 @@ extension UntetheredWatchManager {
                 for: TimeInterval(truncating: duration as NSNumber) * 60
             )
             sentTemp = true
-            tempDoneAt = Date()
-            notePodConnectionRun(pump, since: tempLinkAt, doneAt: tempDoneAt, for: "temp basal")
+            notePodConnectionRun(pump, since: tempLinkAt, doneAt: Date(), for: smbSent ? "temp basal after the SMB" : "temp basal")
         }
-        // as the phone: no SMB on top of a bolus still running, e.g. the meal bolus just started
-        if data.grant?.dosingMode == dosingMode, let units = determination.units, units > 0,
-           pump.status.bolusState == .noBolus
-        {
-            guard !loopHoldExpired else { throw UntetheredWatchError.noBackgroundTime }
-            guard mayDose else { throw UntetheredWatchError.noPump }
-            // the SMB in a connection of its own
-            if let ran = tempConnectionRanLong(linkAt: tempLinkAt, doneAt: tempDoneAt) {
-                smbLeftAt = Date()
-                Task {
-                    await WatchLogger.shared.log(
-                        String(format: "⌚️ Untethered: SMB %@ U left for the next reading: the temp's pod connection ran %.1f s", "\(units)", ran),
-                        force: true
-                    )
-                }
-                return true
-            }
-            smbLeftAt = nil
-            let smbLinkAt = Date()
-            await freshPodLink(pump, for: "SMB")
-            guard !loopHoldExpired else { throw UntetheredWatchError.noBackgroundTime }
-            guard mayDose else { throw UntetheredWatchError.noPump }
-            try await pump.enactBolus(units: units.nearestDouble, automatic: true)
-            notePodConnectionRun(pump, since: smbLinkAt, doneAt: Date(), for: "SMB")
-            return true
-        }
-        if !sentTemp { await readPodAheadOfNextWake(pump) }
+        if !sentTemp, !smbSent { await readPodAheadOfNextWake(pump) }
         return true
     }
 
@@ -516,28 +505,15 @@ extension UntetheredWatchManager {
         Task { await WatchLogger.shared.log("⌚️ Untethered: fresh pod connection for the \(what)", force: true) }
     }
 
-    /// c225 (sysdiagnose of 25 November, 14:00): once a pod connection has gone past about 5 s, the watch stays over
-    /// the watchOS limit until the app is suspended, and a fresh connection doesn't start the clock again: the SMB's
-    /// connection after a temp that ended 5 s into its connection added 16 to the count. Temps that ended by 4 s
-    /// (13:00, 14:35) added nothing, and their SMBs in a connection of their own nothing either. So after a temp
-    /// that ran past 4.5 s the SMB waits for the next reading, which works it out again; only once in a row.
-    /// How long the temp's connection had run when the temp was done; nil when it stayed under the limit.
-    private func tempConnectionRanLong(linkAt: Date?, doneAt: Date?) -> TimeInterval? {
-        guard let linkAt, let doneAt, let connected = podConnectedAt, connected >= linkAt, connected <= doneAt,
-              WKApplication.shared().applicationState != .active, !isKeptAwake,
-              smbLeftAt.map({ Date().timeIntervalSince($0) > 8 * 60 }) ?? true
-        else { return nil }
-        let ran = doneAt.timeIntervalSince(connected)
-        // c307: 4.5 s again (c306 had 5.5): the temp's own messages start counting at about 6 s, but an SMB in a
-        // fresh connection after a temp that ended 5 s into its connection added 16 (c225), so that stays
-        return ran > 4.5 ? ran : nil
-    }
-
     /// EJM0's idea (EJM0/Trio a418bdc): in a background wake, a temp at the rate already running with at least 15
     /// minutes left isn't sent again. oref re-sets a running zero temp every 5 to 10 minutes as its planned length
     /// changes, and each pod connection that runs past about 5 s counts toward the watchOS limit that cuts all of
     /// Trio's links near 200 (c221). The next wake can still extend it.
     private func tempAlreadyRunning(_ rate: Double, minutes: Double, pump: PumpManager) -> Bool {
+        // c328 (dnzxy, 16 December): a zero temp is always sent again, as the phone sends it: extending it is the
+        // dosing engine's safety when looping stops. 833 of the 855 temps not sent again in 20 days of watch logs were
+        // zero temps, and 308 of those had under 30 minutes left.
+        guard rate > 0 else { return false }
         guard WKApplication.shared().applicationState != .active, !isKeptAwake,
               case let .tempBasal(dose) = pump.status.basalDeliveryState,
               dose.endDate.timeIntervalSinceNow >= 15 * 60
@@ -923,7 +899,23 @@ extension UntetheredWatchManager {
         }
         func refuse(_ reason: String) {
             answer(false, reason)
-            notify(id: Self.notificationPrefix + "remote", title: String(localized: "Remote Command Refused"), body: reason)
+            // c329: says what didn't happen, time-sensitive so it buzzes and stays, and for an entry from the
+            // iPhone's own screens (made by the person with the watch) what to do. On 15 December (third tester) a
+            // meal bolus from the iPhone's bolus screen reached the watch 129 s late, was refused, and "Remote
+            // Command Refused" went by unnoticed until the meal was entered again 15 minutes later.
+            let hasBolus = (treatment.bolus ?? 0) > 0
+            let hasMeal = (treatment.carbs ?? 0) > 0 || (treatment.fat ?? 0) > 0 || (treatment.protein ?? 0) > 0
+            let title: String
+            switch (hasMeal, hasBolus) {
+            case (true, true): title = String(localized: "Meal and Bolus Not Done")
+            case (true, false): title = String(localized: "Meal Not Logged")
+            case (false, true): title = String(localized: "Bolus Not Given")
+            default: title = String(localized: "Remote Command Refused")
+            }
+            let body = treatment.validFor != nil
+                ? reason + " " + String(localized: "Enter it again on the watch.")
+                : reason
+            notify(id: Self.notificationPrefix + "remote", title: title, body: body, asksForAction: true)
         }
         guard data.session.phase == .active, epoch == data.session.epoch, !isFinalizing, pumpManager != nil,
               let grant = data.grant
