@@ -190,6 +190,8 @@ import WatchKit
     @ObservationIgnored private var queueingInBackground = false
     /// c326: when the watch last logged why it queued no history in the background, once per 4 min.
     @ObservationIgnored private var lastBackgroundSkipLog: Date?
+    /// c334: a background batch waits for the sensor's link to close, under a short process hold.
+    @ObservationIgnored private var waitingForSensorLinkToQueue = false
     private static let takeoverReadInterval: UInt64 = 8_000_000_000
     /// A missing standing grant is asked for at most this often.
     private static let standingGrantRequestInterval: TimeInterval = 5 * 60
@@ -1923,6 +1925,9 @@ import WatchKit
     private func queueBatchInBackground(_ batch: (epoch: Int, records: [UntetheredRecord])) -> Bool {
         if let blocker = backgroundBatchBlocker() ?? (queueingInBackground ? "a batch is being queued" : nil) {
             logBackgroundSkip(blocker)
+            if watchCGMIsConnected(cgmManager), WKApplication.shared().applicationState != .active {
+                queueAfterSensorLinkCloses()
+            }
             return false
         }
         let epoch = batch.epoch
@@ -1999,6 +2004,43 @@ import WatchKit
         }
         return nil
     }
+
+    /// c334: the loop often ends while the sensor's link is still up (the pod goes at once after the reading), and
+    /// the batch was skipped until the next loop, which ended the same way: on 16 December the third tester's watch
+    /// looped every 5 min for 40 min on the table, while nothing reached the iPhone ("the sensor link is up" at every
+    /// wake, up to 43 records waiting), so the iPhone showed no loop for 20 minutes. The link closes a few seconds
+    /// after the reading: the watch holds the process up to 12 s for it, then queues the history.
+    private func queueAfterSensorLinkCloses() {
+        guard !waitingForSensorLinkToQueue else { return }
+        waitingForSensorLinkToQueue = true
+        let started = Date()
+        let release = Self.holdProcess(reason: "Untethered: history after the sensor's link", upTo: Self.sensorLinkQueueWait + 2)
+        func check() {
+            if !watchCGMIsConnected(cgmManager) {
+                waitingForSensorLinkToQueue = false
+                let after = Date().timeIntervalSince(started)
+                Task {
+                    await WatchLogger.shared.log(
+                        "⌚️ Untethered: the sensor's link closed \(String(format: "%.1f", after)) s later, queueing the history now",
+                        force: true
+                    )
+                }
+                streamRecords()
+                // the queueing itself runs off the main thread: a moment more before the process may sleep
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { release() }
+                return
+            }
+            guard Date().timeIntervalSince(started) < Self.sensorLinkQueueWait else {
+                waitingForSensorLinkToQueue = false
+                release()
+                return
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { check() }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { check() }
+    }
+
+    static let sensorLinkQueueWait: TimeInterval = 12
 
     /// c326: once per 4 min, with the phone's reachability and how many records wait, so a day's log shows why the
     /// history didn't go.

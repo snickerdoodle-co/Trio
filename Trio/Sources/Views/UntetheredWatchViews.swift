@@ -653,3 +653,61 @@ struct UntetheredStartSheet: View {
         }
     }
 }
+
+/// c333: the pod's own settings (deactivating it, a pod change) need the pod on the iPhone. While the watch has it, the
+/// iPhone's pod manager refuses every command: a deactivation fails with "pod not connected", and the Discard Pod the
+/// Omnipod screens then offer would forget a pod the watch still doses. The third tester changed a pod that way in
+/// December, after many tries and a manual hand-back. The pump comes back first; the pod's settings open as soon as
+/// the iPhone has it.
+struct UntetheredPumpSettingsGate<Content: View>: View {
+    @ObservedObject var manager: UntetheredPhoneManager
+    @ViewBuilder var content: () -> Content
+    @State private var confirmTakeBack = false
+
+    private var watchHasPump: Bool { manager.isWatchInCharge || manager.state.pumpReturnPending }
+
+    var body: some View {
+        if watchHasPump {
+            NavigationStack {
+                List {
+                    Section {
+                        Text("The Watch Has the Pump").font(.headline)
+                        Text(
+                            "Deactivating the pod, a pod change and the pod's settings work on the iPhone only once it has the pump. Take it back here; the pod's settings open as soon as the iPhone has it."
+                        )
+                        .font(.subheadline)
+                    }
+                    Section {
+                        if manager.isBusy {
+                            HStack(spacing: 10) {
+                                ProgressView()
+                                Text("Taking the pump back…").foregroundStyle(.secondary)
+                            }
+                        }
+                        Button("Take Back the Pump") { confirmTakeBack = true }
+                            .disabled(manager.isBusy)
+                    } footer: {
+                        Text(
+                            "The iPhone reaches for the pod first and takes the pump without waiting for the watch, so there is no in-between: either the iPhone has the pump, or nothing changes and the watch keeps running. The watch's records follow when it is next in reach."
+                        )
+                    }
+                    if let error = manager.state.lastError {
+                        Section { Text(error).font(.footnote).foregroundStyle(.red) }
+                    }
+                }
+                .navigationTitle("Insulin Pump")
+                .navigationBarTitleDisplayMode(.inline)
+            }
+            .onAppear {
+                debug(.watch, "Untethered: the pod's settings opened while the watch has the pump: taking it back first")
+            }
+            .confirmationDialog("Take back the pump?", isPresented: $confirmTakeBack, titleVisibility: .visible) {
+                Button("Take Back") { Task { await manager.forceTakeBack() } }
+            } message: {
+                Text("Watch mode ends and the iPhone has the pump again, so the pod can be deactivated or changed here.")
+            }
+        } else {
+            content()
+        }
+    }
+}

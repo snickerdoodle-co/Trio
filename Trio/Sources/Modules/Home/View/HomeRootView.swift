@@ -331,12 +331,15 @@ extension Home {
             )
             .sheet(isPresented: $state.shouldDisplayPumpSetupSheet) {
                 if let pumpManager = state.provider.apsManager.pumpManager {
-                    PumpConfig.PumpSettingsView(
-                        pumpManager: pumpManager,
-                        bluetoothManager: state.provider.apsManager.bluetoothManager!,
-                        completionDelegate: state,
-                        setupDelegate: state
-                    )
+                    // c333: the pod's settings only once the iPhone has the pump
+                    UntetheredPumpSettingsGate(manager: resolver.resolve(UntetheredPhoneManager.self)!) {
+                        PumpConfig.PumpSettingsView(
+                            pumpManager: pumpManager,
+                            bluetoothManager: state.provider.apsManager.bluetoothManager!,
+                            completionDelegate: state,
+                            setupDelegate: state
+                        )
+                    }
                 } else if let pumpEntry = state.setupPumpEntry {
                     PumpConfig.PumpSetupView(
                         pumpEntry: pumpEntry,

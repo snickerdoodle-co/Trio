@@ -2295,6 +2295,8 @@ extension UntetheredWatchManager: CGMManagerDelegate {
 
     /// Neither a reading nor a loop for this long: the watch's own sensor link isn't working.
     static let sensorStallLimit: TimeInterval = 20 * 60
+    /// c332: no reading of the watch's own, no loop and a failed pod try for this long: the watch hears neither device.
+    static let ownReadingAndPodStallLimit: TimeInterval = 15 * 60
 
     /// No reading and no loop: the pod check above stands back (the sensor is what's missing), but nothing else
     /// would end the session either, and the watch can't loop without readings. The phone takes the pump back,
@@ -2302,10 +2304,29 @@ extension UntetheredWatchManager: CGMManagerDelegate {
     func checkSensorStall(now: Date = Date()) {
         // the phone's reading first: with it the sensor isn't missing
         takePendingPhoneReading(now: now)
-        guard data.session.phase == .active,
-              let lastLoop = loopReference,
-              now.timeIntervalSince(lastLoop) > Self.sensorStallLimit
-        else { return }
+        guard data.session.phase == .active, let lastLoop = loopReference else { return }
+        // c332: neither the sensor nor the pod heard from the watch. The iPhone's readings kept the 20-minute check
+        // below from firing, as the sensor wasn't missing for them, and one pod try isn't the two of the pod check:
+        // 16 December, asleep with the watch on the wrist and the body between it and the pod and sensor, the watch
+        // lost both at 21:29, its one pod try failed at 21:41, and the pump went back to the iPhone at 22:00, half an
+        // hour without a loop. No reading of its own and no loop for 15 minutes, with a pod try failed since the last
+        // loop, hands back at the next wake. The watch keeps the pump until the iPhone's revoke arrives, and loops
+        // again if the sensor and the pod come back first.
+        if now.timeIntervalSince(lastLoop) > Self.ownReadingAndPodStallLimit,
+           now.timeIntervalSince(ownReadingAt ?? .distantPast) > Self.ownReadingAndPodStallLimit,
+           podLinkFailures.contains(where: { $0 > lastLoop })
+        {
+            if requestHandback(minutes: Int(now.timeIntervalSince(lastLoop) / 60), reason: .noReadings, now: now) {
+                Task {
+                    await WatchLogger.shared.log(
+                        "⌚️ Untethered: no reading of its own and no loop for \(Int(now.timeIntervalSince(lastLoop) / 60)) min, and the pod not reached since: handing back early",
+                        force: true
+                    )
+                }
+            }
+            return
+        }
+        guard now.timeIntervalSince(lastLoop) > Self.sensorStallLimit else { return }
         let newest = sensorGlucose.map(\.dateString).max()
         guard newest.map({ now.timeIntervalSince($0) > Self.sensorStallLimit }) ?? true else { return }
         requestHandback(minutes: Int(now.timeIntervalSince(lastLoop) / 60), reason: .noReadings, now: now)
