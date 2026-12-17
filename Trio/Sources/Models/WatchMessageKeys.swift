@@ -126,6 +126,8 @@ enum WatchMessageKeys {
     static let pumpBatteryPercent = "pumpBatteryPercent"
     /// The watch's own battery (percent, charging, date), for the phone's device status upload.
     static let watchBattery = "watchBattery"
+    /// c336: the watch's newest loop in watch mode (date, session, temp, SMB, IOB), in the application context.
+    static let untetheredLoopHeartbeat = "untetheredLoopHeartbeat"
     /// With the battery: what a start without the iPhone needs, as the watch sees it (`readinessReport`).
     static let watchReadiness = "watchReadiness"
     static let pumpExpiresAt = "pumpExpiresAt"

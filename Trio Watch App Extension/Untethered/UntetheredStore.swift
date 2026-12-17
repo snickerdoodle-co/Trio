@@ -23,6 +23,8 @@ struct UntetheredWatchData: Codable {
     var glucose: [BloodGlucose] = []
     /// Smoothed value per reading id while smoothing is on; the algorithm reads these, the screens the raw ones.
     var smoothedGlucose: [String: Decimal] = [:]
+    /// c335: the watch's UKF smoother's learned state, from the grant and after every smoothing.
+    var ukfState: UnscentedKalmanFilter.PersistedState?
     var carbs: [CarbsEntry] = []
     var tempTargets: [TempTarget] = []
     var activeOverride: Override?
@@ -124,6 +126,7 @@ extension UntetheredWatchData {
         glucose = try container.decodeIfPresent([BloodGlucose].self, forKey: .glucose) ?? defaults.glucose
         smoothedGlucose = try container.decodeIfPresent([String: Decimal].self, forKey: .smoothedGlucose) ?? defaults
             .smoothedGlucose
+        ukfState = try container.decodeIfPresent(UnscentedKalmanFilter.PersistedState.self, forKey: .ukfState)
         carbs = try container.decodeIfPresent([CarbsEntry].self, forKey: .carbs) ?? defaults.carbs
         tempTargets = try container.decodeIfPresent([TempTarget].self, forKey: .tempTargets) ?? defaults.tempTargets
         activeOverride = try container.decodeIfPresent(Override.self, forKey: .activeOverride)

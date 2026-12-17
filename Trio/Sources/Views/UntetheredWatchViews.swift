@@ -249,7 +249,7 @@ struct UntetheredBannerSlot<Content: View, Banner: View>: View {
                     : silentMinutes.map { $0 >= Int(UntetheredPhoneManager.watchLinkDownAfter / 60) } == true
                     ? String(localized: "⚠️ Connection to the Watch Down")
                     : silentMinutes != nil ? String(localized: "⚠️ No Word From the Watch")
-                    : String(localized: "Watch mode on Apple Watch"),
+                    : manager.watchLoopText(now: context.date).title,
                 manager.isBluetoothOff
                     ? (manager.state.pumpReturnPending
                         ? String(localized: "The phone can't reach the pump and nothing doses. Turn Bluetooth on.")
@@ -275,7 +275,7 @@ struct UntetheredBannerSlot<Content: View, Banner: View>: View {
                                 localized: "Nothing from the watch for \($0) min, though both are near the sensor. Open Trio on the watch and check that it loops, or tap here to take the pump back."
                             )
                     }
-                    ?? String(localized: "The phone doesn't dose. Bolus and carbs are entered on the watch."),
+                    ?? manager.watchLoopText(now: context.date).subtitle,
                 manager.isWatchInCharge && !manager.isReachingWatch,
                 { showActions = manager.isWatchInCharge && !manager.isReachingWatch }
             )

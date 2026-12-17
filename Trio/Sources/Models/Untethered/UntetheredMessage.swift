@@ -248,6 +248,8 @@ struct UntetheredGrant: Codable, Equatable {
     let preferences: Preferences
     var dosingMode: DosingMode
     let smoothGlucose: Bool
+    /// c335: what the phone's UKF smoother has learned (its measurement noise), so the watch's continues from it.
+    var ukfState: UnscentedKalmanFilter.PersistedState? = nil
     let units: GlucoseUnits
     let tdd: OrefPipeline.TDDSummary
     /// Without enough days of TDD the dynamic ISF formulas stay off, as on the phone.

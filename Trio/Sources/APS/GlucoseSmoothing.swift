@@ -3,6 +3,43 @@ import Foundation
 /// AAPS exponential glucose smoothing, shared by the phone and the untethered watch so both feed the
 /// algorithm the same values.
 enum GlucoseSmoothing {
+    /// c335: dev's UKF smoothing (`BaseFetchGlucoseManager.ukfSmoothed`, #1302) over plain readings, for the
+    /// watch's loop, so a watch session doses from the same smoothed values as the phone: the same window after the
+    /// newest gap of 12 min or more, the same rows (not a 38), raw floored at 39 while fewer than 4 readings follow
+    /// a gap, the same rounding. `readings` oldest first; `smoother` carries what the filter learned between calls,
+    /// as the phone's shared one does. nil where the phone writes nothing.
+    static func ukfSmoothed(_ readings: [(date: Date?, glucose: Int)], smoother: UnscentedKalmanFilter) -> [Decimal?] {
+        let minimumSmoothedGlucose: Decimal = 39
+        let timestamps = readings.map { $0.date.map { Int64($0.timeIntervalSince1970 * 1000) } }
+        let newestFirst = zip(readings, timestamps).reversed().compactMap { reading, ts in
+            ts.map { InMemoryGlucoseValue(timestamp: $0, value: Double(reading.glucose)) }
+        }
+        let window = GlucoseBucketing.recentWindow(newestFirst)
+        var values = [Decimal?](repeating: nil, count: readings.count)
+        // a merge keeps the newest timestamp, so absorbed rows sit up to 2 min before the oldest point
+        guard let oldest = window.last?.timestamp else { return values }
+        let cutoff = oldest - 2 * 60000
+        let rows = readings.indices.filter { (timestamps[$0] ?? .min) >= cutoff && readings[$0].glucose > 38 }
+        guard rows.count >= 4 else {
+            for i in rows { values[i] = max(Decimal(readings[i].glucose), minimumSmoothedGlucose) }
+            return values
+        }
+        let grid = smoother.smooth(window)
+        for i in rows {
+            guard let ts = timestamps[i], let s = GlucoseBucketing.interpolatedSmoothed(at: ts, grid: grid) else { continue }
+            values[i] = max(Decimal(s).rounded(toPlaces: 0), minimumSmoothedGlucose)
+        }
+        return values
+    }
+
+    /// Where the phone's `BaseFetchGlucoseManager` keeps the UKF's learned state; the grant hands it to the watch.
+    static let ukfStateKey = "adaptiveSmoothing.ukfPersistedState"
+
+    static var phoneUkfState: UnscentedKalmanFilter.PersistedState? {
+        guard let saved = UserDefaults.standard.data(forKey: ukfStateKey) else { return nil }
+        return try? JSONDecoder().decode(UnscentedKalmanFilter.PersistedState.self, from: saved)
+    }
+
     /// Readings the phone smooths over: the last day, at most this many.
     static let maximumReadings = 350
 

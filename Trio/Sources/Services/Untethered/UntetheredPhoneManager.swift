@@ -281,6 +281,18 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
                 }
             }
             .store(in: &subscriptions)
+        // c336: while the phone is open, Nightscout is asked for the watch's loop too: the phone far from the sensor
+        // gets no readings to check on
+        Publishers.Merge(
+            NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification).map { _ in () },
+            Timer.publish(every: 60, on: .main, in: .common).autoconnect().map { _ in () }
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] _ in
+            guard UIApplication.shared.applicationState == .active else { return }
+            Task { @MainActor in await self?.checkNightscoutForWatchLoop() }
+        }
+        .store(in: &subscriptions)
         glucoseStorage.updatePublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
@@ -288,6 +300,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
                     await self?.checkForeignSession()
                     await self?.tickWhileWaiting()
                     await self?.checkWatchSilence()
+                    await self?.checkNightscoutForWatchLoop()
                     await self?.checkWatchBattery()
                     self?.holdForWatchLoop()
                     self?.checkReadiness()
@@ -647,6 +660,91 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     /// The watch has the pump, its last battery report (under an hour old) says 10 % or less and not charging, and the
     /// phone reads the sensor itself, so it is near: the phone asks for the pump back. A watch that answers hands back
     /// with its history; one that stays silent is relieved by `takeBackIfHandbackUnanswered`.
+    /// c336: the newest loop of the watch the phone knows of, from the watch's heartbeat or from Nightscout, before
+    /// its records come: what the loop circle and the banner show while the watch has the pump.
+    struct WatchLoopNews: Equatable {
+        let date: Date
+        let viaNightscout: Bool
+        let temp: Decimal?
+        let smb: Decimal?
+        let iob: Decimal?
+    }
+
+    @Published private(set) var watchLoopNews: WatchLoopNews?
+    private var lastNightscoutLoopCheck: Date?
+
+    /// The newest loop of the watch the phone knows of, from its records, its heartbeat or Nightscout.
+    var watchLastLoopDate: Date { max(apsManager.lastLoopDate, watchLoopNews?.date ?? .distantPast) }
+
+    @MainActor func receiveLoopHeartbeat(_ beat: [String: Any]) {
+        guard isWatchInCharge, let seconds = beat["date"] as? Double, (beat["epoch"] as? Int) == state.session.epoch
+        else { return }
+        let date = Date(timeIntervalSince1970: seconds)
+        guard date > (watchLoopNews?.date ?? .distantPast), date <= Date().addingTimeInterval(60) else { return }
+        func value(_ key: String) -> Decimal? { (beat[key] as? Double).map { Decimal($0) } }
+        watchLoopNews = WatchLoopNews(date: date, viaNightscout: false, temp: value("temp"), smb: value("smb"), iob: value("iob"))
+        apsManager.adoptLoop(at: date)
+        debug(.watch, "Untethered: the watch's loop of \(Int(Date().timeIntervalSince(date))) s ago, from its heartbeat")
+    }
+
+    /// c336: with no loop of the watch heard of for 10 minutes, Nightscout may have one: the watch uploads its loops
+    /// itself over Wi-Fi or its cellular connection, also out of the phone's reach (the phone at home, the watch at
+    /// school). At most every 4 minutes, while the phone is open or reads the sensor. In watch mode the phone doesn't
+    /// loop, so a loop in Nightscout newer than the newest the phone knows of is the watch's.
+    @MainActor func checkNightscoutForWatchLoop() async {
+        guard isWatchShownInCharge else {
+            watchLoopNews = nil
+            return
+        }
+        let now = Date()
+        let known = watchLastLoopDate
+        guard now.timeIntervalSince(known) > 10 * 60 else { return }
+        if let last = lastNightscoutLoopCheck, now.timeIntervalSince(last) < 4 * 60 { return }
+        let settings = settingsManager.settings
+        guard settings.nightscoutUploadWatch, settings.isUploadEnabled else { return }
+        lastNightscoutLoopCheck = now
+        guard let newest = await nightscoutManager.fetchNewestDeviceStatusDate(), newest > known,
+              newest <= now.addingTimeInterval(60), isWatchShownInCharge
+        else { return }
+        watchLoopNews = WatchLoopNews(date: newest, viaNightscout: true, temp: nil, smb: nil, iob: nil)
+        apsManager.adoptLoop(at: newest)
+        debug(.watch, "Untethered: no loop of the watch heard of for \(Int(now.timeIntervalSince(known) / 60)) min; Nightscout has one \(Int(now.timeIntervalSince(newest) / 60)) min old")
+    }
+
+    /// What the banner says while the watch has the pump and nothing is wrong with the link: the watch's newest loop.
+    func watchLoopText(now: Date) -> (title: String, subtitle: String) {
+        let age = now.timeIntervalSince(watchLastLoopDate)
+        let minutes = max(0, Int(age / 60))
+        let ageText = minutes < 60 ? String(localized: "\(minutes) min") :
+            String(localized: "\(minutes / 60) h \(minutes % 60) min")
+        guard watchLastLoopDate > .distantPast, age < 24 * 60 * 60 else {
+            return (
+                String(localized: "Watch mode on Apple Watch"),
+                String(localized: "The phone doesn't dose. Bolus and carbs are entered on the watch.")
+            )
+        }
+        if age > 15 * 60 {
+            return (
+                String(localized: "Watch Mode · No News for \(ageText)"),
+                String(
+                    localized: "The iPhone last heard of a loop on the watch \(ageText) ago, so this screen may be behind: out of each other's reach, the iPhone can't see the watch's loops. The watch may well be looping: check it, or Nightscout. Tap here to take the pump back."
+                )
+            )
+        }
+        var details: [String] = []
+        if let news = watchLoopNews, news.date == watchLastLoopDate {
+            if let temp = news.temp { details.append(String(localized: "temp \(String(format: "%.2f", NSDecimalNumber(decimal: temp).doubleValue)) U/h")) }
+            if let smb = news.smb, smb > 0 { details.append(String(localized: "SMB \(String(format: "%.2f", NSDecimalNumber(decimal: smb).doubleValue)) U")) }
+            if let iob = news.iob { details.append(String(localized: "IOB \(String(format: "%.1f", NSDecimalNumber(decimal: iob).doubleValue)) U")) }
+            if news.viaNightscout { details.append(String(localized: "via Nightscout")) }
+        }
+        let detailText = details.isEmpty ? "" : " (" + details.joined(separator: ", ") + ")"
+        return (
+            String(localized: "Watch mode on Apple Watch"),
+            String(localized: "Last loop on the watch \(ageText) ago\(detailText). Bolus and carbs are entered on the watch.")
+        )
+    }
+
     @MainActor func checkWatchBattery() async {
         guard state.session.phase == .active, !UntetheredGate.isLocked,
               watchBatteryHandBackFor != state.session.epoch,
@@ -2079,6 +2177,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             preferences: preferences,
             dosingMode: settings.dosingMode,
             smoothGlucose: settings.smoothGlucose,
+            ukfState: settings.smoothGlucose ? GlucoseSmoothing.phoneUkfState : nil,
             units: settings.units,
             tdd: tdd,
             hasSufficientTDD: try await tddStorage.hasSufficientTDD(),
@@ -2679,7 +2778,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         {
             let context = CoreDataStack.shared.newTaskContext()
             context.name = "untetheredSmoothing"
-            await fetchGlucoseManager.exponentialSmoothingGlucose(context: context)
+            await fetchGlucoseManager.applyGlucoseSmoothing(context: context)
         }
         return records.filter { applied[$0.key]?.id == $0.id }.map(\.id)
     }

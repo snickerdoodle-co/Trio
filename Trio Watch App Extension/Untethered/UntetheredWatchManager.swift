@@ -190,6 +190,8 @@ import WatchKit
     @ObservationIgnored private var queueingInBackground = false
     /// c326: when the watch last logged why it queued no history in the background, once per 4 min.
     @ObservationIgnored private var lastBackgroundSkipLog: Date?
+    /// c335: the watch's UKF smoother and the session it was seeded for; a new grant seeds a new one.
+    @ObservationIgnored var ukfSmoother: (epoch: Int, filter: UnscentedKalmanFilter)?
     /// c334: a background batch waits for the sensor's link to close, under a short process hold.
     @ObservationIgnored private var waitingForSensorLinkToQueue = false
     private static let takeoverReadInterval: UInt64 = 8_000_000_000
@@ -601,6 +603,7 @@ import WatchKit
         data.pumpHistory = grant.pumpHistory
         data.glucose = grant.glucose
         data.smoothedGlucose = grant.smoothedGlucose
+        data.ukfState = grant.ukfState
         data.carbs = grant.carbs
         data.tempTargets = grant.tempTargets
         data.activeOverride = grant.activeOverride

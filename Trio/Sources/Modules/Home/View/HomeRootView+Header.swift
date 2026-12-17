@@ -190,7 +190,8 @@ extension Home.RootView {
                 lastGlucoseDate: state.lastGlucoseDate,
                 lastPumpCommsDate: state.lastPumpCommsDate,
                 hasDeviceIssue: state.hasDeviceIssue,
-                determination: state.determinationsFromPersistence
+                determination: state.determinationsFromPersistence,
+                watchMode: resolver.resolve(UntetheredPhoneManager.self)?.isWatchShownInCharge ?? false
             )
             .onTapGesture {
                 state.isLoopStatusPresented = true

@@ -736,6 +736,32 @@ import Testing
         #expect(rising.last!! <= 120 && rising.last!! >= 110)
     }
 
+    @Test("smoothing (c335): the watch's UKF keeps steady glucose, falls back to raw after a gap, skips a 38")
+    func ukfSmoothing() {
+        func series(_ values: [Int], every minutes: Double = 5) -> [(date: Date?, glucose: Int)] {
+            values.enumerated().map { (date: t0.addingTimeInterval(Double($0.offset) * minutes * 60), glucose: $0.element) }
+        }
+        let steady = GlucoseSmoothing.ukfSmoothed(series(Array(repeating: 120, count: 12)), smoother: UnscentedKalmanFilter())
+        #expect(steady.allSatisfy { $0 == 120 })
+
+        // a 20-minute gap leaves two readings: too few for the filter, so they keep their raw values
+        var gapped = series([100, 110, 120, 130, 140])
+        gapped += [(date: t0.addingTimeInterval(45 * 60), glucose: 150), (date: t0.addingTimeInterval(50 * 60), glucose: 160)]
+        let afterGap = GlucoseSmoothing.ukfSmoothed(gapped, smoother: UnscentedKalmanFilter())
+        #expect(afterGap.suffix(2) == [150, 160])
+        #expect(afterGap.prefix(5).allSatisfy { $0 == nil })
+
+        var withError = series([120, 121, 122, 123, 124, 125])
+        withError[5].glucose = 38
+        #expect(GlucoseSmoothing.ukfSmoothed(withError, smoother: UnscentedKalmanFilter()).last! == nil)
+
+        // what the phone's filter learned goes to the watch in the grant and back out unchanged
+        let state = UnscentedKalmanFilter.PersistedState(learnedR: 36, lastProcessedTimestamp: 1000, sensorSessionId: 2)
+        let restored = UnscentedKalmanFilter()
+        restored.restore(state)
+        #expect(restored.persistedState.learnedR == 36)
+    }
+
     @Test("wire: a full day's grant fits an interactive message") func grantSize() throws {
         let base = grant()
         let readings = (0 ..< 288).map { index -> BloodGlucose in

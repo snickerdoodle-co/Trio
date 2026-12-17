@@ -1331,6 +1331,10 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
     }
 
     func session(_: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
+        if let beat = applicationContext[WatchMessageKeys.untetheredLoopHeartbeat] as? [String: Any] {
+            WatchAppPresence.heardFromWatch()
+            Task { @MainActor in self.untethered.receiveLoopHeartbeat(beat) }
+        }
         if let battery = applicationContext[WatchMessageKeys.watchBattery] as? [String: Any] {
             WatchBatteryStore.store(battery)
             Task { @MainActor in await self.untethered.checkWatchBattery() }

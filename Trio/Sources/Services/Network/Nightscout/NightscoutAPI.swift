@@ -285,14 +285,15 @@ extension NightscoutAPI {
         }
     }
 
-    /// The time of the newest device status (a loop, whichever device uploaded it); nil when there is none.
+    /// The time of the newest device status with a loop in it (`openaps`), whichever device uploaded it; nil when there
+    /// is none. c336: a status without one (an uploader or battery update) said nothing about a loop.
     func fetchNewestDeviceStatusDate() async throws -> Date? {
         var components = URLComponents()
         components.scheme = url.scheme
         components.host = url.host
         components.port = url.port
         components.path = Config.statusPath
-        components.queryItems = [URLQueryItem(name: "count", value: "1")]
+        components.queryItems = [URLQueryItem(name: "count", value: "10")]
         guard let url = components.url else { throw URLError(.badURL) }
 
         var request = URLRequest(url: url)
@@ -302,7 +303,10 @@ extension NightscoutAPI {
         }
         let (data, _) = try await URLSession.shared.data(for: request)
         guard let statuses = try JSONSerialization.jsonObject(with: data) as? [[String: Any]],
-              let createdAt = statuses.first?["created_at"] as? String
+              let createdAt = statuses.first(where: { status in
+                  guard let openaps = status["openaps"] as? [String: Any] else { return false }
+                  return openaps["suggested"] != nil || openaps["enacted"] != nil
+              })?["created_at"] as? String
         else { return nil }
         return Formatter.iso8601withFractionalSeconds.date(from: createdAt) ?? Formatter.iso8601.date(from: createdAt)
     }

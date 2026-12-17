@@ -198,6 +198,7 @@ extension UntetheredWatchManager {
                                 ),
                                 epoch: self.data.session.epoch
                             )
+                            self.sendLoopHeartbeat(at: now, determination: determination)
                         }
                     } catch {
                         record(enactedAt: nil)
@@ -398,20 +399,55 @@ extension UntetheredWatchManager {
         store.record(UntetheredRecord(key: UntetheredRecord.tddKey(now), date: now, kind: .tdd(row)), epoch: data.session.epoch)
     }
 
-    /// The phone's `exponentialSmoothingGlucose` over the watch's readings: CGM only, the last day, at most
-    /// `GlucoseSmoothing.maximumReadings`.
+    /// c336: after each loop, its time and what it did go to the phone in the application context: only the newest is
+    /// kept, nothing queues up, and it isn't held back for the sensor's link as the history is. The phone shows the loop
+    /// at its next wake, before the records come (16 December, third tester: the watch looped every 5 min for 40 min,
+    /// and the phone, beside it, showed no loop for over 20 minutes). A few hundred bytes in a wake that runs anyway.
+    func sendLoopHeartbeat(at date: Date, determination: Determination) {
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
+        var beat: [String: Any] = ["date": date.timeIntervalSince1970, "epoch": data.session.epoch]
+        if let rate = determination.rate { beat["temp"] = NSDecimalNumber(decimal: rate).doubleValue }
+        if let units = determination.units { beat["smb"] = NSDecimalNumber(decimal: units).doubleValue }
+        if let iob = determination.iob { beat["iob"] = NSDecimalNumber(decimal: iob).doubleValue }
+        do {
+            try WatchAppContext.update(WatchMessageKeys.untetheredLoopHeartbeat, beat)
+        } catch {
+            Task { await WatchLogger.shared.log("⌚️ Untethered: loop heartbeat not handed to WatchConnectivity: \(error.localizedDescription)") }
+        }
+    }
+
+    /// The phone's `applyGlucoseSmoothing` over the watch's readings (c335): dev's UKF (#1302), as the phone doses
+    /// from since dev 1.0.2.142, instead of the exponential smoother, so a watch session and the phone smooth alike.
+    /// CGM only, the last 34 h and at most 500 readings, as the phone's fetch. The filter starts from what the phone's
+    /// had learned (the grant) and carries its learning from loop to loop, across relaunches too.
     func smoothGlucose() {
         guard data.grant?.smoothGlucose == true else { return }
-        let dayAgo = Date().addingTimeInterval(-24 * 60 * 60)
+        let since = Date().addingTimeInterval(-34 * 60 * 60)
         let readings = data.glucose
-            .filter { $0.sgv != nil && $0.dateString >= dayAgo }
+            .filter { $0.sgv != nil && $0.dateString >= since }
             .sorted { $0.dateString < $1.dateString }
-            .suffix(GlucoseSmoothing.maximumReadings)
-        let smoothed = GlucoseSmoothing.smoothed(readings.map { (date: $0.dateString, glucose: $0.sgv ?? 0) })
+            .suffix(500)
+        let epoch = data.session.epoch
+        let filter: UnscentedKalmanFilter
+        if let current = ukfSmoother, current.epoch == epoch {
+            filter = current.filter
+        } else {
+            filter = UnscentedKalmanFilter()
+            if let state = data.ukfState { filter.restore(state) }
+            ukfSmoother = (epoch, filter)
+        }
+        let smoothed = GlucoseSmoothing.ukfSmoothed(readings.map { (date: $0.dateString, glucose: $0.sgv ?? 0) }, smoother: filter)
+        let state = filter.persistedState
         store.update { data in
             for (reading, value) in zip(readings, smoothed) {
+                // as the phone: a 38 holds no smoothed value, so the algorithm reads the raw error value
+                if reading.sgv == 38 {
+                    data.smoothedGlucose[reading.id] = nil
+                    continue
+                }
                 if let value { data.smoothedGlucose[reading.id] = value }
             }
+            data.ukfState = state
         }
     }
 

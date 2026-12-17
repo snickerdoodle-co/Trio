@@ -20,6 +20,9 @@ struct LoopView: View {
     let hasDeviceIssue: Bool
 
     let determination: [OrefDetermination]
+    /// c336: the watch has the pump: the time is the watch's newest loop the phone knows of, and an old one means the
+    /// phone hasn't heard, not that nothing loops: grey with the watch's sign, never red.
+    var watchMode: Bool = false
 
     /// Fraction of the ring removed at *each* of the two horizontal gaps (3 and 9 o'clock),
     /// leaving a top and a bottom arc. Anything short of full automation reads as an open ring;
@@ -115,6 +118,10 @@ struct LoopView: View {
         } else if dosingMode.automation == .off {
             // checked before the determination, which never carries a timestamp in open loop
             status = String(localized: "not dosing", comment: "Accessibility: loop status")
+        } else if watchMode {
+            status = timerDate.timeIntervalSince(lastLoopDate) - Config.lag > 10.minutes.timeInterval
+                ? String(localized: "watch mode, no recent news of the watch's loops", comment: "Accessibility: loop status")
+                : String(localized: "watch mode, the watch loops", comment: "Accessibility: loop status")
         } else if determination.first?.timestamp == nil {
             status = String(localized: "not looping", comment: "Accessibility: loop status")
         } else {
@@ -187,6 +194,8 @@ struct LoopView: View {
                     Text("looping")
                 } else if manualTempBasal {
                     Text("Manual")
+                } else if watchMode {
+                    Label(timeString, systemImage: "applewatch").labelStyle(.titleAndIcon)
                 } else if determination.first?.deliverAt != nil {
                     Text(timeString)
                 } else {
@@ -203,7 +212,10 @@ struct LoopView: View {
     }
 
     private var color: Color {
-        Self.ringColor(
+        if watchMode, timerDate.timeIntervalSince(lastLoopDate) - Config.lag > 10.minutes.timeInterval {
+            return .secondary
+        }
+        return Self.ringColor(
             automation: dosingMode.automation,
             manualTempBasal: manualTempBasal,
             hasDeviceIssue: hasDeviceIssue,
