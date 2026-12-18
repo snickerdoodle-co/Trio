@@ -40,6 +40,8 @@ struct UntetheredSession: Codable, Equatable {
         case watchHoldsPump(epoch: Int, status: UntetheredPodStatus?)
         /// The pod reported a foreign controller before the watch's message arrived.
         case foreignSessionDetected(UntetheredPodStatus?)
+        /// c337: the watch can't be reached for the ownership question after a foreign session.
+        case foreignQueryUnreachable
         /// Records of a newer session the phone never granted reached it: whether the watch holds the pump is asked,
         /// not assumed (Ponytail's review, 15 November).
         case watchRecordsSeen(epoch: Int)
@@ -78,6 +80,12 @@ struct UntetheredSession: Codable, Equatable {
     static let statusQueryGrace: TimeInterval = 10
     /// If the watch cannot answer the ownership query, read the pod and recover control after this wait.
     static let statusQueryResponseTimeout: TimeInterval = 3 * 60
+    /// c337: the wait instead, when the watch can't be reached for the question anyway. The watch's look at the pod
+    /// (no word from the phone for 10 minutes) holds it about 30 s; the take-back then reads the pod and audits its
+    /// delivered total against the records before the phone doses again, as after the long wait. Waiting for an answer
+    /// that can't come held the phone's dosing 3 to 10 minutes, five times in a day (third tester, 17 December, watch
+    /// on the charger out of reach).
+    static let foreignQueryUnreachableWait: TimeInterval = 30
 
     private(set) var phase = Phase.idle
     private(set) var epoch = 0
@@ -111,6 +119,8 @@ struct UntetheredSession: Codable, Equatable {
 
     /// Phone: set when a refused pod command, not a start, made it ask the watch. Optional so older saved states load.
     private(set) var checkingForeignSession: Bool?
+    /// Phone, c337: the watch couldn't be reached for that question. Optional so older saved states load.
+    private(set) var foreignQueryUnreachable: Bool?
     /// Phone: this session ended with the watch's hand-back. Optional so older saved states load.
     private(set) var handedBack: Bool?
     /// The phone is only asking whether the watch has the pump after another controller used the pod. It shows as
@@ -193,8 +203,15 @@ struct UntetheredSession: Codable, Equatable {
             leaseExpiresAt = now
             statusQueried = true
             checkingForeignSession = true
+            foreignQueryUnreachable = nil
             startStatus = status
             return [.send(.statusQuery)]
+
+        // c337: only for a foreign session on the pod, never for records of a session the phone didn't know (those
+        // say the watch had one, so its answer is awaited)
+        case (.starting, .foreignQueryUnreachable) where checkingForeignSession == true && startStatus != nil:
+            foreignQueryUnreachable = true
+            return []
 
         case let (_, .received(_, messageEpoch)) where messageEpoch != epoch:
             return []
@@ -282,8 +299,10 @@ struct UntetheredSession: Codable, Equatable {
                 statusQueried = true
                 return [.send(.statusQuery)]
             }
-            let responseDeadline = leaseExpiresAt
-                .addingTimeInterval(Self.statusQueryGrace + Self.statusQueryResponseTimeout)
+            let wait = foreignQueryUnreachable == true && checkingForeignSession == true
+                ? Self.foreignQueryUnreachableWait
+                : Self.statusQueryGrace + Self.statusQueryResponseTimeout
+            let responseDeadline = leaseExpiresAt.addingTimeInterval(wait)
             guard statusQueried, now > responseDeadline else { return [] }
             phase = .idle
             forced = true
@@ -446,5 +465,6 @@ extension UntetheredSession {
         handbackOfferedAt = try container.decodeIfPresent(Date.self, forKey: .handbackOfferedAt)
         handbackLetGo = try container.decodeIfPresent(Bool.self, forKey: .handbackLetGo) ?? handbackLetGo
         handedBack = try container.decodeIfPresent(Bool.self, forKey: .handedBack)
+        foreignQueryUnreachable = try container.decodeIfPresent(Bool.self, forKey: .foreignQueryUnreachable)
     }
 }

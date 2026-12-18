@@ -284,7 +284,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         // c336: while the phone is open, Nightscout is asked for the watch's loop too: the phone far from the sensor
         // gets no readings to check on
         Publishers.Merge(
-            NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification).map { _ in () },
+            Foundation.NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification).map { _ in () },
             Timer.publish(every: 60, on: .main, in: .common).autoconnect().map { _ in () }
         )
         .receive(on: DispatchQueue.main)
@@ -1713,6 +1713,16 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
                 : nil
         }
         await apply(.foreignSessionDetected(startStatus))
+        // c337: a watch out of reach can't answer soon; the pod's audit at the take-back says whether it only looked
+        if state.session.isCheckingForeignSession,
+           !(WCSession.isSupported() && WCSession.default.activationState == .activated && WCSession.default.isReachable)
+        {
+            debug(
+                .watch,
+                "Untethered: the watch can't be reached for the question; reading the pod back in \(Int(UntetheredSession.foreignQueryUnreachableWait)) s unless it answers"
+            )
+            await apply(.foreignQueryUnreachable)
+        }
     }
 
     // MARK: - Transport

@@ -430,6 +430,39 @@ import Testing
         #expect(watch.isIdle)
     }
 
+    @Test("foreign session, c337: a watch out of reach costs 30 s, not the full wait, and only after a pod look")
+    func foreignSessionUnreachableWatch() {
+        var phone = UntetheredSession()
+        #expect(phone.phone(.foreignSessionDetected(podStatus), now: t0) == [.send(.statusQuery)])
+        #expect(phone.phone(.foreignQueryUnreachable, now: t0) == [])
+        let wait = UntetheredSession.foreignQueryUnreachableWait
+        #expect(phone.phone(.tick, now: t0 + wait - 1) == [])
+        #expect(phone.phone(.tick, now: t0 + wait + 1) == [.takePump])
+        #expect(phone.isIdle)
+        // the take-back is the silent watch's: a session the watch started meanwhile is revoked, its records come over
+        #expect(phone.unknownWatchSince != nil)
+
+        // a reachable watch keeps the full wait for its answer
+        var reachable = UntetheredSession()
+        _ = reachable.phone(.foreignSessionDetected(podStatus), now: t0)
+        #expect(reachable.phone(.tick, now: t0 + wait + 1) == [])
+
+        // records of a session the phone never knew: the watch had one, so its answer is awaited in full
+        var records = UntetheredSession()
+        _ = records.phone(.watchRecordsSeen(epoch: Int(t0.timeIntervalSince1970) + 5), now: t0)
+        #expect(records.phone(.foreignQueryUnreachable, now: t0) == [])
+        #expect(records.phone(.tick, now: t0 + wait + 1) == [])
+
+        // a new foreign session starts without the earlier one's mark
+        var again = UntetheredSession()
+        _ = again.phone(.foreignSessionDetected(podStatus), now: t0)
+        _ = again.phone(.foreignQueryUnreachable, now: t0)
+        _ = again.phone(.watchHoldsPump(epoch: again.epoch + 1, status: nil), now: t0 + 1)
+        #expect(again.isIdle)
+        _ = again.phone(.foreignSessionDetected(podStatus), now: t0 + 600)
+        #expect(again.phone(.tick, now: t0 + 600 + wait + 1) == [])
+    }
+
     @Test("foreign session: a watch session started after the phone's forced take is adopted, not revoked")
     func foreignSessionLaterWatchStart() {
         var phone = UntetheredSession()
