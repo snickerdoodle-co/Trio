@@ -160,7 +160,7 @@ import WidgetKit
         didSet { UserDefaults.standard.set(untetheredMode, forKey: WatchMessageKeys.untetheredModeWatch) }
     }
     /// Persisted so a relaunched watch app does not show restricted actions before the phone sends fresh state
-    var watchUsageMode: WatchUsageMode =
+    var watchUsageMode =
         WatchUsageMode(rawValue: UserDefaults.standard.string(forKey: WatchMessageKeys.watchUsageMode) ?? "") ?? .companion {
         didSet { UserDefaults.standard.set(watchUsageMode.rawValue, forKey: WatchMessageKeys.watchUsageMode) }
     }

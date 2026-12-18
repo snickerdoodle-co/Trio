@@ -1,5 +1,61 @@
 import Foundation
+import Network
 import Security
+
+/// c340: which network the watch has when it uploads, for the log only. watchOS can answer an upload with "no internet"
+/// while the watch is on cellular and Trio runs in the background (fourth tester, 17 December: error -1009 for every
+/// reading while the iPhone was off); the line now says whether the watch had Wi-Fi, cellular or the iPhone's link.
+enum WatchNetworkPath {
+    private final class Box: @unchecked Sendable {
+        let lock = NSLock()
+        var path: NWPath?
+    }
+
+    private static let box = Box()
+    private static let monitor: NWPathMonitor = {
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { path in
+            box.lock.lock()
+            box.path = path
+            box.lock.unlock()
+        }
+        monitor.start(queue: DispatchQueue(label: "org.nightscout.trio.watch.network-path"))
+        return monitor
+    }()
+
+    /// Starts watching the network, so a line written after the upload has the path. Cheap to call again.
+    static func start() { _ = monitor }
+
+    /// e.g. "via cellular", "via Wi-Fi", "via the iPhone", "no network (cellular there: no)", with ", low data" when
+    /// Low Data Mode limits it.
+    static var summary: String {
+        start()
+        box.lock.lock()
+        let path = box.path
+        box.lock.unlock()
+        guard let path else { return "network not known yet" }
+        func name(_ type: NWInterface.InterfaceType) -> String {
+            switch type {
+            case .wifi: return "Wi-Fi"
+            case .cellular: return "cellular"
+            case .other: return "the iPhone"
+            case .wiredEthernet: return "wired"
+            case .loopback: return "loopback"
+            @unknown default: return "other"
+            }
+        }
+        let available = path.availableInterfaces.map { name($0.type) }
+        let lowData = path.isConstrained ? ", low data" : ""
+        guard path.status == .satisfied else {
+            let cellular = path.availableInterfaces.contains { $0.type == .cellular } ? "yes" : "no"
+            return "no network (cellular there: \(cellular)\(lowData))"
+        }
+        let used = [NWInterface.InterfaceType.wifi, .cellular, .other, .wiredEthernet]
+            .first { path.usesInterfaceType($0) }
+            .map(name) ?? (available.first ?? "unknown")
+        return "via \(used)\(lowData)"
+    }
+}
 
 actor WatchNightscoutUploader {
     static let shared = WatchNightscoutUploader()
@@ -51,6 +107,7 @@ actor WatchNightscoutUploader {
         guard let first = due.first, let last = due.last, !isUploading else { return }
         isUploading = true
         defer { isUploading = false }
+        WatchNetworkPath.start()
 
         do {
             let existing = try await fetchEntryDates(
@@ -69,10 +126,14 @@ actor WatchNightscoutUploader {
             Self.savePending(left)
             WatchLogger.shared.info(
                 .data,
-                "Nightscout: \(batch.count) watch reading(s) uploaded, \(due.count - batch.count) already there, \(left.count) waiting"
+                "Nightscout: \(batch.count) watch reading(s) uploaded, \(due.count - batch.count) already there, \(left.count) waiting · \(WatchNetworkPath.summary)"
             )
         } catch {
-            WatchLogger.shared.warning(.data, "Nightscout: \(pending.count) watch reading(s) waiting", error: Self.redacted(error))
+            WatchLogger.shared.warning(
+                .data,
+                "Nightscout: \(pending.count) watch reading(s) waiting · \(WatchNetworkPath.summary)",
+                error: Self.redacted(error)
+            )
         }
     }
 
