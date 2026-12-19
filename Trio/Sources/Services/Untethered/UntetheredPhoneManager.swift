@@ -1875,6 +1875,9 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     /// `late`. Main queue only.
     private var remoteTreatmentWaits: [UUID: CheckedContinuation<RemoteTreatmentAnswer, Never>] = [:]
     private var remoteTreatmentLate: [UUID: (RemoteTreatmentAnswer) -> Void] = [:]
+    /// c341: commands whose answer was already handled. The watch sends each answer on two routes (message and
+    /// queue), so a second copy is expected and only noted as such.
+    private var remoteTreatmentAnswered: Set<UUID> = []
     /// Within the ~30 s iOS gives the app for a push in the background. A later answer wakes the app as it arrives.
     private static let remoteTreatmentWait: TimeInterval = 25
 
@@ -1917,6 +1920,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             // until the watch would refuse the command anyway
             try? await Task.sleep(nanoseconds: UInt64(UntetheredRemoteTreatment.window * 1_000_000_000))
             self.remoteTreatmentLate[id] = nil
+            self.remoteTreatmentAnswered.remove(id)
         }
         return await withCheckedContinuation { continuation in
             remoteTreatmentWaits[id] = continuation
@@ -1939,7 +1943,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             id: treatment.id,
             summary: "from the iPhone's screens: " + treatment.summary,
             wakingWatch: true,
-            late: Self.notifyLateWatchAnswer
+            late: { [summary = treatment.summary] in Self.notifyLateWatchAnswer($0, summary: summary) }
         )
         Self.notifyIfNotOnScreen(answer)
         return answer
@@ -1951,7 +1955,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             id: adjustment.id,
             summary: "from the iPhone's screens: " + adjustment.summary,
             wakingWatch: true,
-            late: Self.notifyLateWatchAnswer
+            late: { [summary = adjustment.summary] in Self.notifyLateWatchAnswer($0, summary: summary) }
         )
         Self.notifyIfNotOnScreen(answer)
         return answer
@@ -1989,17 +1993,24 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         )
     }
 
-    /// The watch answered after the screen stopped waiting.
-    private static func notifyLateWatchAnswer(_ answer: RemoteTreatmentAnswer) {
+    /// The watch answered after the screen stopped waiting ("No Answer Yet"). c341: the notice names the command and
+    /// whether it was carried out, and the log says it was shown. On 18 December (third tester) the iPhone said "No
+    /// Answer Yet" for a bolus the watch had started, and two refusals as too old couldn't be told apart.
+    private static func notifyLateWatchAnswer(_ answer: RemoteTreatmentAnswer, summary: String) {
+        let title: String
         let body: String
         switch answer {
-        case let .delivered(message): body = message
-        case let .refused(message): body = message
+        case let .delivered(message):
+            title = String(localized: "Done on the Apple Watch: \(summary)")
+            body = message.isEmpty ? String(localized: "The Apple Watch carried it out.") : message
+        case let .refused(message):
+            title = String(localized: "Not done on the Apple Watch: \(summary)")
+            body = message
         case .noAnswer: return
         }
-        guard !body.isEmpty else { return }
+        info(.remote, "Untethered: late answer from the watch shown as a notice: \(title)")
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Apple Watch")
+        content.title = title
         content.body = body
         content.sound = .default
         UNUserNotificationCenter.current().add(
@@ -2018,19 +2029,23 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         case .noAnswer:
             return (
                 String(localized: "No Answer Yet"),
-                String(localized: "The Apple Watch hasn't answered yet. It may still carry this out within 2 minutes of sending: check the watch before trying again.")
+                String(localized: "The Apple Watch hasn't answered yet. It may still carry this out within 2 minutes of sending; when it answers, a notice on this iPhone says whether it did. Check before trying again.")
             )
         }
     }
 
     @MainActor private func answerRemoteTreatment(_ id: UUID, _ answer: RemoteTreatmentAnswer) {
         if let wait = remoteTreatmentWaits.removeValue(forKey: id) {
+            if case .noAnswer = answer {} else { remoteTreatmentAnswered.insert(id) }
             wait.resume(returning: answer)
             return
         }
         if case .noAnswer = answer { return }
         if let late = remoteTreatmentLate.removeValue(forKey: id) {
+            remoteTreatmentAnswered.insert(id)
             late(answer)
+        } else if remoteTreatmentAnswered.contains(id) {
+            debug(.remote, "Untethered: a second copy of the watch's answer to a remote command, already handled")
         } else {
             debug(.remote, "Untethered: the watch's answer to a remote command came after its wait ended")
         }

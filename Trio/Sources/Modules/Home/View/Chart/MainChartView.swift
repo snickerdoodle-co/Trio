@@ -1033,6 +1033,133 @@ extension MainChartCanvas {
             "zt": Color.zt,
             "cob": Color.orange
         ])
+        .chartOverlay { proxy in
+            // c342: with the Christmas look, a sleigh rides along the last hours of the curve now and then
+            if state.christmasLook, ChristmasSeason.isNow(state.timerDate) {
+                SleighRideOverlay(
+                    proxy: proxy,
+                    points: glucose.compactMap { item -> (date: Date, value: Decimal)? in
+                        guard let date = item.date, !item.isManual else { return nil }
+                        let value = units == .mgdL ? Decimal(item.glucose) : Decimal(item.glucose).asMmolL
+                        return (date, value)
+                    }
+                )
+            }
+        }
+    }
+}
+
+// MARK: - Christmas look: the sleigh
+
+/// c342: two reindeer and a sleigh with Santa ride along the last 3 hours of the glucose curve to the newest reading,
+/// in about 10 s, tilting with the curve; then a minute's pause, so nothing redraws in between. Only with the
+/// Christmas look in season, never with Reduce Motion. Decorative only: never takes a touch, hidden from VoiceOver.
+struct SleighRideOverlay: View {
+    let proxy: ChartProxy
+    let points: [(date: Date, value: Decimal)]
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var rideStart: Date?
+
+    static let rideSeconds: TimeInterval = 10
+    static let pauseSeconds: TimeInterval = 60
+    static let span: TimeInterval = 3 * 60 * 60
+
+    var body: some View {
+        GeometryReader { geo in
+            if let rideStart, !reduceMotion, let plotAnchor = proxy.plotFrame {
+                let path = screenPath(origin: geo[plotAnchor].origin)
+                if path.count >= 2 {
+                    TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+                        let progress: Double = context.date.timeIntervalSince(rideStart) / Self.rideSeconds
+                        if progress >= 0, progress <= 1, let spot = Self.spot(along: path, at: progress) {
+                            team
+                                .rotationEffect(.radians(spot.angle))
+                                .position(spot.point)
+                        }
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .task { await ride() }
+    }
+
+    /// A ride, then a pause, for as long as the chart shows.
+    private func ride() async {
+        try? await Task.sleep(nanoseconds: 3_000_000_000)
+        while !Task.isCancelled {
+            rideStart = Date()
+            try? await Task.sleep(nanoseconds: UInt64((Self.rideSeconds + 0.5) * 1_000_000_000))
+            rideStart = nil
+            try? await Task.sleep(nanoseconds: UInt64(Self.pauseSeconds * 1_000_000_000))
+        }
+    }
+
+    /// The readings of the last 3 hours in the chart's own coordinates, oldest first.
+    private func screenPath(origin: CGPoint) -> [CGPoint] {
+        let sorted = points.sorted { $0.date < $1.date }
+        guard let newest = sorted.last?.date else { return [] }
+        let from = newest.addingTimeInterval(-Self.span)
+        var path: [CGPoint] = []
+        for point in sorted where point.date >= from {
+            guard let x = proxy.position(forX: point.date), let y = proxy.position(forY: point.value) else { continue }
+            path.append(CGPoint(x: origin.x + x, y: origin.y + y))
+        }
+        return path
+    }
+
+    /// The place and tilt at `progress` (0...1) of the way along `path`.
+    static func spot(along path: [CGPoint], at progress: Double) -> (point: CGPoint, angle: Double)? {
+        guard path.count >= 2 else { return nil }
+        var lengths: [Double] = []
+        var total: Double = 0
+        for index in 1 ..< path.count {
+            let dx = Double(path[index].x - path[index - 1].x)
+            let dy = Double(path[index].y - path[index - 1].y)
+            let length = (dx * dx + dy * dy).squareRoot()
+            lengths.append(length)
+            total += length
+        }
+        guard total > 0 else { return nil }
+        var remaining: Double = min(max(progress, 0), 1) * total
+        for index in 0 ..< lengths.count {
+            let length = lengths[index]
+            if remaining <= length || index == lengths.count - 1 {
+                let start = path[index]
+                let end = path[index + 1]
+                let fraction: Double = length > 0 ? min(remaining / length, 1) : 0
+                let x = Double(start.x) + Double(end.x - start.x) * fraction
+                let y = Double(start.y) + Double(end.y - start.y) * fraction
+                let rawAngle: Double = atan2(Double(end.y - start.y), Double(end.x - start.x))
+                let angle: Double = min(max(rawAngle, -0.6), 0.6)
+                return (CGPoint(x: x, y: y), angle)
+            }
+            remaining -= length
+        }
+        return nil
+    }
+
+    /// Reindeer in front (turned to face the way they go), the sleigh with Santa behind, just above the curve.
+    private var team: some View {
+        HStack(spacing: -3) {
+            ZStack {
+                Text("🎅")
+                    .font(.system(size: 11))
+                    .offset(x: 1, y: -7)
+                // the emoji sleigh faces left; turned, it runs ahead of Santa like the reindeer
+                Text("🛷")
+                    .scaleEffect(x: -1, y: 1)
+            }
+            Text("🦌")
+                .scaleEffect(x: -1, y: 1)
+            Text("🦌")
+                .scaleEffect(x: -1, y: 1)
+        }
+        .font(.system(size: 15))
+        .fixedSize()
+        .offset(y: -13)
     }
 }
 

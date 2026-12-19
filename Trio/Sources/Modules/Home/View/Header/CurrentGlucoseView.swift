@@ -700,17 +700,23 @@ struct SnowfallView: View {
             TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
                 Canvas { context, canvasSize in
                     let t = timeline.date.timeIntervalSinceReferenceDate
-                    let flakeColor = colorScheme == .dark ? Color.white.opacity(0.75) : Color(red: 0.55, green: 0.68, blue: 0.85)
-                        .opacity(0.7)
+                    let flakeColor: Color = colorScheme == .dark
+                        ? Color.white.opacity(0.75)
+                        : Color(red: 0.55, green: 0.68, blue: 0.85).opacity(0.7)
                     let star = context.resolve(Text("❄").font(.system(size: 13)).foregroundColor(flakeColor))
                     for flake in Self.flakes {
-                        let fall = (flake.start + t * flake.speed).truncatingRemainder(dividingBy: 1.1) - 0.05
-                        let y = fall * canvasSize.height
-                        let x = flake.x * canvasSize.width + sin(t * 0.8 + flake.phase) * flake.sway
+                        // every step typed, Double then CGFloat, so the compiler has nothing to work out
+                        let progress: Double = flake.start + t * flake.speed
+                        let fall: Double = progress.truncatingRemainder(dividingBy: 1.1) - 0.05
+                        let drift: Double = sin(t * 0.8 + flake.phase) * flake.sway
+                        let width = Double(canvasSize.width)
+                        let height = Double(canvasSize.height)
+                        let x = CGFloat(flake.x * width + drift)
+                        let y = CGFloat(fall * height)
                         if flake.star {
                             context.draw(star, at: CGPoint(x: x, y: y))
                         } else {
-                            let rect = CGRect(x: x, y: y, width: flake.size, height: flake.size)
+                            let rect = CGRect(x: x, y: y, width: CGFloat(flake.size), height: CGFloat(flake.size))
                             context.fill(Path(ellipseIn: rect), with: .color(flakeColor))
                         }
                     }
