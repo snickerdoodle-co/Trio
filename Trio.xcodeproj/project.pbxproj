@@ -4647,6 +4647,7 @@
 				743C2490E861A11A6365497A /* SummaryPDFContent.swift */,
 				A64EADEB223EFDEB1EED15EF /* DailyGlucoseProfilesPDFChart.swift */,
 				29D88CA823E44925B05569EE /* MealsPDFChart.swift */,
+				7FCCC475E3AC4B4CABA4234D /* TherapySchedulePDFContent.swift */,
 			);
 			path = Charts;
 			sourceTree = "<group>";
@@ -5672,32 +5673,6 @@
 				CA0924000000000000000001 /* GRICalculator.swift */,
 			);
 			path = Glucose;
-			sourceTree = "<group>";
-		};
-		10AF8EE6558343259FAE9483 /* Export */ = {
-			isa = PBXGroup;
-			children = (
-				E990CD1DE0254085B2DF1C2A /* StatPDFExporter.swift */,
-				E02611957B2F410C8B666FEA /* StatPDFReportView.swift */,
-				E7B93730071F48FBBB14BD54 /* StatExportMenuView.swift */,
-				3BCB1C4B675D4B39BA0DAF8D /* ReportChartType.swift */,
-				B3AE0D2C5D9C4719997B035F /* Charts */,
-			);
-			path = Export;
-			sourceTree = "<group>";
-		};
-		B3AE0D2C5D9C4719997B035F /* Charts */ = {
-			isa = PBXGroup;
-			children = (
-				0865B3A9AD5E4C11972DEE8E /* GlucosePercentileByDayPDFChart.swift */,
-				0E30588AFFF04042B9F5AC30 /* GlucoseDistributionByDayPDFChart.swift */,
-				227961C75B8B4E9793CB4BFA /* InsulinTDDPDFChart.swift */,
-				610AA4C16F7145C0B6FC0147 /* InsulinBolusPDFChart.swift */,
-				CDC22EFD3F0E4C368F84B116 /* PDFReportContent.swift */,
-				29D88CA823E44925B05569EE /* MealsPDFChart.swift */,
-				7FCCC475E3AC4B4CABA4234D /* TherapySchedulePDFContent.swift */,
-			);
-			path = Charts;
 			sourceTree = "<group>";
 		};
 		DDD163032C4C67B400CD525A /* Adjustments */ = {

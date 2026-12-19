@@ -59,6 +59,9 @@ struct TrioSettings: JSON, Equatable, Encodable {
     var insulinConcentration: Decimal = 1
     var showCobIobChart: Bool = true
     var rulerMarks: Bool = true
+    /// From 1 December to 6 January: snow behind the Home screen and the glucose bubble as a Christmas tree in the
+    /// glucose's color.
+    var christmasLook: Bool = true
     var bolusDisplayThreshold: BolusDisplayThreshold = .allUnits
     var forecastDisplayType: ForecastDisplayType = .cone
     var maxCarbs: Decimal = 250
@@ -340,6 +343,10 @@ extension TrioSettings: Decodable {
 
         if let useCriticalAlerts = try? container.decode(Bool.self, forKey: .useCriticalAlerts) {
             settings.useCriticalAlerts = useCriticalAlerts
+        }
+
+        if let christmasLook = try? container.decode(Bool.self, forKey: .christmasLook) {
+            settings.christmasLook = christmasLook
         }
 
         if let bolusDisplayThreshold = try? container.decode(BolusDisplayThreshold.self, forKey: .bolusDisplayThreshold) {

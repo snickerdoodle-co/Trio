@@ -202,6 +202,9 @@ extension Home {
             .padding(.trailing, 16)
         }
 
+        /// The Christmas look is on and in season (1 December to 6 January).
+        var isChristmasLook: Bool { state.christmasLook && ChristmasSeason.isNow(state.timerDate) }
+
         @ViewBuilder func mainViewElements(_ geo: GeometryProxy) -> some View {
             // viewport-sized content: rubber-bands for the pull-down, never scrolls
             ScrollView(.vertical, showsIndicators: false) {
@@ -226,7 +229,15 @@ extension Home {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 bottomControls()
             }
-            .background(appState.trioBackgroundColor(for: colorScheme))
+            .background {
+                ZStack {
+                    appState.trioBackgroundColor(for: colorScheme)
+                    if isChristmasLook {
+                        SnowfallView()
+                    }
+                }
+                .ignoresSafeArea()
+            }
             .onReceive(
                 resolver.resolve(AlertPermissionsChecker.self)!.$notificationsDisabled,
                 perform: {
