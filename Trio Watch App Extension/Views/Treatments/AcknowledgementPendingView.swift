@@ -132,6 +132,13 @@ private struct BolusOverrideConfirmationView: View {
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.7)
 
+            if state.pendingBolusCarbs > 0 {
+                Text("\(state.pendingBolusCarbs) g carbs are logged.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+
             HStack {
                 Text("Bolus")
                 Spacer()
@@ -147,8 +154,20 @@ private struct BolusOverrideConfirmationView: View {
             Text("To bolus anyway, dial crown.").font(.footnote)
 
             Button("Cancel") {
+                let carbs = state.pendingBolusCarbs
+                state.pendingBolusCarbs = 0
                 state.pendingBolusOverride = nil
-                navigationPath.removeLast(navigationPath.count)
+                guard carbs > 0 else {
+                    navigationPath.removeLast(navigationPath.count)
+                    return
+                }
+                // the meal stays logged: said, so it isn't entered again; the banner's end goes back to the root
+                state.acknowledgementStatus = .success
+                state.acknowledgmentMessage = String(localized: "\(carbs) g carbs logged, no bolus given.")
+                state.showAcknowledgmentBanner = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                    state.showAcknowledgmentBanner = false
+                }
             }
             .buttonStyle(.bordered)
         }

@@ -126,7 +126,7 @@ actor UntetheredNightscoutUploader {
     private func post(_ path: String, body: Data, credentials: UntetheredNightscoutCredentials) async throws {
         guard let request = UntetheredNightscout.request(path: path, body: body, credentials: credentials, timeout: Self.timeout)
         else { throw URLError(.badURL) }
-        let (_, response) = try await session.data(for: request)
+        let (_, response) = try await session.data(for: request, delegate: WatchNetworkPath.metricsDelegate)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         guard (200 ..< 300).contains(http.statusCode) else { throw UploadError.status(http.statusCode) }
     }

@@ -1076,6 +1076,20 @@ extension UntetheredWatchManager {
         case .cancelTempTarget:
             endTempTarget()
             answer(true, String(localized: "Temp target canceled on the Apple Watch"))
+        case let .editMeal(id, carbs, fat, protein, date):
+            // checked on the phone (amounts, limits, age); here only whether the watch has the meal
+            guard data.carbs.contains(where: { $0.id == id }) else {
+                return answer(false, String(localized: "Command rejected: the meal isn't on the Apple Watch."))
+            }
+            changeMeal(id: id, carbs: min(carbs, grant.maxCarbs), fat: fat, protein: protein, at: date)
+            answer(true, String(localized: "Meal updated on the Apple Watch"))
+        case let .deleteMeal(id):
+            guard data.carbs.contains(where: { $0.id == id }) else {
+                return answer(false, String(localized: "Command rejected: the meal isn't on the Apple Watch."))
+            }
+            deleteCarbs(id: id)
+            Task { await WatchLogger.shared.log("⌚️ Untethered: meal deleted on the watch (remote)", force: true) }
+            answer(true, String(localized: "Meal deleted on the Apple Watch"))
         }
     }
 
@@ -1473,6 +1487,33 @@ extension UntetheredWatchManager {
             epoch: data.session.epoch
         )
         Task { await WatchLogger.shared.log("⌚️ Untethered: carbs edited on the watch: \(grams) g", force: true) }
+        refresh()
+        runLoop(.treatment)
+    }
+
+    /// c343: a meal changed from LoopFollow: carbs, fat, protein and time, under the same id and record key, so the
+    /// phone replaces its entry as for an edit on the watch. Fat or protein newly added get an `fpuID` for the
+    /// phone's carb equivalents.
+    func changeMeal(id: String, carbs: Decimal, fat: Decimal, protein: Decimal, at date: Date) {
+        guard let old = data.carbs.first(where: { $0.id == id }) else { return }
+        let entry = CarbsEntry(
+            id: id,
+            createdAt: old.createdAt,
+            actualDate: date,
+            carbs: carbs,
+            fat: fat > 0 ? fat : nil,
+            protein: protein > 0 ? protein : nil,
+            note: old.note,
+            enteredBy: old.enteredBy,
+            isFPU: old.isFPU,
+            fpuID: fat > 0 || protein > 0 ? (old.fpuID ?? UUID().uuidString) : nil
+        )
+        store.update { $0.carbs = $0.carbs.map { $0.id == id ? entry : $0 } }
+        store.record(
+            UntetheredRecord(key: UntetheredRecord.carbsKey(id), date: date, kind: .carbs(entry)),
+            epoch: data.session.epoch
+        )
+        Task { await WatchLogger.shared.log("⌚️ Untethered: meal changed on the watch (remote): \(carbs) g carbs", force: true) }
         refresh()
         runLoop(.treatment)
     }

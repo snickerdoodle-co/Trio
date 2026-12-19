@@ -357,6 +357,10 @@ import WidgetKit
     var acknowledgmentMessage: String = ""
     var shouldNavigateToRoot: Bool = true
     var pendingBolusOverride: PendingBolusOverride?
+    /// The carbs logged with the entry whose bolus may still ask to be confirmed: they are saved at once, before the
+    /// bolus, so the question and its Cancel say so (c344; second tester, 19 December: Cancel twice on a max IOB
+    /// question, the meal entered again each time, 3 × 40 g).
+    var pendingBolusCarbs: Int = 0
     @ObservationIgnored private var acknowledgmentTimeoutWorkItem: DispatchWorkItem?
 
     /// Long enough for a pump to accept a bolus, short enough that the user isn't left guessing

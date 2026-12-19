@@ -63,6 +63,11 @@ struct UntetheredRemoteAdjustment: Codable, Equatable {
         /// A temp target preset by name, from the iPhone's own screens: the watch runs it as the preset, shown as such.
         case startTempTargetPreset(name: String)
         case cancelTempTarget
+        /// c343: a meal changed from LoopFollow (`edit_meal`) by the id of its entry, the watch's or one the phone
+        /// had before the session: the watch changes its copy, which reaches the phone as the watch's own edit.
+        case editMeal(id: String, carbs: Decimal, fat: Decimal, protein: Decimal, date: Date)
+        /// c343: `delete_meal`, by the id of its entry.
+        case deleteMeal(id: String)
     }
 
     let id: UUID
@@ -78,6 +83,8 @@ struct UntetheredRemoteAdjustment: Codable, Equatable {
         case let .startTempTarget(target, minutes): return "temp target \(target) mg/dL for \(minutes) min"
         case let .startTempTargetPreset(name): return "temp target preset \(name)"
         case .cancelTempTarget: return "cancel temp target"
+        case let .editMeal(_, carbs, fat, protein, _): return "edit meal to \(carbs) g carbs, \(fat) g fat, \(protein) g protein"
+        case .deleteMeal: return "delete meal"
         }
     }
 

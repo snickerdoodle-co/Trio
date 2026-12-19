@@ -15,6 +15,7 @@ extension WatchState {
         // the meal-time reminder set on the bolus page goes with the bolus, for its meal's carbs
         let remindAfter = carbs > 0 && mealTimeReminderEnabled ? mealTimeReminderMinutes : 0
         clearEntry()
+        pendingBolusCarbs = carbs
         if carbs > 0 {
             sendCarbsRequest(carbs, now, fat: fat, protein: protein, acknowledge: false)
         }

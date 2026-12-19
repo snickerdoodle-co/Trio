@@ -162,6 +162,97 @@ extension TrioRemoteControl {
         )
     }
 
+    /// c343: `edit_meal` and `delete_meal` while the Apple Watch has the pump. Checked here as on the phone, then
+    /// done on the watch, whose loop counts the meal: its changed copy reaches the phone as the watch's own edit
+    /// (`UntetheredPhoneManager`, records `carbs` and `carbsDeleted`), so the phone's entry, Nightscout and
+    /// LoopFollow follow it. The meal keeps its id when edited on the watch.
+    func forwardMealChangeToWatch(_ payload: CommandPayload) async {
+        guard payload.bolusAmount == nil, payload.target == nil, payload.duration == nil, payload.overrideName == nil else {
+            await rejectMealMutation(payload, "Command rejected: a meal change cannot carry bolus or override values.")
+            return
+        }
+        guard let handle = payload.mealHandle else {
+            await rejectMealMutation(payload, "Command rejected: meal_id is missing or not a valid UUID.")
+            return
+        }
+        let action: UntetheredRemoteAdjustment.Action
+        let result: RemoteCommandAck.Result
+        if payload.commandType == .deleteMeal {
+            guard payload.carbs == nil, payload.fat == nil, payload.protein == nil, payload.scheduledTime == nil else {
+                await rejectMealMutation(payload, "Command rejected: delete_meal cannot carry meal, bolus or override values.")
+                return
+            }
+            guard let target = await resolveMealRoot(handle, payload: payload) else { return }
+            if let message = Self.validateMealAge(target.snapshot.date) ?? Self.validateMealLink(target.snapshot) {
+                await rejectMealMutation(payload, message)
+                return
+            }
+            action = .deleteMeal(id: target.snapshot.id.uuidString)
+            result = .deleted
+        } else {
+            guard let carbs = payload.carbs, let fat = payload.fat, let protein = payload.protein,
+                  let scheduledTime = payload.scheduledTime
+            else {
+                await rejectMealMutation(payload, "Command rejected: edit_meal requires carbs, fat, protein and scheduled_time.")
+                return
+            }
+            let limits = settings.settings
+            if let message = Self.validateEditMealInput(
+                carbs: carbs,
+                fat: fat,
+                protein: protein,
+                maxCarbs: limits.maxCarbs,
+                maxFat: limits.maxFat,
+                maxProtein: limits.maxProtein
+            ) {
+                await rejectMealMutation(payload, message)
+                return
+            }
+            let newDate = Date(timeIntervalSince1970: scheduledTime)
+            if let message = Self.validateMealAge(newDate, label: "new meal time") {
+                await rejectMealMutation(payload, message)
+                return
+            }
+            guard let target = await resolveMealRoot(handle, payload: payload) else { return }
+            guard handle == target.snapshot.id else {
+                await rejectMealMutation(payload, "Command rejected: meal_id refers to a carb equivalent, not the meal itself.")
+                return
+            }
+            if let message = Self.validateMealAge(target.snapshot.date) ?? Self.validateMealLink(target.snapshot) {
+                await rejectMealMutation(payload, message)
+                return
+            }
+            action = .editMeal(
+                id: target.snapshot.id.uuidString,
+                carbs: Decimal(carbs),
+                fat: Decimal(fat),
+                protein: Decimal(protein),
+                date: newDate
+            )
+            result = .updated
+        }
+        let mealID: String
+        switch action {
+        case let .editMeal(id, _, _, _, _),
+             let .deleteMeal(id):
+            mealID = id
+        default:
+            return
+        }
+        let adjustment = UntetheredRemoteAdjustment(
+            id: UntetheredRemoteAdjustment.id(
+                sentAt: payload.timestamp,
+                commandType: payload.commandType.rawValue,
+                overrideName: payload.mealId,
+                target: payload.carbs,
+                duration: payload.scheduledTime.map { Int($0) }
+            ),
+            sentAt: Date(timeIntervalSince1970: payload.timestamp),
+            action: action
+        )
+        await sendAdjustmentToWatch(adjustment, payload: payload, meal: (id: mealID, result: result))
+    }
+
     private func resolveMealRoot(
         _ handle: UUID,
         payload: CommandPayload

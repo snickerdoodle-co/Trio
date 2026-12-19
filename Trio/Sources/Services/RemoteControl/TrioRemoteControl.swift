@@ -151,9 +151,14 @@ class TrioRemoteControl: Injectable {
                  .tempTarget,
                  .cancelTempTarget:
                 await forwardAdjustmentToWatch(commandPayload)
+            case .editMeal,
+                 .deleteMeal:
+                // c343: on the watch, which has the meals the loop counts (second tester, 19 December: an edit
+                // and a delete from LoopFollow refused here)
+                await forwardMealChangeToWatch(commandPayload)
             default:
                 await logError(
-                    "Command rejected: the Apple Watch is running the loop (watch mode). Boluses, meals, overrides and temp targets reach it; this command doesn't.",
+                    "Command rejected: the Apple Watch is running the loop (watch mode). Boluses, meals and their changes, overrides and temp targets reach it; this command doesn't.",
                     payload: commandPayload
                 )
             }
@@ -302,11 +307,25 @@ extension TrioRemoteControl {
             sentAt: Date(timeIntervalSince1970: payload.timestamp),
             action: action
         )
+        await sendAdjustmentToWatch(adjustment, payload: payload)
+    }
+
+    /// Passes an adjustment to the watch and reports its answer; `meal` for a meal change: the id LoopFollow follows
+    /// and the result it shows when the watch has done it.
+    func sendAdjustmentToWatch(
+        _ adjustment: UntetheredRemoteAdjustment,
+        payload: CommandPayload,
+        meal: (id: String, result: RemoteCommandAck.Result)? = nil
+    ) async {
+        guard let manager = TrioApp.resolver.resolve(UntetheredPhoneManager.self) else {
+            await logError("Command rejected: the Apple Watch is running the loop and can't be reached.", payload: payload)
+            return
+        }
         let order = WatchAnswerOrder()
         let answer = await manager.forwardRemoteAdjustment(adjustment) { [weak self] late in
-            Task { await self?.reportLateWatchAnswer(late, payload: payload, order: order) }
+            Task { await self?.reportLateWatchAnswer(late, payload: payload, order: order, meal: meal) }
         }
-        await reportFirstWatchAnswer(answer, payload: payload, order: order)
+        await reportFirstWatchAnswer(answer, payload: payload, order: order, meal: meal)
     }
 
     /// c325: the wait's own answer. A "no answer" is left out once the watch's late answer has come: on 14 December
@@ -316,12 +335,13 @@ extension TrioRemoteControl {
     private func reportFirstWatchAnswer(
         _ answer: UntetheredPhoneManager.RemoteTreatmentAnswer,
         payload: CommandPayload,
-        order: WatchAnswerOrder
+        order: WatchAnswerOrder,
+        meal: (id: String, result: RemoteCommandAck.Result)? = nil
     ) async {
         if case .noAnswer = answer, await order.lateAnswerCame {
             debug(.remote, "Remote command: the watch's answer came just after the wait, no \"no answer\" sent")
         } else {
-            await reportWatchAnswer(answer, payload: payload, late: false)
+            await reportWatchAnswer(answer, payload: payload, late: false, meal: meal)
         }
         await order.firstReported()
     }
@@ -331,18 +351,22 @@ extension TrioRemoteControl {
     private func reportLateWatchAnswer(
         _ answer: UntetheredPhoneManager.RemoteTreatmentAnswer,
         payload: CommandPayload,
-        order: WatchAnswerOrder
+        order: WatchAnswerOrder,
+        meal: (id: String, result: RemoteCommandAck.Result)? = nil
     ) async {
         await order.lateArrived()
         await order.untilFirstReported()
-        await reportWatchAnswer(answer, payload: payload, late: true)
+        await reportWatchAnswer(answer, payload: payload, late: true, meal: meal)
     }
 
     private func reportWatchAnswer(
         _ answer: UntetheredPhoneManager.RemoteTreatmentAnswer,
         payload: CommandPayload,
-        late: Bool
+        late: Bool,
+        meal: (id: String, result: RemoteCommandAck.Result)? = nil
     ) async {
+        let doneAck = meal.map { RemoteCommandAck(commandId: payload.commandId, mealId: $0.id, result: $0.result) }
+        let refusedAck = meal.map { RemoteCommandAck(commandId: payload.commandId, mealId: $0.id, result: .rejected) }
         switch answer {
         case .delivered(""):
             // the copy sent straight to the watch came first, and the watch answered the sender itself
@@ -351,10 +375,11 @@ extension TrioRemoteControl {
             await logSuccess(
                 "Remote command processed on the Apple Watch\(late ? " (late answer)" : ""). \(payload.humanReadableDescription())",
                 payload: payload,
-                customNotificationMessage: message
+                customNotificationMessage: message,
+                ack: doneAck
             )
         case let .refused(message):
-            await logError(message, payload: payload)
+            await logError(message, payload: payload, ack: refusedAck)
         case .noAnswer:
             // not a failure: the watch may still get it, and acts on it until the command is 10 minutes old
             await logError(

@@ -1,59 +1,56 @@
 import Foundation
-import Network
 import Security
 
 /// c340: which network the watch has when it uploads, for the log only. watchOS can answer an upload with "no internet"
 /// while the watch is on cellular and Trio runs in the background (fourth tester, 17 December: error -1009 for every
 /// reading while the iPhone was off); the line now says whether the watch had Wi-Fi, cellular or the iPhone's link.
+/// Which way the watch's last Nightscout request went, for the upload log lines. From the request itself
+/// (`URLSessionTaskMetrics`): on the watch, `NWPathMonitor` is low-level networking that watchOS allows only to audio
+/// streaming apps (TN3135), so it says "no network" even while uploads go through (c340 said so on every line, second
+/// tester, 19 December: 63 uploads done, every one "no network").
 enum WatchNetworkPath {
     private final class Box: @unchecked Sendable {
         let lock = NSLock()
-        var path: NWPath?
+        var last: String?
     }
 
     private static let box = Box()
-    private static let monitor: NWPathMonitor = {
-        let monitor = NWPathMonitor()
-        monitor.pathUpdateHandler = { path in
-            box.lock.lock()
-            box.path = path
-            box.lock.unlock()
+
+    /// Kept for the callers; nothing to start any more.
+    static func start() {}
+
+    /// Collects each request's metrics: pass to `URLSession.data(for:delegate:)`.
+    static let metricsDelegate: URLSessionTaskDelegate = MetricsDelegate()
+
+    private final class MetricsDelegate: NSObject, URLSessionTaskDelegate {
+        func urlSession(_: URLSession, task _: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) {
+            WatchNetworkPath.record(metrics)
         }
-        monitor.start(queue: DispatchQueue(label: "org.nightscout.trio.watch.network-path"))
-        return monitor
-    }()
+    }
 
-    /// Starts watching the network, so a line written after the upload has the path. Cheap to call again.
-    static func start() { _ = monitor }
-
-    /// e.g. "via cellular", "via Wi-Fi", "via the iPhone", "no network (cellular there: no)", with ", low data" when
-    /// Low Data Mode limits it.
-    static var summary: String {
-        start()
+    static func record(_ metrics: URLSessionTaskMetrics) {
+        // the transaction that reached the network: a request that failed before any connection has none
+        let summary: String
+        if let transaction = metrics.transactionMetrics.last(where: { $0.fetchStartDate != nil && $0.connectStartDate != nil })
+            ?? metrics.transactionMetrics.last
+        {
+            let way = transaction.isCellular ? "via cellular" : "via Wi-Fi or the iPhone"
+            let lowData = transaction.isConstrained ? ", low data" : ""
+            summary = transaction.responseStartDate == nil ? "\(way)\(lowData), no answer" : "\(way)\(lowData)"
+        } else {
+            summary = "no connection made"
+        }
         box.lock.lock()
-        let path = box.path
+        box.last = summary
         box.lock.unlock()
-        guard let path else { return "network not known yet" }
-        func name(_ type: NWInterface.InterfaceType) -> String {
-            switch type {
-            case .wifi: return "Wi-Fi"
-            case .cellular: return "cellular"
-            case .other: return "the iPhone"
-            case .wiredEthernet: return "wired"
-            case .loopback: return "loopback"
-            @unknown default: return "other"
-            }
-        }
-        let available = path.availableInterfaces.map { name($0.type) }
-        let lowData = path.isConstrained ? ", low data" : ""
-        guard path.status == .satisfied else {
-            let cellular = path.availableInterfaces.contains { $0.type == .cellular } ? "yes" : "no"
-            return "no network (cellular there: \(cellular)\(lowData))"
-        }
-        let used = [NWInterface.InterfaceType.wifi, .cellular, .other, .wiredEthernet]
-            .first { path.usesInterfaceType($0) }
-            .map(name) ?? (available.first ?? "unknown")
-        return "via \(used)\(lowData)"
+    }
+
+    /// e.g. "via cellular", "via Wi-Fi or the iPhone", ", low data" when Low Data Mode limits it, "no connection made"
+    /// for a request that failed before connecting (watchOS refusing the network in the background: -1009).
+    static var summary: String {
+        box.lock.lock()
+        defer { box.lock.unlock() }
+        return box.last ?? "network not known yet"
     }
 }
 
@@ -167,7 +164,7 @@ actor WatchNightscoutUploader {
     }
 
     private func send(_ request: URLRequest) async throws -> Data {
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await session.data(for: request, delegate: WatchNetworkPath.metricsDelegate)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         guard (200 ..< 300).contains(http.statusCode) else { throw UploadError.status(http.statusCode) }
         return data
