@@ -2233,7 +2233,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             pumpHistory: try await openAPS.algorithmPumpHistory(),
             glucose: glucose,
             smoothedGlucose: smoothedGlucose,
-            carbs: try await carbsStorage.getCarbsForAlgorithm(additionalCarbs: nil, carbsDate: nil),
+            carbs: await Self.withFpuIDs(try await carbsStorage.getCarbsForAlgorithm(additionalCarbs: nil, carbsDate: nil)),
             activeOverride: activeOverride,
             tempTargets: storage.retrieve(OpenAPS.Settings.tempTargets, as: [TempTarget].self) ?? [],
             overridePresets: overridePresets,
@@ -2926,12 +2926,21 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
                 }
                 await glucoseStorage.deleteGlucose(found.objectID)
             }
-        case let .carbs(entry):
+        case .carbs(var entry):
             if let objectID = await carbEntryID(entry.id) {
                 // edited on the watch: the same entry sent again changes nothing
                 guard await carbEntryDiffers(objectID, from: entry) else { break }
+                // c350: the grant's copies carry no note: the edited meal keeps the stored one
+                let note = entry.note == nil ? await storedCarbNote(objectID) : nil
                 await deleteCarbsFromServices(objectID)
                 await carbsStorage.deleteCarbsEntryStored(objectID)
+                if let note {
+                    entry = CarbsEntry(
+                        id: entry.id, createdAt: entry.createdAt, actualDate: entry.actualDate, carbs: entry.carbs,
+                        fat: entry.fat, protein: entry.protein, note: note, enteredBy: entry.enteredBy, isFPU: entry.isFPU,
+                        fpuID: entry.fpuID
+                    )
+                }
             }
             try await carbsStorage.storeCarbs([entry], areFetchedFromRemote: false)
         case let .carbsDeleted(id):
@@ -3143,6 +3152,14 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         }
     }
 
+    /// c350: the stored meal's note, which the watch's copy of a meal from before the session doesn't carry.
+    private func storedCarbNote(_ objectID: NSManagedObjectID) async -> String? {
+        let context = CoreDataStack.shared.newTaskContext()
+        return await context.perform {
+            (try? context.existingObject(with: objectID) as? CarbEntryStored)?.note
+        }
+    }
+
     /// Other grams or another time than the stored entry: an edit on the watch.
     private func carbEntryDiffers(_ objectID: NSManagedObjectID, from entry: CarbsEntry) async -> Bool {
         let context = CoreDataStack.shared.newTaskContext()
@@ -3345,5 +3362,36 @@ struct WatchReadiness {
             sensorName: saved["sensorName"] as? String ?? "",
             sensorReady: saved["sensorReady"] as? Bool ?? false
         )
+    }
+}
+
+
+extension UntetheredPhoneManager {
+    /// c350: the algorithm's carbs carry no fpuID (`CarbsStorage.mapToCarbsEntry`), so the watch couldn't tell a meal's
+    /// carb equivalents (fat and protein) from others; a meal deleted on the watch left them counting. The grant gets
+    /// each entry's fpuID from the store.
+    static func withFpuIDs(_ carbs: [CarbsEntry]) async -> [CarbsEntry] {
+        let ids = carbs.compactMap { $0.id.flatMap(UUID.init(uuidString:)) }
+        guard !ids.isEmpty else { return carbs }
+        let context = CoreDataStack.shared.newTaskContext()
+        let families: [String: String] = await context.perform {
+            let request: NSFetchRequest<CarbEntryStored> = CarbEntryStored.fetchRequest()
+            request.predicate = NSPredicate(format: "id IN %@", ids as NSArray)
+            let stored = (try? context.fetch(request)) ?? []
+            return Dictionary(
+                stored.compactMap { entry -> (String, String)? in
+                    guard let id = entry.id?.uuidString, let family = entry.fpuID?.uuidString else { return nil }
+                    return (id, family)
+                },
+                uniquingKeysWith: { first, _ in first }
+            )
+        }
+        return carbs.map { entry in
+            guard entry.fpuID == nil, let id = entry.id, let family = families[id] else { return entry }
+            return CarbsEntry(
+                id: entry.id, createdAt: entry.createdAt, actualDate: entry.actualDate, carbs: entry.carbs, fat: entry.fat,
+                protein: entry.protein, note: entry.note, enteredBy: entry.enteredBy, isFPU: entry.isFPU, fpuID: family
+            )
+        }
     }
 }

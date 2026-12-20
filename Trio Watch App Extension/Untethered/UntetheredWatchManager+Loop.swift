@@ -1481,7 +1481,20 @@ extension UntetheredWatchManager {
             isFPU: old.isFPU,
             fpuID: old.fpuID
         )
-        store.update { $0.carbs = $0.carbs.map { $0.id == id ? entry : $0 } }
+        // c350: the meal's carb equivalents move with its time, as the phone makes them again from the meal's new time
+        let family = old.isFPU == true ? nil : old.fpuID
+        let shift = date.timeIntervalSince(old.actualDate ?? old.createdAt)
+        store.update {
+            $0.carbs = $0.carbs.map { carbs in
+                if carbs.id == id { return entry }
+                guard let family, carbs.isFPU == true, carbs.fpuID == family, shift != 0 else { return carbs }
+                return CarbsEntry(
+                    id: carbs.id, createdAt: carbs.createdAt.addingTimeInterval(shift),
+                    actualDate: carbs.actualDate.map { $0.addingTimeInterval(shift) }, carbs: carbs.carbs, fat: carbs.fat,
+                    protein: carbs.protein, note: carbs.note, enteredBy: carbs.enteredBy, isFPU: carbs.isFPU, fpuID: carbs.fpuID
+                )
+            }
+        }
         store.record(
             UntetheredRecord(key: UntetheredRecord.carbsKey(id), date: date, kind: .carbs(entry)),
             epoch: data.session.epoch
@@ -1491,9 +1504,9 @@ extension UntetheredWatchManager {
         runLoop(.treatment)
     }
 
-    /// c343: a meal changed from LoopFollow: carbs, fat, protein and time, under the same id and record key, so the
-    /// phone replaces its entry as for an edit on the watch. Fat or protein newly added get an `fpuID` for the
-    /// phone's carb equivalents.
+    /// c343: a meal changed from LoopFollow: carbs and time, under the same id and record key, so the phone replaces
+    /// its entry as for an edit on the watch. Meals with fat or protein, before or after, don't come here (c350: the
+    /// phone refuses those edits while the watch has the pump).
     func changeMeal(id: String, carbs: Decimal, fat: Decimal, protein: Decimal, at date: Date) {
         guard let old = data.carbs.first(where: { $0.id == id }) else { return }
         let entry = CarbsEntry(
@@ -1506,7 +1519,8 @@ extension UntetheredWatchManager {
             note: old.note,
             enteredBy: old.enteredBy,
             isFPU: old.isFPU,
-            fpuID: fat > 0 || protein > 0 ? (old.fpuID ?? UUID().uuidString) : nil
+            // c350: the phone sends only meals without fat or protein, before and after; the watch has no equivalents for them
+            fpuID: old.fpuID
         )
         store.update { $0.carbs = $0.carbs.map { $0.id == id ? entry : $0 } }
         store.record(
@@ -1519,7 +1533,10 @@ extension UntetheredWatchManager {
     }
 
     func deleteCarbs(id: String) {
-        store.update { $0.carbs.removeAll { $0.id == id } }
+        // c350: a meal's carb equivalents (fat and protein) go with it, as on the phone (`deleteCarbsEntryStored`,
+        // by fpuID): left behind, the watch's loop kept counting carbs that no longer exist (code review, 20 December)
+        let family = data.carbs.first(where: { $0.id == id && $0.isFPU != true })?.fpuID
+        store.update { $0.carbs.removeAll { $0.id == id || (family != nil && $0.isFPU == true && $0.fpuID == family) } }
         store.record(
             UntetheredRecord(key: UntetheredRecord.carbsKey(id), date: Date(), kind: .carbsDeleted(id: id)),
             epoch: data.session.epoch
@@ -1821,6 +1838,12 @@ extension UntetheredWatchManager: PumpManagerDelegate {
             Task { await WatchLogger.shared.log(look ? "⌚️ Device (look): \(message)" : "⌚️ Device: \(message)", force: look) }
         }
         DispatchQueue.main.async { self.noteSensorPairingEvent(message) }
+        // c346: a session pod manager whose Bluetooth says "unsupported" (OmnipodKit's c322 line) won't become ready
+        // while an older manager lives: the takeover searches again with a fresh one now, not after 30 s
+        if message.hasSuffix("] Bluetooth unsupported"), manager is PumpManager, isSessionPump(manager as AnyObject) {
+            let at = Date()
+            DispatchQueue.main.async { self.sessionPumpBluetoothUnsupportedAt = at }
+        }
         // the sensor's link is up: the wake's 10 s of Bluetooth start now (G7SensorKit's G7WatchAcquisition says so
         // only in its log, as the app's own G7 reader has its own copy)
         if message.hasPrefix("[g7-watch] link up") {

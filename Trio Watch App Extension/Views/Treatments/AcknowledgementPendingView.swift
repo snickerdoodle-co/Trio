@@ -165,7 +165,10 @@ private struct BolusOverrideConfirmationView: View {
                 state.acknowledgementStatus = .success
                 state.acknowledgmentMessage = String(localized: "\(carbs) g carbs logged, no bolus given.")
                 state.showAcknowledgmentBanner = true
+                let message = state.acknowledgmentMessage
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                    // c350: a newer banner shown meanwhile stays
+                    guard state.acknowledgmentMessage == message else { return }
                     state.showAcknowledgmentBanner = false
                 }
             }

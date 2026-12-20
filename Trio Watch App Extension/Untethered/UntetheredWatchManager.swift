@@ -264,6 +264,8 @@ import WatchKit
         return DispatchQueue.main.sync { MainActor.assumeIsolated(body) }
     }
 
+    /// c346: when a session pod manager last said its Bluetooth is "unsupported" (see `takeover`).
+    @ObservationIgnored var sessionPumpBluetoothUnsupportedAt: Date?
     /// Encryption timeouts on the sensor's link since its last reading (see `deviceManager(_:logEventForDeviceIdentifier:)`).
     @ObservationIgnored var sensorEncryptTimeouts = 0
 
@@ -976,6 +978,32 @@ import WatchKit
         savePumpState()
     }
 
+    /// c346: `readPump`, but answers nil as soon as the session pump's Bluetooth says "unsupported" after `since`: such a
+    /// read only waits for a Bluetooth that won't come. A read let go this way ends unheard.
+    @MainActor
+    private func readPumpUnlessUnsupported(_ pump: PumpManager, since: Date) async -> UntetheredPodStatus? {
+        final class Once { var done = false }
+        let once = Once()
+        return await withCheckedContinuation { (continuation: CheckedContinuation<UntetheredPodStatus?, Never>) in
+            Task { @MainActor in
+                let status = await self.readPump(pump)
+                guard !once.done else { return }
+                once.done = true
+                continuation.resume(returning: status)
+            }
+            Task { @MainActor in
+                while !once.done {
+                    if self.sessionPumpBluetoothUnsupportedAt.map({ $0 >= since }) ?? false {
+                        once.done = true
+                        continuation.resume(returning: nil)
+                        return
+                    }
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                }
+            }
+        }
+    }
+
     /// Reads the pump; nil when it doesn't answer.
     func readPump(_ pump: PumpManager) async -> UntetheredPodStatus? {
         if let odometer = pump as? PumpDeliveryOdometer {
@@ -1230,6 +1258,8 @@ import WatchKit
         showsBusy: Bool = false,
         freshSearch: (() -> (PumpManager & ExclusiveDeviceControl)?)? = nil
     ) {
+        // the manager's Bluetooth may answer while taking control, before the search below begins
+        let calledAt = Date()
         pump.takeControl()
         let epoch = data.session.epoch
         if showsBusy { isBusy = true }
@@ -1239,11 +1269,17 @@ import WatchKit
             var freshSearch = freshSearch
             let started = Date()
             while self.data.session.phase == .starting, self.data.session.epoch == epoch {
-                if let make = freshSearch, Date().timeIntervalSince(started) >= Self.takeoverFreshSearchAfter {
+                // c346: at once when the manager's Bluetooth said "unsupported" (19 December, first tester: made the
+                // moment the watch's look let go of its own, it never became ready; the fresh one after 33 s was ready
+                // at once and found the pod)
+                let unsupported = self.sessionPumpBluetoothUnsupportedAt.map { $0 >= calledAt } ?? false
+                if let make = freshSearch, unsupported || Date().timeIntervalSince(started) >= Self.takeoverFreshSearchAfter {
                     freshSearch = nil
                     if !pump.isControlReleased { pump.releaseControl() }
                     await WatchLogger.shared.log(
-                        "⌚️ Untethered: the takeover hasn't found the new pod in \(Int(Date().timeIntervalSince(started))) s; searching again with a fresh pod manager",
+                        unsupported
+                            ? "⌚️ Untethered: the takeover's pod manager has no Bluetooth (unsupported); searching again with a fresh pod manager"
+                            : "⌚️ Untethered: the takeover hasn't found the new pod in \(Int(Date().timeIntervalSince(started))) s; searching again with a fresh pod manager",
                         force: true
                     )
                     try? await Task.sleep(nanoseconds: Self.takeoverFreshSearchPause)
@@ -1258,7 +1294,17 @@ import WatchKit
                     }
                     continue
                 }
-                if let status = await self.readPump(pump) {
+                // while a fresh search is left, a read waiting on Bluetooth that said "unsupported" is let go (c346)
+                let status: UntetheredPodStatus?
+                if freshSearch == nil {
+                    status = await self.readPump(pump)
+                } else {
+                    status = await self.readPumpUnlessUnsupported(pump, since: calledAt)
+                }
+                if freshSearch != nil, self.sessionPumpBluetoothUnsupportedAt.map({ $0 >= calledAt }) ?? false {
+                    continue
+                }
+                if let status {
                     // a read that outlasted its try (the lease ran out, a newer try began) doesn't start the next one
                     guard self.data.session.phase == .starting, self.data.session.epoch == epoch else { return }
                     if self.phoneUsedPodSinceDecision(pump) { return }

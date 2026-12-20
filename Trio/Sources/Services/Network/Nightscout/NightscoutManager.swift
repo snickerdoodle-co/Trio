@@ -5,6 +5,7 @@ import LoopKit
 import LoopKitUI
 import Swinject
 import UIKit
+import WatchConnectivity
 
 protocol NightscoutManager: GlucoseSource {
     func fetchGlucose(since date: Date) async -> [BloodGlucose]
@@ -1064,7 +1065,9 @@ final class BaseNightscoutManager: NightscoutManager, Injectable {
         }
 
         do {
-            let new = try await readingsNightscoutLacks(glucose, nightscout: nightscout)
+            let lacking = try await readingsNightscoutLacks(glucose, nightscout: nightscout)
+            let new = holdingForWatchCopy(lacking)
+            let held = Set(lacking.map(\.id)).subtracting(new.map(\.id))
 
             // Upload in Batches of 100
             for chunk in new.chunks(ofCount: 100) {
@@ -1072,12 +1075,13 @@ final class BaseNightscoutManager: NightscoutManager, Injectable {
             }
 
             // If successful, update the isUploadedToNS property of the GlucoseStored objects
-            await updateGlucoseAsUploaded(glucose)
+            // held readings stay to upload: the next round checks Nightscout for the watch's copy again
+            await updateGlucoseAsUploaded(glucose.filter { !held.contains($0.id) })
 
             info(.nightscout, "Uploaded \(new.count) glucose values" + (
-                new.count < glucose.count ?
-                    ", \(glucose.count - new.count) already in Nightscout from the watch" : ""
-            ))
+                lacking.count < glucose.count ?
+                    ", \(glucose.count - lacking.count) already in Nightscout from the watch" : ""
+            ) + (held.isEmpty ? "" : ", \(held.count) waiting for the watch's copy"))
         } catch {
             warning(.nightscout, "Upload of \(glucose.count) glucose values failed", error: error)
         }
@@ -1095,6 +1099,30 @@ final class BaseNightscoutManager: NightscoutManager, Injectable {
             .map(\.dateString)
         return Self.readings(glucose, notIn: existing)
     }
+
+    /// c347: while the watch has the pump and uploads, a reading too young for the watch's copy to be in yet waits for
+    /// the next round, which checks Nightscout again. Uploaded first here, the watch's copy came seconds later and
+    /// Nightscout had the reading twice (fourth tester, 19 December, 16:00 and 16:55).
+    private func holdingForWatchCopy(_ readings: [BloodGlucose]) -> [BloodGlucose] {
+        // c350: the watch uploads only while it can't reach the phone (`uploadToNightscout`); in reach, nobody else
+        // uploads, and holding only made the reading 5 minutes late (code review, 20 December). c351: the phone's
+        // "reachable" needs the watch app running, which it mostly isn't; a watch that sent anything lately reaches
+        // the phone, so it doesn't upload either (second code review, 20 December).
+        let heardLately = WatchAppPresence.lastHeard.map { Date().timeIntervalSince($0) < Self.watchInReachWithin } ?? false
+        guard settingsManager.settings.nightscoutUploadWatch, !UntetheredGate.state.session.isIdle,
+              WCSession.isSupported(), !WCSession.default.isReachable, !heardLately
+        else { return readings }
+        let now = Date()
+        return readings.filter { now.timeIntervalSince($0.dateString) >= Self.watchCopyWait }
+    }
+
+    /// How long a reading waits for the watch's copy: the watch uploads within about a minute of a reading when it can,
+    /// and each new reading starts a round of the phone's that uploads what's still missing.
+    static let watchCopyWait: TimeInterval = 4 * 60
+
+    /// c351: anything from the watch this recent means it reaches the phone: the watch sends each loop's records
+    /// (about every 5 minutes) while it can.
+    static let watchInReachWithin: TimeInterval = 6 * 60
 
     /// Nightscout has the reading when it has one this close: the watch's copy of a reading carries a timestamp a few
     /// seconds apart from the phone's, and readings are 5 minutes apart.

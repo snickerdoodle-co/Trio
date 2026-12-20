@@ -1,9 +1,6 @@
 import Foundation
 import Security
 
-/// c340: which network the watch has when it uploads, for the log only. watchOS can answer an upload with "no internet"
-/// while the watch is on cellular and Trio runs in the background (fourth tester, 17 December: error -1009 for every
-/// reading while the iPhone was off); the line now says whether the watch had Wi-Fi, cellular or the iPhone's link.
 /// Which way the watch's last Nightscout request went, for the upload log lines. From the request itself
 /// (`URLSessionTaskMetrics`): on the watch, `NWPathMonitor` is low-level networking that watchOS allows only to audio
 /// streaming apps (TN3135), so it says "no network" even while uploads go through (c340 said so on every line, second

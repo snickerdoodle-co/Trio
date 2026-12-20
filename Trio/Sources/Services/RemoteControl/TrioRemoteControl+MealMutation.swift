@@ -222,6 +222,15 @@ extension TrioRemoteControl {
                 await rejectMealMutation(payload, message)
                 return
             }
+            // c350: the watch can't make a meal's carb equivalents (fat and protein) again; it would keep the old ones
+            // and count them at the old amount or time (code review, 20 December). Deleting works (they go with it).
+            if target.snapshot.fat > 0 || target.snapshot.protein > 0 || fat > 0 || protein > 0 {
+                await rejectMealMutation(
+                    payload,
+                    "Command rejected: while the Apple Watch runs the loop, a meal with fat or protein can't be changed. Delete it and enter it again, or change it after the hand-back."
+                )
+                return
+            }
             action = .editMeal(
                 id: target.snapshot.id.uuidString,
                 carbs: Decimal(carbs),

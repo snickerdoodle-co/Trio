@@ -360,7 +360,14 @@ import WidgetKit
     /// The carbs logged with the entry whose bolus may still ask to be confirmed: they are saved at once, before the
     /// bolus, so the question and its Cancel say so (c344; second tester, 19 December: Cancel twice on a max IOB
     /// question, the meal entered again each time, 3 × 40 g).
-    var pendingBolusCarbs: Int = 0
+    var pendingBolusCarbs: Int {
+        get { pendingBolusCarbsSet.map { Date().timeIntervalSince($0.at) < 120 ? $0.grams : 0 } ?? 0 }
+        set { pendingBolusCarbsSet = newValue > 0 ? (newValue, Date()) : nil }
+    }
+
+    /// c350: set with its time, as only Cancel cleared it: a later question, after this bolus went through, would
+    /// have named this meal's carbs (code review, 20 December). An entry's question comes within 2 minutes.
+    @ObservationIgnored private var pendingBolusCarbsSet: (grams: Int, at: Date)?
     @ObservationIgnored private var acknowledgmentTimeoutWorkItem: DispatchWorkItem?
 
     /// Long enough for a pump to accept a bolus, short enough that the user isn't left guessing
