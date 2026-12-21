@@ -53,7 +53,12 @@ extension History.RootView {
             if let bolus = item.bolus, let amount = bolus.amount {
                 Image(systemName: "circle.fill").foregroundColor(Color.insulin)
                     .accessibilityHidden(true)
-                Text(bolus.isSMB ? "SMB" : item.type ?? "Bolus")
+                if item.isPodCountedInsulin {
+                    // c360: real insulin, counted by the pod, whose records aren't on the iPhone yet
+                    Text(String(localized: "Pod-Counted Insulin", comment: "History: the watch-mode audit's insulin entry"))
+                } else {
+                    Text(bolus.isSMB ? "SMB" : item.type ?? "Bolus")
+                }
                 Text(
                     amount.decimalValue.formatted(.insulin) +
                         String(localized: " U", comment: "Insulin unit")
@@ -61,6 +66,11 @@ extension History.RootView {
                 .foregroundColor(.secondary)
                 if bolus.isExternal {
                     Text(String(localized: "External", comment: "External Insulin")).foregroundColor(.secondary)
+                }
+                if item.isPodCountedInsulin {
+                    Image(systemName: "applewatch")
+                        .foregroundColor(.secondary)
+                        .accessibilityLabel(String(localized: "Records not on the iPhone yet", comment: "History accessibility"))
                 }
                 if bolus.isProgrammedByPumpUI {
                     Image(systemName: "keyboard.onehanded.left")

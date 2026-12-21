@@ -17,7 +17,7 @@ extension History.RootView {
                     set: { if !$0 { deletionTarget = nil } }
                 ),
                 actions: [
-                    GlassSheetAction("Delete", role: .destructive) {
+                    GlassSheetAction(isPodCounted(target) ? "Delete Anyway" : "Delete", role: .destructive) {
                         switch target {
                         case let .glucose(glucose):
                             state.invokeGlucoseDeletionTask(glucose.objectID)
@@ -39,5 +39,11 @@ extension History.RootView {
             } message: {
                 Text(errorMessage)
             }
+    }
+
+    /// c360: the pod-counted entry's delete reads "Delete Anyway"; still the one question, as for any entry
+    private func isPodCounted(_ target: History.DeletionTarget?) -> Bool {
+        if case let .insulin(pumpEvent) = target { return pumpEvent.isPodCountedInsulin }
+        return false
     }
 }

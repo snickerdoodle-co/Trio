@@ -6,6 +6,15 @@ enum UntetheredAudit {
     /// Below this the records explain the pump: pulse rounding and per-minute basal steps.
     static let tolerance: Decimal = 0.2
 
+    /// The longest temp basal a pod runs: one running as a span starts began at most this long before it.
+    static let longestTempBasal: TimeInterval = 12 * 60 * 60
+
+    /// Where the history for a span from `start` begins: early enough for a temp basal or a bolus already running at
+    /// the start, and never later than a day before `now`.
+    static func historyStart(forSpanFrom start: Date, now: Date) -> Date {
+        min(start.addingTimeInterval(-longestTempBasal), now.addingTimeInterval(-24 * 60 * 60))
+    }
+
     enum Verdict: Equatable {
         case explained
         /// The pump delivered this much that no record explains.

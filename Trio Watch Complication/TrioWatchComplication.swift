@@ -146,9 +146,14 @@ private func families(for kind: ComplicationKind) -> [WidgetFamily] {
     }
 }
 
+/// c359, 20 December (fourth tester): a tap on a Trio complication opens the app on its first page, where the +
+/// is, not on the page it was left on ("scroll all the way up"). `TrioMainWatchView.onOpenURL`.
+private let complicationTapURL = URL(string: "trio-watch://main")
+
 private func complicationConfiguration(for kind: ComplicationKind) -> some WidgetConfiguration {
     StaticConfiguration(kind: kind.widgetKind, provider: TrioGlucoseProvider()) { entry in
         TrioComplicationEntryView(kind: kind, entry: entry)
+            .widgetURL(complicationTapURL)
     }
     .configurationDisplayName(kind.displayName)
     .description(kind.summary)
@@ -552,6 +557,7 @@ struct TrioWatchComplication: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: TrioWatchComplicationProvider()) { entry in
             TrioWatchComplicationEntryView(entry: entry)
+                .widgetURL(complicationTapURL)
         }
         .configurationDisplayName("Trio")
         .description("Glucose and the last 3 hours in the wide slot; glucose, its arrow and who has the pump in the others")

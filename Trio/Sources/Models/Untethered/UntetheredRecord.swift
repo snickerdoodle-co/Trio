@@ -18,8 +18,10 @@ struct UntetheredRecord: Codable, Equatable, Identifiable {
         case tempTarget(TempTarget)
         /// Ends the temp target that started at `start`; one started later is left alone.
         case tempTargetEnded(start: Date)
-        /// With its forecasts; `enactedAt` when the pump took it, nil for one that wasn't enacted.
-        case determination(Determination, enactedAt: Date?)
+        /// With its forecasts; `enactedAt` when the pump took it, nil for one that wasn't enacted. `iob`: the loop's
+        /// IOB with its parts (c355), which the phone's status carries while the watch has the pump; nil from an
+        /// older watch.
+        case determination(Determination, enactedAt: Date?, iob: IOBEntry? = nil)
         case tdd(UntetheredTDD)
         case autosens(Autosens)
         /// The watch's last completed loop; after the hand-back the phone counts its loop age from it.

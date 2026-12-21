@@ -1635,8 +1635,17 @@ extension WatchState {
         return glucoseValues.last.map { ($0.date, $0.glucose) }
     }
 
-    private func saveComplicationSnapshot() {
-        guard let latestReading = shownReading else { return }
+    /// c358, 20 December (fourth tester): watch mode's own readings reached only its own complication, so Trio's
+    /// usual one waited for the phone's copy (or the app coming to the front) and its BG lagged behind the app's.
+    /// After each of watch mode's updates (`UntetheredWatchManager.publishToWatchState`), from its newest reading;
+    /// redrawn only when something changed.
+    func saveComplicationSnapshotFromWatchMode() {
+        guard let latest = glucoseValues.last else { return }
+        saveComplicationSnapshot(reading: (latest.date, latest.glucose))
+    }
+
+    private func saveComplicationSnapshot(reading: (date: Date, glucose: Double)? = nil) {
+        guard let latestReading = reading ?? shownReading else { return }
         let snapshot = complicationSnapshot(readingDate: latestReading.date, glucoseValue: latestReading.glucose)
         guard snapshot != lastSavedComplicationState else { return }
         do {

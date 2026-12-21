@@ -2529,7 +2529,9 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             let parts = UntetheredAudit.expectedDeliveryParts(
                 from: point.start,
                 to: point.end,
-                history: try await pumpHistoryStorage.getPumpHistory(),
+                history: try await pumpHistoryStorage.getPumpHistory(
+                    since: UntetheredAudit.historyStart(forSpanFrom: point.start, now: Date())
+                ),
                 basalProfile: storage.retrieve(OpenAPS.Settings.basalProfile, as: [BasalProfileEntry].self) ?? [],
                 bolusDeliveryRate: (apsManager.pumpManager as? PumpDeliveryOdometer)?.bolusDeliveryRate ?? 0
             )
@@ -2979,7 +2981,18 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             if await runningAdjustmentStarted(TempTargetStored.self, predicate: .lastActiveTempTarget) == start.rounded {
                 try await adjustmentManager.cancelTempTarget(source: .watch, waitForUpload: false, at: record.date)
             }
-        case let .determination(determination, enactedAt):
+        case let .determination(determination, enactedAt, iob):
+            // c355, 20 December (fourth tester): the phone's status took its IOB from `monitor/iob.json`, last written
+            // by its own loop at the session's start, so LoopFollow showed that IOB for six hours while the watch
+            // looped. The watch's loop brings its IOB with its parts: the newest becomes the phone's, as its autosens
+            // does, until the phone's own next loop writes it again.
+            if var iob {
+                iob.time = iob.time ?? determination.deliverAt
+                let stored = storage.retrieve(OpenAPS.Monitor.iob, as: [IOBEntry].self)?.first?.time ?? .distantPast
+                if let time = iob.time, time > stored {
+                    storage.save([iob], as: OpenAPS.Monitor.iob)
+                }
+            }
             let context = CoreDataStack.shared.newTaskContext()
             context.name = "untetheredDetermination"
             let uploaded = determination.deliverAt.map { uploadedByWatch.contains(Int($0.timeIntervalSince1970)) } ?? false

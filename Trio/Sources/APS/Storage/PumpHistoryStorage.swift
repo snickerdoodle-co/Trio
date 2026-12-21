@@ -12,6 +12,8 @@ protocol PumpHistoryObserver {
 protocol PumpHistoryStorage {
     var updatePublisher: AnyPublisher<Void, Never> { get }
     func getPumpHistory() async throws -> [PumpHistoryEvent]
+    /// The pump events from `date` on, newest first.
+    func getPumpHistory(since date: Date) async throws -> [PumpHistoryEvent]
     /// Returns the ids of purged events that were already uploaded to NS,
     /// so the caller can delete the now-withdrawn treatments remotely.
     /// `coveredSince` limits the purge to pending events inside the history window the pump manager requested.
@@ -388,12 +390,16 @@ final class BasePumpHistoryStorage: PumpHistoryStorage, Injectable {
     }
 
     func getPumpHistory() async throws -> [PumpHistoryEvent] {
+        try await getPumpHistory(since: Date.oneDayAgo)
+    }
+
+    func getPumpHistory(since date: Date) async throws -> [PumpHistoryEvent] {
         let context = makeContext()
         context.name = "getPumpHistory"
         let results = try await CoreDataStack.shared.fetchEntitiesAsync(
             ofType: PumpEventStored.self,
             onContext: context,
-            predicate: NSPredicate.pumpHistoryLast24h,
+            predicate: NSPredicate.pumpHistory(since: date),
             key: "timestamp",
             ascending: false,
             relationshipKeyPathsForPrefetching: ["bolus", "tempBasal"]

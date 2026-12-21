@@ -225,6 +225,7 @@ enum UntetheredNightscout {
     static func deviceStatus(
         determination: Determination,
         enactedAt: Date?,
+        iob loopIOB: IOBEntry? = nil,
         automates: Bool,
         units: GlucoseUnits,
         bolusIncrement: Decimal,
@@ -252,12 +253,14 @@ enum UntetheredNightscout {
         suggested.timestamp = determination.deliverAt
         var enacted = determination
         enacted.timestamp = enactedAt
-        let iob = determination.iob.map {
+        // c355: the loop's IOB with its parts (activity for LoopFollow's insulin activity), else the total alone
+        var iob = loopIOB ?? determination.iob.map {
             IOBEntry(
                 iob: $0, activity: 0, basaliob: 0, bolusiob: 0, netbasalinsulin: 0, bolusinsulin: 0,
                 iobWithZeroTemp: nil, lastBolusTime: nil, lastTemp: nil, time: time
             )
         }
+        iob?.time = time
         let status = Status(
             device: "Trio",
             openaps: OpenAPS(

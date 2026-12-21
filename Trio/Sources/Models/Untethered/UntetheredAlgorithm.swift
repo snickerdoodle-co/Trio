@@ -24,6 +24,13 @@ enum UntetheredAlgorithm {
     /// The phone's `OpenAPS.createProfiles`, `autosense` and `determineBasal`, on the watch's data. Nil when oref
     /// gives no determination.
     static func determine(_ inputs: Inputs) throws -> (Determination, Autosens?)? {
+        try determineWithIOB(inputs).map { ($0.determination, $0.autosens) }
+    }
+
+    /// `determine`, with the loop's IOB and its parts as the phone writes them to `monitor/iob.json` (its first
+    /// entry): c355, 20 December (fourth tester): the watch's statuses had the IOB total only, so LoopFollow showed
+    /// insulin activity 0, and the phone's had its own IOB of the session's start.
+    static func determineWithIOB(_ inputs: Inputs) throws -> (determination: Determination, autosens: Autosens?, iob: IOBEntry?)? {
         let grant = inputs.grant
         let now = inputs.now
         let profilePreferences = OrefPipeline.profilePreferences(
@@ -95,7 +102,31 @@ enum UntetheredAlgorithm {
             clock: now
         ), let deliverAt = determination.deliverAt else { return nil }
         determination.timestamp = deliverAt
-        return (determination, autosens)
+        return (determination, autosens, iob.first.map { iobEntry($0) })
+    }
+
+    /// An oref IOB result in the shape of the phone's `monitor/iob.json` entries.
+    static func iobEntry(_ result: IobResult) -> IOBEntry {
+        IOBEntry(
+            iob: result.iob,
+            activity: result.activity,
+            basaliob: result.basaliob,
+            bolusiob: result.bolusiob,
+            netbasalinsulin: result.netbasalinsulin,
+            bolusinsulin: result.bolusinsulin,
+            iobWithZeroTemp: IOBEntry.WithZeroTemp(
+                iob: result.iobWithZeroTemp.iob,
+                activity: result.iobWithZeroTemp.activity,
+                basaliob: result.iobWithZeroTemp.basaliob,
+                bolusiob: result.iobWithZeroTemp.bolusiob,
+                netbasalinsulin: result.iobWithZeroTemp.netbasalinsulin,
+                bolusinsulin: result.iobWithZeroTemp.bolusinsulin,
+                time: result.iobWithZeroTemp.time
+            ),
+            lastBolusTime: result.lastBolusTime,
+            lastTemp: nil,
+            time: result.time
+        )
     }
 
     // MARK: Glucose

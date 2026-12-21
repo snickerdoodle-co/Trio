@@ -141,6 +141,13 @@ struct TrioMainWatchView: View {
                 fullApp
             }
         }
+        // c359: a tap on a Trio complication opens the first page, with the +, from wherever the app was left; the
+        // minimal screen, when it shows, stays as it is
+        .onOpenURL { url in
+            guard url.scheme == "trio-watch", url.host == "main" else { return }
+            navigationPath = NavigationPath()
+            currentPage = 0
+        }
         .onChange(of: glanceScenePhase) { _, phase in
             // back to the minimal screen once the app has been away for a while, not at every brief inactive moment
             // (a turned wrist, a notification): the way to the hand-back button must not close behind you

@@ -49,6 +49,17 @@ struct UntetheredStatusView: View {
                                 .font(.footnote)
                         }
                     }
+                    if let since = manager.nightscoutNoteSince(now: context.date) {
+                        card(tint: .orange) {
+                            Label(
+                                String(
+                                    localized: "Nightscout not reached since \(since.formatted(date: .omitted, time: .shortened)): followers see no new data. On a weak Wi-Fi, switching Wi-Fi off lets the watch use cellular."
+                                ),
+                                systemImage: "icloud.slash"
+                            )
+                            .font(.footnote)
+                        }
+                    }
                     if manager.isActive, let since = manager.readingsFromPhoneSince {
                         card(tint: .orange) {
                             Label(
@@ -945,7 +956,15 @@ struct UntetheredGlanceView: View {
                         row(0, now: context.date)
                         middle(now: context.date, height: middleHeight(screen: screen.size.height))
                         row(1, now: context.date)
-                        if !isLuminanceReduced {
+                        if let since = manager.nightscoutNoteSince(now: context.date) {
+                            // c354: in the hint's place, as the wearer may never open the full app
+                            Text(
+                                "Nightscout ✕ since \(since.formatted(date: .omitted, time: .shortened))",
+                                comment: "Minimal screen: the watch's uploads to Nightscout have failed since this time"
+                            )
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(Color.loopYellow)
+                        } else if !isLuminanceReduced {
                             Text("Tap for Trio", comment: "Hint at the bottom of Extended Watch Mode's minimal screen")
                                 .font(.system(size: 10))
                                 .foregroundStyle(Self.dim)

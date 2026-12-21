@@ -673,6 +673,14 @@ import Testing
         #expect(abs(NSDecimalNumber(decimal: before - 4).doubleValue) < 0.0001)
     }
 
+    @Test("audit: the history covers the whole span, also past a day") func auditHistoryStart() {
+        let hour: TimeInterval = 3600
+        // a 2-hour session: the last day, which reaches past a temp basal running at its start
+        #expect(UntetheredAudit.historyStart(forSpanFrom: t0 - 2 * hour, now: t0) == t0 - 24 * hour)
+        // a 30-hour session: from 12 hours before its start
+        #expect(UntetheredAudit.historyStart(forSpanFrom: t0 - 30 * hour, now: t0) == t0 - 42 * hour)
+    }
+
     @Test("audit: a finalized temp counts what the pump reported, in proportion where the span cuts it") func auditReportedTemps() {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(identifier: "UTC")!

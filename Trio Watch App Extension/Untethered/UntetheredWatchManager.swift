@@ -59,6 +59,18 @@ import WatchKit
     /// The session loops on the phone's readings: when the first was taken since the watch's own last one. Shown on
     /// the first page and the status page, and warned about after 20 minutes.
     var readingsFromPhoneSince: Date?
+    /// c354: when the watch's uploads to Nightscout began failing (nil while they go through). After 10 minutes the
+    /// status page and the minimal screen say so: followers see nothing new meanwhile.
+    var nightscoutFailingSince: Date?
+    /// c354: the one retry a minute after a failed upload, and which upload it belongs to.
+    @ObservationIgnored var nightscoutRetry: Task<Void, Never>?
+    @ObservationIgnored var nightscoutUploadCount = 0
+    /// How long the uploads may fail before the watch shows it.
+    static let nightscoutNoteAfter: TimeInterval = 10 * 60
+    func nightscoutNoteSince(now: Date) -> Date? {
+        guard isActive, let since = nightscoutFailingSince, now.timeIntervalSince(since) >= Self.nightscoutNoteAfter else { return nil }
+        return since
+    }
     /// What the log last said about Start by Itself, so it says it again when it changes.
     @ObservationIgnored var loggedFallbackSetting: Bool?
     /// The phone's newest reading when the looks found nobody at the pod: while it stays the newest, the outage's next
@@ -168,6 +180,11 @@ import WatchKit
 
     /// Records travel in batches small enough for an interactive message.
     private static let recordsPerMessage = 40
+    /// c361, 20 December (third tester): with the phone in and out of reach and the sensor link held, 400 records
+    /// went 40 at a time and the phone was hours behind, so its audit counted the session's insulin as one big
+    /// entry. With a backlog this large, a queued transfer carries three messages' worth, and a clear window with
+    /// the phone in reach sends two batches at once.
+    private static let backlogRecords = 3 * recordsPerMessage
     /// Keep a small pipeline in flight: one-at-a-time made a large history take many phone round trips, while
     /// sending the whole backlog at once could clog WatchConnectivity's durable queue.
     private static let batchesInFlightLimit = 4
@@ -1934,7 +1951,8 @@ import WatchKit
             }
         }
 
-        let batchLimit = paced ? 1 : Self.batchesInFlightLimit
+        let backlog = batches.reduce(0) { $0 + $1.records.count }
+        let batchLimit = paced ? (backlog >= Self.backlogRecords ? 2 : 1) : Self.batchesInFlightLimit
         let availableSlots = max(0, batchLimit - recordFlights.count)
         guard availableSlots > 0 else {
             scheduleRecordAckTimeoutIfNeeded()
@@ -1984,8 +2002,10 @@ import WatchKit
         var records = (store.data.pending[epoch] ?? [:]).values
             .filter { unsent.contains($0.id) }
             .sorted { $0.date < $1.date }
-        // the newest loop always goes: with more than one message's worth, the oldest wait
-        if records.count > Self.recordsPerMessage { records = Array(records.suffix(Self.recordsPerMessage)) }
+        // the newest loop always goes: with more than one message's worth, the oldest wait; a large backlog goes three
+        // messages' worth at a time (c361), as a queued transfer isn't held to an interactive message's size
+        let perTransfer = records.count >= Self.backlogRecords ? Self.backlogRecords : Self.recordsPerMessage
+        if records.count > perTransfer { records = Array(records.suffix(perTransfer)) }
         guard !records.isEmpty else {
             logBackgroundSkip("no unsent record in this session")
             return false
