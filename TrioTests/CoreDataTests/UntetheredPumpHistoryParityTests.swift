@@ -122,6 +122,49 @@ import Testing
         #expect(Self.withoutID(watch) == Self.withoutID(phone))
     }
 
+    @Test("Nightscout: the watch's doses keep the pod's ID on the phone, as the watch uploads them (c367)")
+    func watchDosesKeepPodID() async throws {
+        let events = Self.events(from: Date().addingTimeInterval(-4 * 3600))
+        try await storage.storePumpEvents(
+            events,
+            replacePendingEvents: false,
+            coveredSince: nil,
+            idFromSyncIdentifier: true
+        )
+        let rows = try await coreDataStack.fetchEntitiesAsync(
+            ofType: PumpEventStored.self,
+            onContext: testContext,
+            predicate: NSPredicate.pumpHistoryLast1440Minutes,
+            key: "timestamp",
+            ascending: false
+        ) as? [PumpEventStored] ?? []
+        let pairs = await testContext.perform { rows.compactMap { row in row.syncIdentifier.map { ($0, row.id) } } }
+        #expect(!pairs.isEmpty)
+        for (sync, id) in pairs { #expect(id == sync, "the Nightscout id the watch uses for the same dose") }
+        // the phone's own doses keep IDs of their own
+        let at = Date().addingTimeInterval(-2 * 3600)
+        let ownBolus = NewPumpEvent(
+            date: at,
+            dose: DoseEntry(
+                type: .bolus, startDate: at, endDate: at + 40, value: 1, unit: .units, decisionId: nil,
+                deliveredUnits: 1, syncIdentifier: "phone-own", automatic: false
+            ),
+            raw: Data("phone-own".utf8),
+            title: "bolus",
+            type: .bolus
+        )
+        try await storage.storePumpEvents([ownBolus], replacePendingEvents: false)
+        let own = try await coreDataStack.fetchEntitiesAsync(
+            ofType: PumpEventStored.self,
+            onContext: testContext,
+            predicate: NSPredicate.pumpHistoryLast1440Minutes,
+            key: "timestamp",
+            ascending: false
+        ) as? [PumpEventStored] ?? []
+        let ownID = await testContext.perform { own.first { $0.syncIdentifier == "phone-own" }?.id }
+        #expect(ownID.flatMap(UUID.init(uuidString:)) != nil)
+    }
+
     @Test("TDD's history: the watch keeps what the phone's TDD reads") func tddHistory() async throws {
         let events = Self.events(from: Date().addingTimeInterval(-4 * 3600))
         try await storage.storePumpEvents(events, replacePendingEvents: false)

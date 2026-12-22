@@ -12,13 +12,13 @@ struct LiveActivityBGLabelLargeView: View {
 
     var body: some View {
         HStack(alignment: .center) {
-            Text(context.state.bg)
+            Text(context.state.shownBG)
                 .fontWeight(.bold)
                 .font(glucoseFont ?? (!isWatchOS ? .title : .title3))
-                .foregroundStyle(context.isStale ? .secondary : glucoseColor)
-                .strikethrough(context.isStale, pattern: .solid, color: .red.opacity(0.6))
+                .foregroundStyle(context.isStale || context.state.isUnsure ? .secondary : glucoseColor)
+                .strikethrough(context.isStale && !context.state.isUnsure, pattern: .solid, color: .red.opacity(0.6))
 
-            if let trendArrow = context.state.direction {
+            if !context.state.isUnsure, let trendArrow = context.state.direction {
                 Text(trendArrow)
                     .foregroundStyle(context.isStale ? .secondary : glucoseColor)
                     .fontWeight(.bold)

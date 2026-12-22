@@ -8,10 +8,10 @@ struct LiveActivityBGLabelView: View {
     var glucoseColor: Color = .primary
 
     var body: some View {
-        Text(context.state.bg)
+        Text(context.state.shownBG)
             .fontWeight(.bold)
             .font(.title3)
-            .foregroundStyle(context.isStale ? .secondary : glucoseColor)
-            .strikethrough(context.isStale, pattern: .solid, color: .red.opacity(0.6))
+            .foregroundStyle(context.isStale || context.state.isUnsure ? .secondary : glucoseColor)
+            .strikethrough(context.isStale && !context.state.isUnsure, pattern: .solid, color: .red.opacity(0.6))
     }
 }

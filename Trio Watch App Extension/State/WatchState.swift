@@ -42,13 +42,9 @@ import WidgetKit
     var lastLoopDate: Date?
     var overridePresets: [OverridePresetWatch] = []
     var tempTargetPresets: [TempTargetPresetWatch] = []
-    var snoozeUntilDate: Date = .distantPast {
-        // the watch's own booked alarms follow a snooze set on either device
-        didSet {
-            guard snoozeUntilDate != oldValue else { return }
-            DispatchQueue.main.async { UntetheredWatchManager.shared.rebookAlarmsForSnooze() }
-        }
-    }
+    /// Silences the glucose alarms but urgent low. c366: the booked Not Looping and No Sensor Readings alarms no longer
+    /// follow it (Dan's review, 22 December, finding 3).
+    var snoozeUntilDate: Date = .distantPast
 
     // Devices page (PeripheralsView): pump and sensor lifetime from the phone; nil where the hardware reports none
     var pumpName: String?

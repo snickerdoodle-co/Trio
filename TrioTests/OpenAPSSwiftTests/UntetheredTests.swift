@@ -194,8 +194,8 @@ import Testing
         _ = phone.phone(.start(grant()), now: t0)
         _ = phone.phone(.received(.prepared, epoch: phone.epoch), now: t0)
         _ = phone.phone(.tick, now: t0 + 131)
-        // no answer to the query: the phone takes the pump back
-        #expect(phone.phone(.tick, now: t0 + 400) == [.takePump])
+        // no answer to the query: the phone takes the pump back, tells the watch to stop and asks for its records (c366)
+        #expect(phone.phone(.tick, now: t0 + 400) == [.send(.revoke), .takePump, .reconcile])
         #expect(phone.phase == .idle)
         #expect(phone.phone(.received(.takeoverComplete(podStatus), epoch: phone.epoch), now: t0 + 401) == [.send(.revoke), .reconcile])
         #expect(phone.phase == .idle)
@@ -742,6 +742,83 @@ import Testing
         #expect(state.storesRecords(epoch: epoch - 2) == true, "history still open")
         let decoded = try JSONDecoder().decode(UntetheredPhoneState.self, from: JSONEncoder().encode(state))
         #expect(decoded.syncedEpoch == epoch - 1)
+    }
+
+    @Test("start: a start without answer tells the watch to stop and opens its history (c366)") func startTimeoutRevokes() {
+        var state = UntetheredPhoneState()
+        _ = state.session.phone(.start(grant()), now: t0)
+        _ = state.session.phone(.received(.prepared, epoch: state.session.epoch), now: t0)
+        _ = state.session.phone(.tick, now: t0 + 131)
+        let effects = state.session.phone(.tick, now: t0 + 400)
+        #expect(effects == [.send(.revoke), .takePump, .reconcile])
+        #expect(state.session.isIdle)
+        #expect(state.session.startStatus == nil, "no start reading from the watch")
+        // the phone's reading at the commit stands in, under the session's own number
+        let commit = UntetheredPodStatus(date: t0, deliveredUnits: 40, reservoir: nil)
+        #expect(state.auditStart() == nil, "nothing to count from without the commit reading")
+        state.commitStatus = UntetheredCommitStatus(epoch: state.session.epoch, status: commit)
+        #expect(state.auditStart()?.status == commit)
+        #expect(state.auditStart()?.provisionalSince == nil, "judged again under its own number once its records are in")
+        // a check after another controller used the pod has no start of the phone's: only the pump comes back
+        var foreign = UntetheredSession()
+        _ = foreign.phone(.foreignSessionDetected(podStatus), now: t0)
+        let wait = UntetheredSession.statusQueryGrace + UntetheredSession.statusQueryResponseTimeout
+        #expect(foreign.phone(.tick, now: t0 + wait + 1) == [.takePump])
+    }
+
+    @Test("watch mode: the iPhone keeps urgent low, and all its alarms once the watch is quiet (c368)")
+    func phoneAlarmsInWatchMode() {
+        typealias A = UntetheredPhoneAlarms
+        #expect(A.phoneReadingAlarms(watchHasPump: false, watchLastHeard: t0, now: t0) == .all)
+        #expect(A.phoneReadingAlarms(watchHasPump: true, watchLastHeard: t0 - 60, now: t0) == .urgentLowOnly)
+        #expect(A.phoneReadingAlarms(watchHasPump: true, watchLastHeard: t0 - 14 * 60, now: t0) == .urgentLowOnly)
+        #expect(A.phoneReadingAlarms(watchHasPump: true, watchLastHeard: t0 - 15 * 60, now: t0) == .all, "quiet 15 min")
+        #expect(A.phoneReadingAlarms(watchHasPump: true, watchLastHeard: nil, now: t0) == .all, "never heard")
+    }
+
+    @Test("audit: a bolus in the records still running at the take-back is known (c368)") func bolusRunningAtTakeBack() {
+        // Omnipod: 1.5 U per minute, so 3 U takes 2 minutes
+        let rate = 1.5 / 60
+        let bolus = PumpHistoryEvent(id: "b", type: .bolus, timestamp: t0, amount: 3)
+        #expect(UntetheredAudit.bolusRunning(at: t0 + 60, in: [bolus], bolusDeliveryRate: rate))
+        #expect(!UntetheredAudit.bolusRunning(at: t0 + 121, in: [bolus], bolusDeliveryRate: rate))
+        #expect(!UntetheredAudit.bolusRunning(at: t0 - 1, in: [bolus], bolusDeliveryRate: rate), "not yet started")
+        let external = PumpHistoryEvent(id: "e", type: .bolus, timestamp: t0, amount: 3, isExternal: true)
+        #expect(!UntetheredAudit.bolusRunning(at: t0 + 60, in: [external], bolusDeliveryRate: rate))
+        #expect(!UntetheredAudit.bolusRunning(at: t0 + 60, in: [], bolusDeliveryRate: rate), "none in the records: its rest is booked")
+    }
+
+    @Test("audit: an older session's commit reading never starts a later audit (c366)") func staleCommitReading() {
+        var state = UntetheredPhoneState()
+        _ = state.session.phone(.start(grant()), now: t0)
+        let epoch = state.session.epoch
+        state.commitStatus = UntetheredCommitStatus(
+            epoch: epoch,
+            status: UntetheredPodStatus(date: t0, deliveredUnits: 40, reservoir: nil)
+        )
+        _ = state.session.phone(.received(.prepared, epoch: epoch), now: t0)
+        _ = state.session.phone(.received(.takeoverComplete(podStatus), epoch: epoch), now: t0 + 30)
+        _ = state.session.phone(.forceTakeBack, now: t0 + 3600)
+        #expect(state.session.isIdle && state.session.epoch == epoch)
+        // records of a session the phone never knew: a check that keeps the old number
+        _ = state.session.phone(.watchRecordsSeen(epoch: epoch + 1), now: t0 + 7200)
+        #expect(state.session.isCheckingForeignSession)
+        #expect(state.auditStart() == nil, "not from the old session's commit")
+        let wait = UntetheredSession.statusQueryGrace + UntetheredSession.statusQueryResponseTimeout
+        #expect(state.session.phone(.tick, now: t0 + 7200 + wait + 1) == [.takePump])
+        #expect(state.auditStart() == nil)
+    }
+
+    @Test("audit: the pod's total at the commit is kept, and older files still read (c366)") func commitStatusPersistence() throws {
+        var state = UntetheredPhoneState()
+        state.commitStatus = UntetheredCommitStatus(
+            epoch: 7,
+            status: UntetheredPodStatus(date: t0, deliveredUnits: 42.35, reservoir: nil)
+        )
+        let decoded = try JSONDecoder().decode(UntetheredPhoneState.self, from: JSONEncoder().encode(state))
+        #expect(decoded.commitStatus == state.commitStatus)
+        let old = try JSONDecoder().decode(UntetheredPhoneState.self, from: Data(#"{"pumpReturnPending":true}"#.utf8))
+        #expect(old.commitStatus == nil)
     }
 
     @Test("audit: a return's point survives a relaunch until the complete history judges it") func auditPointPersistence() throws {

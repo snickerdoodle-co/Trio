@@ -9,15 +9,15 @@ struct LiveActivityBGLabelWatchView: View {
         // No stack on purpose: the texts must be direct children of the row's HStack in LiveActivityView,
         // a nested stack changes how that row divides its width. Only place inside an HStack, without modifiers.
         Group {
-            Text(context.state.bg)
+            Text(context.state.shownBG)
                 .font(.callout)
                 .fontWeight(.bold)
-                .foregroundStyle(context.isStale ? .secondary : glucoseColor)
-                .strikethrough(context.isStale, pattern: .solid, color: .red.opacity(0.6))
+                .foregroundStyle(context.isStale || context.state.isUnsure ? .secondary : glucoseColor)
+                .strikethrough(context.isStale && !context.state.isUnsure, pattern: .solid, color: .red.opacity(0.6))
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
 
-            if let trendArrow = context.state.direction {
+            if !context.state.isUnsure, let trendArrow = context.state.direction {
                 Text(trendArrow)
                     .font(.callout)
                     .fontWeight(.bold)

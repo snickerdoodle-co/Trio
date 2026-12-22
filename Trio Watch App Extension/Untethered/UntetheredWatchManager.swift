@@ -65,6 +65,8 @@ import WatchKit
     /// c354: the one retry a minute after a failed upload, and which upload it belongs to.
     @ObservationIgnored var nightscoutRetry: Task<Void, Never>?
     @ObservationIgnored var nightscoutUploadCount = 0
+    /// c365: whether the last check found the phone behind on the watch's records, for the log's one line a stretch.
+    @ObservationIgnored var phoneBehindLogged = false
     /// How long the uploads may fail before the watch shows it.
     static let nightscoutNoteAfter: TimeInterval = 10 * 60
     func nightscoutNoteSince(now: Date) -> Date? {
@@ -98,6 +100,8 @@ import WatchKit
     @ObservationIgnored var startCopyIssuedAt: Date?
     /// watchOS ended the running loop's background time: it starts no further pod command.
     @ObservationIgnored var loopHoldExpired = false
+    /// c366: a pod command was unconfirmed when this loop started; its SMB waits for the next loop.
+    @ObservationIgnored var smbHeldForUncertainDelivery = false
     /// The newest reading the watch took from the sensor itself in watch mode (`cgmManager(_:hasNew:)`), for the
     /// sensor details' "Watch BG": in watch mode the sensor's readings come through G7SensorKit, not the watch's reader.
     var ownSessionReadingDate: Date?
@@ -2394,12 +2398,21 @@ extension UntetheredWatchManager {
         readingsFromPhoneSince = nil
         if started {
             Self.batteryStep = 0
+            defaults.removeObject(forKey: Self.unpluggedAtKey)
+            defaults.removeObject(forKey: Self.unpluggedBatteryKey)
+            defaults.set(0, forKey: Self.offChargerUsedKey)
+            defaults.set(0.0, forKey: Self.offChargerSecondsKey)
+            noteChargerState()
             defaults.set(battery, forKey: Self.batteryAtStartKey)
             defaults.set(now, forKey: Self.sessionStartKey)
             let text = battery.map { "\($0) %" } ?? "–"
             Task { await WatchLogger.shared.log("⌚️ Untethered session started, battery \(text)", force: true) }
             return
         }
+        // the stretch off the charger still running counts up to now
+        if defaults.object(forKey: Self.unpluggedAtKey) != nil { closeOffChargerStretch(now: now, battery: battery) }
+        let offUsed = defaults.integer(forKey: Self.offChargerUsedKey)
+        let offSeconds = defaults.double(forKey: Self.offChargerSecondsKey)
         let startBattery = defaults.object(forKey: Self.batteryAtStartKey) as? Int
         let start = defaults.object(forKey: Self.sessionStartKey) as? Date
         defaults.removeObject(forKey: Self.batteryAtStartKey)
@@ -2410,13 +2423,59 @@ extension UntetheredWatchManager {
             line += " after \(minutes / 60) h \(minutes % 60) min"
             if let startBattery, let battery {
                 line += ", battery \(startBattery) % → \(battery) %"
-                if minutes >= 10 {
+                if minutes >= 10, offSeconds >= Double(minutes) * 60 - 60 {
                     let perHour = Double(startBattery - battery) / (Double(minutes) / 60)
                     line += String(format: " (%.1f %% per hour)", perHour)
                 }
             }
+            // c364, 21 December (fourth tester): a session with a night on the charger read "45 % → 30 % (0.7 % per
+            // hour)", while off the charger it used about 5 % an hour. The use per hour counts only time off it.
+            let offMinutes = Int(offSeconds / 60)
+            if offMinutes >= 10, offSeconds < Double(Int(now.timeIntervalSince(start) / 60)) * 60 - 60 {
+                line += String(
+                    format: "; off the charger %d h %d min, %d %% used (%.1f %% per hour)",
+                    offMinutes / 60,
+                    offMinutes % 60,
+                    offUsed,
+                    Double(offUsed) / (offSeconds / 3600)
+                )
+            }
         }
         Task { await WatchLogger.shared.log(line, force: true) }
+    }
+
+    private static let unpluggedAtKey = "untethered.session.unpluggedAt"
+    private static let unpluggedBatteryKey = "untethered.session.unpluggedBattery"
+    private static let offChargerUsedKey = "untethered.session.offChargerUsed"
+    private static let offChargerSecondsKey = "untethered.session.offChargerSeconds"
+
+    /// c364: at each loop of a session, the stretches off the charger: their time and the battery they used.
+    func noteChargerState(now: Date = Date()) {
+        let defaults = UserDefaults.standard
+        let battery = Self.batteryPercent
+        let unplugged = defaults.object(forKey: Self.unpluggedAtKey) != nil
+        if Self.isCharging {
+            if unplugged { closeOffChargerStretch(now: now, battery: battery) }
+        } else if !unplugged, let battery {
+            defaults.set(now, forKey: Self.unpluggedAtKey)
+            defaults.set(battery, forKey: Self.unpluggedBatteryKey)
+        }
+    }
+
+    private func closeOffChargerStretch(now: Date, battery: Int?) {
+        let defaults = UserDefaults.standard
+        defer {
+            defaults.removeObject(forKey: Self.unpluggedAtKey)
+            defaults.removeObject(forKey: Self.unpluggedBatteryKey)
+        }
+        guard let since = defaults.object(forKey: Self.unpluggedAtKey) as? Date,
+              let from = defaults.object(forKey: Self.unpluggedBatteryKey) as? Int, let battery
+        else { return }
+        defaults.set(defaults.integer(forKey: Self.offChargerUsedKey) + max(0, from - battery), forKey: Self.offChargerUsedKey)
+        defaults.set(
+            defaults.double(forKey: Self.offChargerSecondsKey) + max(0, now.timeIntervalSince(since)),
+            forKey: Self.offChargerSecondsKey
+        )
     }
 }
 

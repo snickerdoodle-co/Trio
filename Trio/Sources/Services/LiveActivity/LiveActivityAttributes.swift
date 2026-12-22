@@ -50,6 +50,14 @@ struct LiveActivityAttributes: ActivityAttributes {
 
         /// Watch mode without a loop of the watch's in the last 30 minutes on the phone: IOB and COB show "--".
         var hidesLoopValues: Bool { watchMode == true && date == nil }
+
+        /// c363, 21 December (third tester): the sensor's newest reading marked unreliable, in the user's unit, when
+        /// it's newer than the last reliable one and "Show Unreliable Sensor Readings" is on. Shown in the reading's
+        /// place, greyed with a ⚠︎ and no trend arrow, as on Home; never used for dosing.
+        var unsureBG: String? = nil
+        /// What the Live Activity shows as the reading.
+        var shownBG: String { unsureBG.map { "⚠︎\u{2009}\($0)" } ?? bg }
+        var isUnsure: Bool { unsureBG != nil }
     }
 
     struct ContentAdditionalState: Codable, Hashable {

@@ -154,6 +154,14 @@ final class LiveActivityData: ObservableObject {
                 Task { await self?.loadDetermination() }
             }.store(in: &subscriptions)
 
+        // c363: an unreliable reading isn't stored as glucose, so it brings its own update
+        UnsureGlucoseStore.shared.$readings
+            .dropFirst()
+            .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
+            .sink { [weak self] _ in
+                Task { @MainActor in await self?.pushCurrentContent() }
+            }.store(in: &subscriptions)
+
         iobService.iobPublisher
             .debounce(for: .seconds(2), scheduler: DispatchQueue.global(qos: .utility))
             .sink { [weak self] _ in
@@ -439,6 +447,10 @@ final class LiveActivityData: ObservableObject {
             widgetItems: data.widgetItems
         )
         if watchMode { content.watchMode = true }
+        // c363: a reading the sensor marks unreliable, newer than the last reliable one, greyed with a ⚠︎
+        if UnsureGlucoseStore.isEnabled, let unsure = UnsureGlucoseStore.shared.current(after: bg.date) {
+            content.unsureBG = unsure.mgdl.formatted(for: settings.units)
+        }
 
         await pushUpdate(content)
     }

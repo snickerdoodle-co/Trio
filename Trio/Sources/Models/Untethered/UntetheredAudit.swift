@@ -163,6 +163,20 @@ enum UntetheredAudit {
 
 /// The pump's delivered total at a session's start and at its return. Kept until the watch's last records are in,
 /// so the complete history judges the same span again.
+extension UntetheredAudit {
+    /// c368: whether the history holds a bolus still being delivered at `date`, at the pump's `bolusDeliveryRate`.
+    static func bolusRunning(at date: Date, in history: [PumpHistoryEvent], bolusDeliveryRate: Double) -> Bool {
+        guard bolusDeliveryRate > 0 else { return false }
+        return history.contains { event in
+            guard [.bolus, .smb].contains(event.type), event.isExternal != true, event.isExternalInsulin != true,
+                  event.timestamp <= date
+            else { return false }
+            let units = NSDecimalNumber(decimal: event.amount ?? event.deliveredUnits ?? 0).doubleValue
+            return event.timestamp.addingTimeInterval(units / bolusDeliveryRate) > date
+        }
+    }
+}
+
 struct UntetheredAuditPoint: Codable, Equatable {
     let epoch: Int
     let start: Date
@@ -171,6 +185,9 @@ struct UntetheredAuditPoint: Codable, Equatable {
     let endUnits: Double
     /// The records already explain all the pod delivered in the span (c227): no insulin can be missing from them.
     var recordsCover: Bool?
+    /// c368: the rest the pod had yet to give of a bolus it ran for no record, read at `end`; booked with the gap while
+    /// no record holds a bolus running then. Nil for points that don't look (the pod gap check).
+    var untrackedRest: Double?
 
     var delivered: Decimal { Decimal(endUnits - startUnits) }
 }

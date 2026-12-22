@@ -380,6 +380,9 @@ extension TrioRemoteControl {
             )
         case let .refused(message):
             await logError(message, payload: payload, ack: refusedAck)
+        case let .notSent(message):
+            // c370: only for commands from the iPhone's screens; kept for completeness
+            await logError(message, payload: payload, ack: refusedAck)
         case .noAnswer:
             // not a failure: the watch may still get it, and acts on it until the command is 10 minutes old
             await logError(

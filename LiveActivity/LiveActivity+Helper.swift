@@ -149,15 +149,17 @@ func bgAndTrend(
 
     var characters = 0
 
-    let bgText = context.state.bg
+    let bgText = context.state.shownBG
     characters += bgText.count
+    // c363: an unreliable reading is greyed, without the trend arrow
+    let unsure = context.state.isUnsure
 
     // narrow mode is for the minimal dynamic island view
     // there is not enough space to show all three arrow there
     // and everything has to be squeezed together to some degree
     // only display the first arrow character and make it red in case there were more characters
     var directionText: String?
-    if let direction = context.state.direction {
+    if !unsure, let direction = context.state.direction {
         if size == .compact || size == .minimal {
             directionText = String(direction[direction.startIndex ... direction.startIndex])
         } else {
@@ -176,8 +178,8 @@ func bgAndTrend(
 
     let stack = HStack(spacing: spacing) {
         Text(bgText)
-            .foregroundStyle(hasStaticColorScheme ? .primary : glucoseColor)
-            .strikethrough(context.isStale, pattern: .solid, color: .red.opacity(0.6))
+            .foregroundStyle(unsure ? .secondary : hasStaticColorScheme ? .primary : glucoseColor)
+            .strikethrough(context.isStale && !unsure, pattern: .solid, color: .red.opacity(0.6))
         if let direction = directionText {
             let text = Text(direction)
             switch size {
@@ -192,8 +194,8 @@ func bgAndTrend(
                 text.scaleEffect(x: 0.7, y: 0.7, anchor: .leading).padding(.trailing, -5)
             }
         }
-    }.foregroundStyle(hasStaticColorScheme ? .primary : glucoseColor)
-        .strikethrough(context.isStale, pattern: .solid, color: .red.opacity(0.6))
+    }.foregroundStyle(unsure ? .secondary : hasStaticColorScheme ? .primary : glucoseColor)
+        .strikethrough(context.isStale && !unsure, pattern: .solid, color: .red.opacity(0.6))
 
     return (stack, characters)
 }

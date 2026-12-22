@@ -244,6 +244,9 @@ final class TrioWatchAppDelegate: NSObject, WKApplicationDelegate {
         let target: Int?
         let duration: Int?
         let returnNotification: ReturnInfo?
+        /// c362: a meal edit or delete's id of the meal, and the sender's id of the command for its answer
+        let mealId: String?
+        let commandId: String?
 
         enum CodingKeys: String, CodingKey {
             case commandType = "command_type"
@@ -257,6 +260,8 @@ final class TrioWatchAppDelegate: NSObject, WKApplicationDelegate {
             case target
             case duration
             case returnNotification = "return_notification"
+            case mealId = "meal_id"
+            case commandId = "command_id"
         }
     }
 
@@ -295,12 +300,19 @@ final class TrioWatchAppDelegate: NSObject, WKApplicationDelegate {
         let commandStatus: String
         let commandType: String
         let timestamp: TimeInterval
+        /// c362: for a meal edit or delete, as the phone's `RemoteCommandAck`, so LoopFollow matches the answer
+        var commandId: String?
+        var mealId: String?
+        var result: String?
 
         enum CodingKeys: String, CodingKey {
             case aps
             case commandStatus = "command_status"
             case commandType = "command_type"
             case timestamp
+            case commandId = "command_id"
+            case mealId = "meal_id"
+            case result
         }
     }
 
@@ -330,8 +342,11 @@ final class TrioWatchAppDelegate: NSObject, WKApplicationDelegate {
         if let action = adjustment(payload) {
             return await handleAdjustment(payload, action: action)
         }
+        if payload.commandType == "edit_meal" || payload.commandType == "delete_meal" {
+            return await handleMealChange(payload)
+        }
         guard payload.commandType == "bolus" || payload.commandType == "meal" else {
-            return log("\(payload.commandType): only boluses, meals, overrides and temp targets are handled on the watch")
+            return log("\(payload.commandType): only boluses, meals, meal changes, overrides and temp targets are handled on the watch")
         }
         // what only the phone's settings limit; the rest is checked with the treatment
         let state = WatchState.shared
@@ -425,9 +440,126 @@ final class TrioWatchAppDelegate: NSObject, WKApplicationDelegate {
         }
     }
 
+    /// c362, 21 December (second tester): LoopFollow's meal edits and deletes reached the watch only through the iPhone
+    /// (c343), so with the iPhone switched off four deletes never arrived. Now they come straight too, checked as the
+    /// phone checks them (`TrioRemoteControl.forwardMealChangeToWatch`): the meal's age, the limits, a carb equivalent
+    /// deleted with its meal, and no edit of a meal with fat or protein (c350). The answer carries the command's and
+    /// the meal's id and the result, as the phone's. A copy through the iPhone has the same id and is dropped.
+    private static func handleMealChange(_ payload: Payload) async {
+        let isDelete = payload.commandType == "delete_meal"
+        func reject(_ message: String, result: String = "rejected") async {
+            await answer(payload, false, message, mealId: payload.mealId, result: result)
+        }
+        guard let handle = payload.mealId.flatMap(UUID.init(uuidString:)) else {
+            return await reject("Command rejected: meal_id is missing or not a valid UUID.")
+        }
+        let carbs = UntetheredWatchManager.shared.data.carbs
+        func uuid(_ entry: CarbsEntry) -> UUID? { entry.id.flatMap(UUID.init(uuidString:)) }
+        guard let entry = carbs.first(where: { uuid($0) == handle }) else {
+            return await reject(
+                "Command rejected: the meal was not found. It may already have been deleted or changed.",
+                result: "not_found"
+            )
+        }
+        // a carb equivalent stands for its meal when deleting; an edit must name the meal itself
+        var root = entry
+        if entry.isFPU == true, let family = entry.fpuID,
+           let meal = carbs.first(where: { $0.isFPU != true && $0.fpuID == family })
+        {
+            root = meal
+        }
+        guard let rootID = root.id else { return await reject("Command rejected: the meal has no id on the Apple Watch.") }
+        let mealDate = root.actualDate ?? root.createdAt
+        if let message = mealAgeProblem(mealDate) { return await reject(message) }
+        let action: UntetheredRemoteAdjustment.Action
+        if isDelete {
+            guard payload.carbs == nil, payload.fat == nil, payload.protein == nil, payload.scheduledTime == nil,
+                  payload.bolusAmount == nil
+            else { return await reject("Command rejected: delete_meal cannot carry meal, bolus or override values.") }
+            action = .deleteMeal(id: rootID)
+        } else {
+            guard entry.isFPU != true else {
+                return await reject("Command rejected: meal_id refers to a carb equivalent, not the meal itself.")
+            }
+            guard let newCarbs = payload.carbs, let fat = payload.fat, let protein = payload.protein,
+                  let scheduledTime = payload.scheduledTime
+            else { return await reject("Command rejected: edit_meal requires carbs, fat, protein and scheduled_time.") }
+            let state = WatchState.shared
+            guard newCarbs >= 0, fat >= 0, protein >= 0 else {
+                return await reject("Command rejected: meal amounts cannot be negative.")
+            }
+            guard newCarbs > 0 || fat > 0 || protein > 0 else {
+                return await reject("Command rejected: all meal amounts are zero. Use delete_meal to remove the meal.")
+            }
+            if Decimal(newCarbs) > state.maxCarbs {
+                return await reject("Command rejected: carbs amount (\(newCarbs)g) exceeds the maximum allowed (\(state.maxCarbs)g).")
+            }
+            if (root.fat ?? 0) > 0 || (root.protein ?? 0) > 0 || fat > 0 || protein > 0 {
+                return await reject(
+                    "Command rejected: while the Apple Watch runs the loop, a meal with fat or protein can't be changed. Delete it and enter it again, or change it after the hand-back."
+                )
+            }
+            let newDate = Date(timeIntervalSince1970: scheduledTime)
+            if let message = mealAgeProblem(newDate, label: "new meal time") { return await reject(message) }
+            action = .editMeal(id: rootID, carbs: Decimal(newCarbs), fat: 0, protein: 0, date: newDate)
+        }
+        let manager = UntetheredWatchManager.shared
+        // the id the iPhone gives the same command when it passes it on, so the later copy is dropped
+        let adjustment = UntetheredRemoteAdjustment(
+            id: UntetheredRemoteAdjustment.id(
+                sentAt: payload.timestamp,
+                commandType: payload.commandType,
+                overrideName: payload.mealId,
+                target: payload.carbs,
+                duration: payload.scheduledTime.map { Int($0) }
+            ),
+            sentAt: Date(timeIntervalSince1970: payload.timestamp),
+            action: action
+        )
+        let result: (delivered: Bool, message: String)?? = await withCheckedContinuation { continuation in
+            let once = RemoteCommandOnce(continuation)
+            manager.handleRemoteAdjustment(adjustment, epoch: manager.data.session.epoch) { once.resume(.some($0)) }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64(answerWait * 1_000_000_000))
+                once.resume(nil)
+            }
+        }
+        switch result {
+        case let .some(.some(outcome)):
+            await answer(
+                payload,
+                outcome.delivered,
+                outcome.message,
+                mealId: rootID,
+                result: outcome.delivered ? (isDelete ? "deleted" : "updated") : "rejected"
+            )
+        case .some(.none):
+            log("already handled through the iPhone")
+        case .none:
+            log("no result within \(Int(answerWait)) s, the sender isn't told")
+        }
+    }
+
+    /// As the phone's `validateMealAge`: not older than a day, nor more than 12 hours ahead.
+    private static func mealAgeProblem(_ date: Date, label: String = "meal", now: Date = Date()) -> String? {
+        if let oldest = Calendar.current.date(byAdding: .day, value: -1, to: now), date < oldest {
+            return "Command rejected: the \(label) is older than 24 hours."
+        }
+        if date.timeIntervalSince(now) > 12 * 60 * 60 {
+            return "Command rejected: the \(label) is more than 12 hours in the future."
+        }
+        return nil
+    }
+
     // MARK: Answering the sender
 
-    private static func answer(_ payload: Payload, _ success: Bool, _ message: String) async {
+    private static func answer(
+        _ payload: Payload,
+        _ success: Bool,
+        _ message: String,
+        mealId: String? = nil,
+        result: String? = nil
+    ) async {
         guard let info = payload.returnNotification, !info.deviceToken.isEmpty else { return log("no address for the answer") }
         guard let jwt = token(keyID: info.keyId, teamID: info.teamId, pem: info.apnsKey) else {
             return log("couldn't sign the answer")
@@ -438,7 +570,10 @@ final class TrioWatchAppDelegate: NSObject, WKApplicationDelegate {
             aps: .init(alert: .init(title: success ? "Command Successful" : "Command Failed", body: message)),
             commandStatus: success ? "success" : "failed",
             commandType: payload.commandType,
-            timestamp: Date().timeIntervalSince1970
+            timestamp: Date().timeIntervalSince1970,
+            commandId: payload.commandId,
+            mealId: mealId,
+            result: result
         )
         // well inside the push's wake: a hung request would outlast it
         var request = URLRequest(url: url, timeoutInterval: 8)

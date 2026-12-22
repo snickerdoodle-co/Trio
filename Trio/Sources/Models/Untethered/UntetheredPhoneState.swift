@@ -25,6 +25,26 @@ struct UntetheredPhoneState: Codable, Equatable {
     /// The pod's total at the phone's last loop, checked at the next one after a gap.
     var podReading: UntetheredPodReading?
     var lastError: String?
+    /// c366: the pod's total as the phone let go of it at a start's commit. The audit counts from it when the watch's
+    /// own start reading never came, as after a start that got no answer (Dan's review, 22 December, finding 4).
+    /// Optional so older saved states load.
+    var commitStatus: UntetheredCommitStatus?
+    /// c368: the saved state before this one couldn't be decoded: the phone doesn't dose until it has asked the watch.
+    var unreadableCheckPending: Bool?
+    /// c368: when the pump return under way began, for its alerts after a relaunch.
+    var pumpReturnStartedAt: Date?
+
+    /// Where the return's audit counts from, and since when a silent watch's booking stands under an epoch of its own.
+    /// c366: without the watch's start reading, from the pod's total at this session's own commit, under its own
+    /// number; never for a check after another controller used the pod, which keeps the epoch of a session already
+    /// over and would count from that session's commit (second review of c366).
+    func auditStart() -> (status: UntetheredPodStatus, provisionalSince: Date?)? {
+        if let start = session.startStatus { return (start, session.unknownWatchSince) }
+        guard session.checkingForeignSession != true, let commit = commitStatus, commit.epoch == session.epoch,
+              !session.isIdle || session.unknownWatchSince != nil
+        else { return nil }
+        return (commit.status, nil)
+    }
 
     var watchPendingDoseIdentifiers: Set<String> { watchPendingDoses.values.reduce(into: []) { $0.formUnion($1) } }
 
@@ -68,6 +88,9 @@ extension UntetheredPhoneState {
         spans = try container.decodeIfPresent([UntetheredSpan].self, forKey: .spans) ?? defaults.spans
         podReading = try container.decodeIfPresent(UntetheredPodReading.self, forKey: .podReading)
         lastError = try container.decodeIfPresent(String.self, forKey: .lastError)
+        commitStatus = try container.decodeIfPresent(UntetheredCommitStatus.self, forKey: .commitStatus)
+        unreadableCheckPending = try container.decodeIfPresent(Bool.self, forKey: .unreadableCheckPending)
+        pumpReturnStartedAt = try container.decodeIfPresent(Date.self, forKey: .pumpReturnStartedAt)
     }
 }
 
@@ -76,4 +99,30 @@ struct UntetheredPodReading: Codable, Equatable {
     let pod: Date?
     let at: Date
     let units: Double
+}
+
+/// c368: which of the iPhone's glucose reading alarms run while watch mode is on (`GlucoseAlertCoordinator`). Here, in
+/// the models, so its test runs in GitHub Actions (`AlgorithmPackage`).
+enum UntetheredPhoneAlarms {
+    enum Scope: Equatable {
+        case all
+        /// The watch has the pump and is heard from: it raises the others itself.
+        case urgentLowOnly
+    }
+
+    /// A watch not heard from for this long may be dead or stuck: the phone raises all its reading alarms again.
+    static let watchQuietForPhoneAlarms: TimeInterval = 15 * 60
+
+    /// Dan's review (22 December), finding 7: never urgent low, and none of them once the watch has gone quiet.
+    static func phoneReadingAlarms(watchHasPump: Bool, watchLastHeard: Date?, now: Date) -> Scope {
+        guard watchHasPump, let heard = watchLastHeard, now.timeIntervalSince(heard) < watchQuietForPhoneAlarms
+        else { return .all }
+        return .urgentLowOnly
+    }
+}
+
+/// c366: the pod's total when the phone let go of it for a session.
+struct UntetheredCommitStatus: Codable, Equatable {
+    let epoch: Int
+    let status: UntetheredPodStatus
 }

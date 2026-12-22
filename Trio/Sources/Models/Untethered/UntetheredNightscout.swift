@@ -139,8 +139,10 @@ enum UntetheredNightscout {
 
     /// The session's boluses, SMBs, temp basals and carbs from `since`, as the phone uploads them
     /// (`PumpHistoryStorage.getPumpHistoryNotYetUploadedToNightscout`, `CarbsStorage.getCarbsNotYetUploadedToNightscout`):
-    /// the same `created_at` and `eventType`. Nightscout keeps one treatment per `created_at` and `eventType`, so the
-    /// phone's upload of the same doses after the hand-back replaces these instead of adding to them.
+    /// the same `created_at`, `eventType` and `id`. Nightscout keeps one treatment per `created_at`, `eventType` and
+    /// Trio's `id`, so the phone's upload of the same doses replaces these instead of adding to them. c367: the `id` is
+    /// the pod's sync identifier on both devices; before, the phone used IDs of its own and each dose showed twice
+    /// (fourth tester, 20 December).
     /// The phone's session entry (`NightscoutManager.uploadUntetheredSession`), for followers to show untethered mode.
     static let sessionEventType = "Untethered Watch"
 

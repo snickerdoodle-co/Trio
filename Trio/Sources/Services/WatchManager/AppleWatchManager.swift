@@ -1426,6 +1426,11 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
     /// A state or untethered message the system couldn't deliver: said, so a phone that sends into nothing shows in
     /// the log (18 November: 45 minutes of nothing reaching the watch, and nothing on the phone said so).
     func session(_: WCSession, didFinish userInfoTransfer: WCSessionUserInfoTransfer, error: Error?) {
+        // c370: a command from the iPhone's screens that never left says so at once; one delivered copy settles it
+        let payload = userInfoTransfer.userInfo
+        if payload[UntetheredEnvelope.key] != nil {
+            DispatchQueue.main.async { [untethered] in untethered?.queuedTransferFinished(payload, error: error) }
+        }
         guard let error else { return }
         warning(.watch, "Watch transfer not delivered (\(userInfoTransfer.userInfo.keys.sorted().joined(separator: ", ")))", error: error)
     }

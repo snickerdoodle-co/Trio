@@ -307,7 +307,12 @@ struct UntetheredSession: Codable, Equatable {
             phase = .idle
             forced = true
             unknownWatchSince = now
-            return [.takePump]
+            // c366 (Dan's review, 22 December, finding 4): a start that got no answer is ended as a take-back is. The
+            // watch may have taken over with its word lost: it is told to stop, and its records are asked for and
+            // stored, so its doses reach IOB. A check after another controller used the pod has no start of the
+            // phone's to end; the watch's session there has a number of its own.
+            if checkingForeignSession == true { return [.takePump] }
+            return [.send(.revoke), .takePump, .reconcile]
 
         default:
             return []

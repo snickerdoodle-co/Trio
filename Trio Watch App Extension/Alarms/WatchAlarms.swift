@@ -145,7 +145,7 @@ import WatchKit
         }
         guard newest > bookedFrom else { return }
         bookedFrom = newest
-        let snoozeEnd = WatchState.shared.snoozeUntilDate.timeIntervalSinceNow
+        // c366: a glucose snooze doesn't hold back a sensor that stopped reading (Dan's review, finding 3)
         for (id, after) in zip(Self.noReadingsIDs, Self.noReadingsAfter) {
             let minutes = Int(after / 60)
             notify(
@@ -155,7 +155,7 @@ import WatchKit
                     localized: "No glucose reading for \(minutes) minutes, on the watch or from the iPhone. Open Trio on the watch near the sensor: it may need to find the sensor again."
                 ),
                 timeSensitive: true,
-                after: max(newest.addingTimeInterval(after).timeIntervalSinceNow, snoozeEnd, 1)
+                after: max(newest.addingTimeInterval(after).timeIntervalSinceNow, 1)
             )
         }
     }
