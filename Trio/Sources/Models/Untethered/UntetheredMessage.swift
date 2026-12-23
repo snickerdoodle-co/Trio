@@ -103,6 +103,58 @@ struct UntetheredRemoteAdjustment: Codable, Equatable {
 
 /// A remote bolus or meal on its way to the watch. Sent interactively and queued as well: the watch acts on the
 /// first copy that arrives and ignores the other one.
+/// c372: a remote bolus from LoopFollow is refused when boluses the sender couldn't have seen add up to 20 % of it: given
+/// before it was sent, but not in Nightscout yet then. Fourth tester, 22 December: a 3.45 U breakfast bolus reached
+/// Nightscout 7 minutes late, LoopFollow warned of a missed bolus, and the iPhone's guard against this
+/// (`RemoteTreatmentGuard`) doesn't run while the watch has the pump. As that guard, only the insulin the sender
+/// didn't know of; a second bolus sent knowing of the first goes through.
+enum UntetheredRemoteGuard {
+    static let unknownInsulinThreshold: Decimal = 0.2
+    /// The phone uploads a dose within about this long of taking its record. Assumed, not reported back: a phone
+    /// whose upload fails (offline, Nightscout down) makes such a dose count as known.
+    static let phoneUploadLag: TimeInterval = 60
+    static let lookback: TimeInterval = 6 * 60 * 60
+
+    struct Unknown: Equatable {
+        let units: Decimal
+        let newestDate: Date
+        let newestUnits: Decimal
+    }
+
+    /// The session's boluses and SMBs before `sentAt` that weren't in Nightscout by then (`inNightscoutAt`, by pod ID),
+    /// nil when none. A dose with no time noted counts as unknown only while its record still waits for the phone
+    /// (`waiting`, record keys): one the phone took before the time was noted (an older build) is in Nightscout.
+    static func unknownBoluses(
+        _ history: [PumpHistoryEvent],
+        inNightscoutAt: [String: Date],
+        waiting: Set<String>,
+        sentAt: Date,
+        sessionStart: Date?,
+        now: Date
+    ) -> Unknown? {
+        guard let sessionStart else { return nil }
+        let from = max(sessionStart, now.addingTimeInterval(-lookback))
+        let unknown = history.filter { event in
+            guard [.bolus, .smb].contains(event.type), event.isExternal != true, event.isExternalInsulin != true,
+                  event.timestamp >= from, event.timestamp <= sentAt, (event.amount ?? 0) > 0
+            else { return false }
+            return inNightscoutAt[event.id].map { $0 > sentAt }
+                ?? waiting.contains(UntetheredRecord.pumpEventKey(event.id))
+        }
+        guard let newest = unknown.max(by: { $0.timestamp < $1.timestamp }) else { return nil }
+        return Unknown(
+            units: unknown.reduce(Decimal(0)) { $0 + ($1.amount ?? 0) },
+            newestDate: newest.timestamp,
+            newestUnits: newest.amount ?? 0
+        )
+    }
+
+    static func rejects(_ unknown: Unknown?, requested: Decimal) -> Bool {
+        guard let unknown, requested > 0 else { return false }
+        return unknown.units >= requested * unknownInsulinThreshold
+    }
+}
+
 struct UntetheredRemoteTreatment: Codable, Equatable {
     let id: UUID
     /// When the command was sent, not received: the watch refuses it once it is older than `window`, and counts the

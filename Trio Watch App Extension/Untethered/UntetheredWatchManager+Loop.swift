@@ -298,7 +298,17 @@ extension UntetheredWatchManager {
         // game was in front), so nobody uploaded and LoopFollow waited. The watch uploads itself too once its oldest
         // record has waited 10 minutes for the phone.
         let phoneBehind = phoneBehindOnRecords()
-        guard !WCSession.default.isReachable || phoneBehind, await UntetheredNightscoutUploader.shared.isConfigured else {
+        nightscoutConfigured = await UntetheredNightscoutUploader.shared.isConfigured
+        // c371, 22 December (fourth tester): a 3.45 U breakfast bolus from the iPhone's treatments screen started on the
+        // watch at 6:52:20, but its record reached the iPhone, and so Nightscout, only at 6:59. The carbs were there at
+        // once, and LoopFollow warned of a missed bolus. A bolus goes up from the watch at once, under the pod's ID the
+        // iPhone uses too (c367), so the iPhone's later upload of it changes the same entry.
+        let bolusStartedAt = bolusForNightscoutAt
+        let bolusWaiting = bolusStartedAt.map { Date().timeIntervalSince($0) < Self.bolusUploadWindow } ?? false
+        // with the phone in reach and keeping up, only the boluses and carbs go: the phone uploads the rest, and an
+        // override or a loop status from both devices could show twice
+        let bolusOnly = WCSession.default.isReachable && !phoneBehind
+        guard !WCSession.default.isReachable || phoneBehind || bolusWaiting, nightscoutConfigured else {
             // the phone uploads while it is in reach: nothing of the watch's is failing then
             nightscoutRetry?.cancel()
             nightscoutRetry = nil
@@ -363,7 +373,13 @@ extension UntetheredWatchManager {
             tempTargets: data.tempTargets,
             overrides: data.endedOverrides + (activeOverride(at: now).map { [Self.overrideRun($0, endedAt: nil)] } ?? [])
         )
-        let outcome = await UntetheredNightscoutUploader.shared.upload(glucose: data.glucose, status: status, treatments: treatments)
+        let outcome = bolusOnly
+            ? await UntetheredNightscoutUploader.shared.upload(
+                glucose: [],
+                status: nil,
+                treatments: treatments.filter { $0.insulin != nil || $0.carbs != nil }
+            )
+            : await UntetheredNightscoutUploader.shared.upload(glucose: data.glucose, status: status, treatments: treatments)
         if outcome.statusUploaded, let deliverAt = loop?.determination.deliverAt {
             store.record(
                 UntetheredRecord(key: UntetheredRecord.nightscoutKey(deliverAt), date: Date(), kind: .nightscoutUploaded(deliverAt)),
@@ -386,6 +402,16 @@ extension UntetheredWatchManager {
                 }
             }
         } else if outcome.failure == nil {
+            // c372: the doses in this upload are in Nightscout now
+            let doses = (bolusOnly ? treatments.filter { $0.insulin != nil || $0.carbs != nil } : treatments)
+                .filter { $0.insulin != nil }.compactMap(\.id)
+            if !doses.isEmpty {
+                store.update { data in
+                    for id in doses { data.doseInNightscoutAt[id] = min(data.doseInNightscoutAt[id] ?? now, now) }
+                }
+            }
+            // not a bolus started while this upload ran: it goes with the next
+            if bolusWaiting, bolusForNightscoutAt == bolusStartedAt { bolusForNightscoutAt = nil }
             if let since = nightscoutFailingSince {
                 let minutes = Int(now.timeIntervalSince(since) / 60)
                 Task { await WatchLogger.shared.log("⌚️ Nightscout: reached again after \(minutes) min of failed uploads", force: true) }
@@ -521,6 +547,11 @@ extension UntetheredWatchManager {
             }
             data.ukfState = state
         }
+        // c373: and to the phone, whose smoother continues from it after the hand-back
+        store.record(
+            UntetheredRecord(key: UntetheredRecord.smoothingKey, date: Date(), kind: .smoothingLearned(state)),
+            epoch: data.session.epoch
+        )
     }
 
     /// The phone's `APSManager.enactDetermination`: false when nothing could be enacted (a suspended or inoperable
@@ -558,6 +589,8 @@ extension UntetheredWatchManager {
             try await pump.enactBolus(units: units.nearestDouble, automatic: true)
             notePodConnectionRun(pump, since: smbLinkAt, doneAt: Date(), for: "SMB")
             smbSent = true
+            // c372: to Nightscout with this loop's upload, so a caregiver sees it before sending a bolus
+            bolusForNightscoutAt = Date()
         }
         var sentTemp = false
         if let rate = determination.rate, let duration = determination.duration,
@@ -955,6 +988,8 @@ extension UntetheredWatchManager {
             do {
                 try await pump.enactBolus(units: rounded, automatic: false)
                 log("\(rounded) U started")
+                // c371: to Nightscout at once, with the next loop's upload (`uploadToNightscout`)
+                self.bolusForNightscoutAt = Date()
                 self.notifyBolus(Decimal(rounded), delivered: true, message: nil, source: source)
                 completion(true, Self.bolusStartedMessage)
                 // as the phone's `enactBolus`: IOB and the forecast take the bolus in at once
@@ -986,6 +1021,9 @@ extension UntetheredWatchManager {
     }
 
     static let bolusStartedMessage = String(localized: "Bolus started.")
+
+    /// c371: how long a bolus waits to go up from the watch before the usual rules (phone away or behind) decide again.
+    static let bolusUploadWindow: TimeInterval = 15 * 60
 
     static let settledPodCommandMessage = String(
         localized: "The pod's answer to an earlier command had been lost. The pod is checked now and IOB is up to date: check IOB, then enter the bolus again if it's still needed."
@@ -1127,7 +1165,12 @@ extension UntetheredWatchManager {
             return answer(true, String(localized: "Meal logged on the Apple Watch"))
         }
         // as the phone, after the meal is logged: the bolus is checked on its own
-        if let reason = remoteBolusRejection(units, since: treatment.sentAt, grant: grant) {
+        if let reason = remoteBolusRejection(
+            units,
+            since: treatment.sentAt,
+            grant: grant,
+            fromLoopFollow: treatment.validFor == nil
+        ) {
             return refuse(isMeal ? String(localized: "Meal logged, bolus not given. \(reason)") : reason)
         }
         if let busy = remoteBolusBusyReason() {
@@ -1416,7 +1459,12 @@ extension UntetheredWatchManager {
     }
 
     /// `BolusSafetyEvaluator`'s rules (phone only) with the watch's numbers.
-    private func remoteBolusRejection(_ units: Decimal, since sentAt: Date, grant: UntetheredGrant) -> String? {
+    private func remoteBolusRejection(
+        _ units: Decimal,
+        since sentAt: Date,
+        grant: UntetheredGrant,
+        fromLoopFollow: Bool
+    ) -> String? {
         if units > grant.maxBolus {
             return String(localized: "Command rejected: bolus amount (\(units) units) exceeds the maximum allowed (\(grant.maxBolus) units).")
         }
@@ -1430,6 +1478,25 @@ extension UntetheredWatchManager {
             .reduce(Decimal(0)) { $0 + ($1.amount ?? 0) }
         if recent >= units * Self.remoteRecentBolusThreshold {
             return String(localized: "Command rejected: boluses totaling more than 20% of the requested amount have been delivered since the command was sent.")
+        }
+        // c372: and before it was sent, while not in Nightscout yet, so the sender couldn't have seen them. LoopFollow
+        // only: a command from the iPhone's screens comes from the person beside the watch. Not without Nightscout.
+        if fromLoopFollow, nightscoutConfigured,
+           let unknown = UntetheredRemoteGuard.unknownBoluses(
+               data.pumpHistory,
+               inNightscoutAt: data.doseInNightscoutAt,
+               waiting: Set(data.pending.values.flatMap(\.keys)),
+               sentAt: sentAt,
+               sessionStart: data.session.startStatus?.date,
+               now: Date()
+           ),
+           UntetheredRemoteGuard.rejects(unknown, requested: units)
+        {
+            let time = unknown.newestDate.formatted(date: .omitted, time: .shortened)
+            let amount = NSDecimalNumber(decimal: unknown.newestUnits).doubleValue.formatted(.number.precision(.fractionLength(0 ... 2)))
+            return String(
+                localized: "Command rejected: \(amount) U was given at \(time) and wasn't in Nightscout yet when this was sent. Check, and send it again if it's still needed."
+            )
         }
         return nil
     }

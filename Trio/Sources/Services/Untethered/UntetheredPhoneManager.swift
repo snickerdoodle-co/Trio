@@ -3201,6 +3201,9 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         case let .nightscoutUploaded(date):
             // the loop came in an earlier batch than this note: marked now, unless the phone uploaded it already
             await markDeterminationUploadedByWatch(deliveredAt: date)
+        case let .smoothingLearned(state):
+            // c373: the phone's smoother continues from what the watch's learned
+            if settingsManager.settings.smoothGlucose { BaseFetchGlucoseManager.adoptSmoothingState(state) }
         }
     }
 

@@ -42,6 +42,9 @@ struct UntetheredWatchData: Codable {
     var tddPumpHistory: [PumpHistoryEvent] = []
     /// Pump events still in progress; a complete pending report drops the ones it no longer contains.
     var mutablePumpEventIDs: Set<String> = []
+    /// c372: when each dose of the session was in Nightscout, by its pod ID: uploaded by the watch, or taken by the
+    /// phone (which uploads it within about a minute). A remote bolus sent before one was there didn't know of it.
+    var doseInNightscoutAt: [String: Date] = [:]
     /// TDD rows of the last two hours (the phone's, then the watch's own) and the running ten-day sum and count.
     var tddRows: [UntetheredTDD] = []
     var tddHours: [UntetheredTDDHour] = []
@@ -127,6 +130,7 @@ extension UntetheredWatchData {
         smoothedGlucose = try container.decodeIfPresent([String: Decimal].self, forKey: .smoothedGlucose) ?? defaults
             .smoothedGlucose
         ukfState = try container.decodeIfPresent(UnscentedKalmanFilter.PersistedState.self, forKey: .ukfState)
+        doseInNightscoutAt = try container.decodeIfPresent([String: Date].self, forKey: .doseInNightscoutAt) ?? [:]
         carbs = try container.decodeIfPresent([CarbsEntry].self, forKey: .carbs) ?? defaults.carbs
         tempTargets = try container.decodeIfPresent([TempTarget].self, forKey: .tempTargets) ?? defaults.tempTargets
         activeOverride = try container.decodeIfPresent(Override.self, forKey: .activeOverride)
@@ -296,6 +300,7 @@ final class UntetheredStore {
             $0.carbs.removeAll { ($0.actualDate ?? $0.createdAt) < dayAgo }
             $0.tempTargets.removeAll { $0.createdAt < dayAgo }
             $0.endedOverrides.removeAll { $0.start < dayAgo }
+            $0.doseInNightscoutAt = $0.doseInNightscoutAt.filter { $0.value > dayAgo }
         }
     }
 }

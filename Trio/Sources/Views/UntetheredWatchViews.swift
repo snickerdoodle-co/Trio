@@ -207,6 +207,8 @@ struct UntetheredOverrideButton: View {
         .confirmationDialog("End watch mode?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End") { Task { await manager.end() } }
             Button("Take Back the Pump Now", role: .destructive) { confirmForce = true }
+        } message: {
+            Text(UntetheredEndChoice.explanation)
         }
         .untetheredForceDialog(isPresented: $confirmForce, manager: manager)
         // a refusal can come from the watch long after the tap
@@ -283,6 +285,8 @@ struct UntetheredBannerSlot<Content: View, Banner: View>: View {
             .confirmationDialog("Watch Mode", isPresented: $showActions, titleVisibility: .visible) {
                 Button("End Watch Mode") { Task { await manager.end() } }
                 Button("Take Back the Pump Now", role: .destructive) { confirmForce = true }
+            } message: {
+                Text(UntetheredEndChoice.explanation)
             }
             .untetheredForceDialog(isPresented: $confirmForce, manager: manager)
         } else {
@@ -452,8 +456,18 @@ struct UntetheredTreatmentGate<Content: View>: View {
                     }
                 } else if manager.isWatchShownInCharge {
                     VStack(spacing: 10) {
-                        gateButton("End Watch Mode", systemImage: "iphone", tint: .untethered) { confirmEnd = true }
-                        gateButton("Take Back the Pump Now", systemImage: "exclamationmark.triangle", tint: .red) {
+                        gateButton(
+                            "End Watch Mode",
+                            subtitle: UntetheredEndChoice.endSubtitle,
+                            systemImage: "iphone",
+                            tint: .untethered
+                        ) { confirmEnd = true }
+                        gateButton(
+                            "Take Back the Pump Now",
+                            subtitle: UntetheredEndChoice.takeBackSubtitle,
+                            systemImage: "exclamationmark.triangle",
+                            tint: .red
+                        ) {
                             confirmForce = true
                         }
                     }
@@ -482,6 +496,7 @@ struct UntetheredTreatmentGate<Content: View>: View {
 
     private func gateButton(
         _ title: LocalizedStringKey,
+        subtitle: String? = nil,
         systemImage: String,
         tint: Color,
         action: @escaping () -> Void
@@ -493,15 +508,33 @@ struct UntetheredTreatmentGate<Content: View>: View {
                     .foregroundStyle(tint)
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(tint.opacity(0.18)))
-                Text(title).font(.subheadline).fontWeight(.semibold).foregroundStyle(.primary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.subheadline).fontWeight(.semibold).foregroundStyle(.primary)
+                    // c371: which of the two to pick (fourth tester, 22 December)
+                    if let subtitle {
+                        Text(subtitle).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                    }
+                }
                 Spacer(minLength: 8)
             }
             .padding(.horizontal, 16)
-            .frame(height: 56)
+            .padding(.vertical, 8)
+            .frame(minHeight: 56)
             .glassPanel(tint: tint)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// c371 (fourth tester, 22 December): "End Watch Mode" and "Take Back the Pump Now" read like the same choice; a line
+/// under each says which to pick.
+enum UntetheredEndChoice {
+    static let endSubtitle = String(localized: "Use when the watch is nearby: it hands the pump back with its records.")
+    static let takeBackSubtitle = String(localized: "Only if the watch isn't responding: the iPhone takes the pod itself.")
+    static var explanation: String {
+        String(localized: "End Watch Mode: use when the watch is nearby. It hands the pump back with its records.") + "\n\n"
+            + String(localized: "Take Back the Pump Now: only if the watch isn't responding. The iPhone takes the pod itself.")
     }
 }
 

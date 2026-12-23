@@ -102,6 +102,17 @@ import WatchKit
     @ObservationIgnored var loopHoldExpired = false
     /// c366: a pod command was unconfirmed when this loop started; its SMB waits for the next loop.
     @ObservationIgnored var smbHeldForUncertainDelivery = false
+    /// c371: a bolus started then, to Nightscout from the watch at once.
+    @ObservationIgnored var bolusForNightscoutAt: Date?
+    /// c372: the watch has Nightscout's address and secret (as of the last upload check). Kept across launches, so a
+    /// remote command that wakes a freshly launched watch app is checked too.
+    @ObservationIgnored var nightscoutConfigured = UserDefaults.standard.bool(forKey: "untethered.nightscoutConfigured") {
+        didSet {
+            if nightscoutConfigured != oldValue {
+                UserDefaults.standard.set(nightscoutConfigured, forKey: "untethered.nightscoutConfigured")
+            }
+        }
+    }
     /// The newest reading the watch took from the sensor itself in watch mode (`cgmManager(_:hasNew:)`), for the
     /// sensor details' "Watch BG": in watch mode the sensor's readings come through G7SensorKit, not the watch's reader.
     var ownSessionReadingDate: Date?
@@ -408,7 +419,14 @@ import WatchKit
         case let .recordsStored(ids):
             replyHandler?([:])
             let stored = Set(ids)
+            // c372: a dose the phone took is in Nightscout about a minute later
+            let inNightscout = Date().addingTimeInterval(UntetheredRemoteGuard.phoneUploadLag)
             store.update { data in
+                for record in data.pending.values.flatMap(\.values) where stored.contains(record.id) {
+                    guard case .pumpEvent = record.kind, record.key.hasPrefix("pump:") else { continue }
+                    let id = String(record.key.dropFirst("pump:".count))
+                    data.doseInNightscoutAt[id] = min(data.doseInNightscoutAt[id] ?? inNightscout, inNightscout)
+                }
                 for epoch in data.pending.keys {
                     data.pending[epoch] = data.pending[epoch]?.filter { !stored.contains($0.value.id) }
                 }

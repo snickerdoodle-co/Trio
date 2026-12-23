@@ -543,6 +543,18 @@ extension BaseFetchGlucoseManager {
         smootherLock.unlock()
     }
 
+    /// c373: continues from what the untethered watch's smoother learned during watch mode, as the watch's started
+    /// from the phone's (the grant). Saved too, so a restart keeps it.
+    static func adoptSmoothingState(_ state: UnscentedKalmanFilter.PersistedState) {
+        smootherLock.lock()
+        defer { smootherLock.unlock() }
+        sharedSmoother.restore(state)
+        didRestoreUkfState = true
+        if let encoded = try? JSONEncoder().encode(sharedSmoother.persistedState) {
+            UserDefaults.standard.set(encoded, forKey: ukfStateKey)
+        }
+    }
+
     /// Clean-start smoother with no persisted state, for test isolation.
     static func resetSharedSmoother() {
         smootherLock.lock()

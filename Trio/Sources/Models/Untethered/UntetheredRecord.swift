@@ -35,6 +35,9 @@ struct UntetheredRecord: Codable, Equatable, Identifiable {
         /// The watch uploaded the loop of the determination delivered at this time to Nightscout itself, with the phone
         /// out of reach: the phone doesn't upload that loop's status a second time.
         case nightscoutUploaded(Date)
+        /// c373: what the watch's UKF smoother has learned; the phone's continues from it, as the watch's started from
+        /// the phone's (c335). One key, so only the newest goes.
+        case smoothingLearned(UnscentedKalmanFilter.PersistedState)
     }
 
     let key: String
@@ -61,6 +64,7 @@ struct UntetheredRecord: Codable, Equatable, Identifiable {
     static func tddKey(_ date: Date) -> String { "tdd:\(Int(date.timeIntervalSince1970))" }
     static func autosensKey(_ date: Date) -> String { "autosens:\(Int(date.timeIntervalSince1970))" }
     static func nightscoutKey(_ date: Date) -> String { "ns:\(Int(date.timeIntervalSince1970))" }
+    static let smoothingKey = "smoothing"
     static func loopStatKey(_ start: Date) -> String { "loopstat:\(Int(start.timeIntervalSince1970))" }
     /// One key: only the newest loop matters.
     static let loopCompletedKey = "loop"
