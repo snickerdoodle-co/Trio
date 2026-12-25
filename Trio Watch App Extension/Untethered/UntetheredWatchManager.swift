@@ -1,5 +1,6 @@
 import Foundation
 import LoopKit
+import os
 import OmnipodKit
 import UserNotifications
 import WatchConnectivity
@@ -23,6 +24,18 @@ import WatchKit
     private(set) var phaseSince = Date()
     /// The last message to the phone that didn't get through; cleared by the next that did.
     private(set) var phoneTroubleAt: Date?
+    /// c379: live messages whose reply timed out, in a row. From `stalledAfterTimeouts` on, the phone's replies count
+    /// as stalled: what must arrive goes queued at once instead of after a 30 s wait, a live message is tried only every
+    /// `liveProbeInterval`, and after `stalledNoticeAfter` the user is told (24 December, fourth tester: a day of
+    /// "Message reply took too long" after the phone had been away, cleared only by restarting both).
+    @ObservationIgnored let replyStall = OSAllocatedUnfairLock(initialState: ReplyStall())
+
+    /// Behind its own lock: `send` runs on any queue (WatchConnectivity's delegate queue too), so no wait on main.
+    struct ReplyStall {
+        var timeouts = 0
+        var since: Date?
+        var lastLiveProbe: Date?
+    }
     /// The phone is reaching for the pod after the watch asked it to take it back: the watch's loops leave the pod
     /// alone until then, so the two don't race for its one link.
     @ObservationIgnored var podQuietUntil: Date?
@@ -875,11 +888,22 @@ import WatchKit
             }
             return
         }
+        // c379: replies stalled; what must arrive goes queued now. Records and the like wait for a live try now and
+        // then; an answer the phone waits on with a deadline also goes live at once, which wakes a suspended phone app
+        // as a queued transfer doesn't
         var queuedAfterFailure = false
+        if queued, repliesStalled() {
+            session.transferUserInfo(payload)
+            queuedAfterFailure = true
+            if !Self.liveEvenWhileStalled(message), !takeLiveProbe() { return }
+        }
         var failureReported = false
         for part in UntetheredChunks.split(payload) ?? [payload] {
             session.sendMessage(part, replyHandler: { [weak self] reply in
-                DispatchQueue.main.async { self?.phoneTroubleAt = nil }
+                DispatchQueue.main.async {
+                    self?.phoneTroubleAt = nil
+                    self?.repliesAnswered()
+                }
                 if let onDelivered { DispatchQueue.main.async(execute: onDelivered) }
                 guard reply[UntetheredEnvelope.key] != nil else { return }
                 self?.receive(reply, replyHandler: nil)
@@ -888,8 +912,11 @@ import WatchKit
             }, errorHandler: { [weak self] error in
                 Task { await WatchLogger.shared.log("⌚️ Untethered: sending \(String(describing: message).prefix { $0 != "(" }) failed: \(error.localizedDescription)") }
                 // the whole envelope goes queued once, whichever part failed
+                let timedOut = (error as NSError).domain == WCErrorDomain
+                    && (error as NSError).code == WCError.Code.messageReplyTimedOut.rawValue
                 DispatchQueue.main.async {
                     self?.phoneTroubleAt = Date()
+                    if timedOut { self?.replyTimedOut() }
                     if queued, !queuedAfterFailure {
                         queuedAfterFailure = true
                         session.transferUserInfo(payload)
@@ -900,6 +927,84 @@ import WatchKit
                 }
             })
         }
+    }
+
+    static let stalledAfterTimeouts = 3
+    static let liveProbeInterval: TimeInterval = 5 * 60
+    static let stalledNoticeAfter: TimeInterval = 10 * 60
+    static let repliesStalledID = "untethered.repliesStalled"
+
+    /// Time-bound answers: the phone takes the pump back if they come after its deadline.
+    static func liveEvenWhileStalled(_ message: UntetheredMessage) -> Bool {
+        switch message {
+        case .handback,
+             .released,
+             .statusReport,
+             .takeoverComplete,
+             .takeoverFailed:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func repliesStalled() -> Bool {
+        replyStall.withLock { $0.since != nil }
+    }
+
+    /// True when this send may be the live try (one every `liveProbeInterval` while stalled).
+    private func takeLiveProbe() -> Bool {
+        replyStall.withLock { stall in
+            let now = Date()
+            if let probe = stall.lastLiveProbe, now.timeIntervalSince(probe) < Self.liveProbeInterval { return false }
+            stall.lastLiveProbe = now
+            return true
+        }
+    }
+
+    private func replyTimedOut() {
+        let started = replyStall.withLock { stall -> Bool in
+            stall.timeouts += 1
+            guard stall.timeouts >= Self.stalledAfterTimeouts, stall.since == nil else { return false }
+            stall.since = Date()
+            stall.lastLiveProbe = Date()
+            return true
+        }
+        guard started else { return }
+        Task { await WatchLogger.shared.log("⌚️ Untethered: the iPhone's replies time out (\(Self.stalledAfterTimeouts) in a row); records go queued, a live message every 5 min", force: true) }
+        notify(
+            id: Self.repliesStalledID,
+            title: String(localized: "iPhone Not Answering"),
+            body: String(localized: "Trio on the iPhone and on the Apple Watch aren't talking properly: messages arrive late. Watch mode goes on. Restarting both devices usually fixes it."),
+            after: Self.stalledNoticeAfter
+        )
+    }
+
+    private func repliesAnswered() {
+        let since = replyStall.withLock { stall -> Date? in
+            let since = stall.since
+            stall = ReplyStall()
+            return since
+        }
+        guard let since else { return }
+        let minutes = Int(Date().timeIntervalSince(since) / 60)
+        Task { await WatchLogger.shared.log("⌚️ Untethered: the iPhone answers again, after \(minutes) min", force: true) }
+        withdrawStallNotice()
+    }
+
+    /// Watch mode ended: a stall belongs to its session, and the notice says "Watch mode goes on".
+    func resetReplyStall() {
+        let was = replyStall.withLock { stall -> Bool in
+            let was = stall.since != nil
+            stall = ReplyStall()
+            return was
+        }
+        if was { withdrawStallNotice() }
+    }
+
+    private func withdrawStallNotice() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.repliesStalledID])
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.repliesStalledID])
     }
 
     // MARK: - Taking the pump

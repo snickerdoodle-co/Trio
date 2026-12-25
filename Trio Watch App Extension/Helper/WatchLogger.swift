@@ -226,7 +226,7 @@ private actor WatchLogShipper {
                 Self.osLog.error("Writing watch log batch failed: \(String(describing: error), privacy: .public)")
                 return
             }
-            let metadata: [String: Any] = [
+            var metadata: [String: Any] = [
                 WatchLogTransfer.marker: WatchLogTransfer.version,
                 WatchLogTransfer.firstSeq: NSNumber(value: first.seq),
                 WatchLogTransfer.lastSeq: NSNumber(value: last.seq),
@@ -234,6 +234,7 @@ private actor WatchLogShipper {
                 WatchLogTransfer.installID: ring.installID,
                 WatchLogTransfer.created: Date().timeIntervalSince1970
             ]
+            if start == 0 { metadata[WatchLogTransfer.sentAfter] = NSNumber(value: from) }
             session.transferFile(url, metadata: metadata)
             sentSeq = last.seq
             Self.osLog.debug("Queued watch log entries \(first.seq)-\(last.seq) for transfer")

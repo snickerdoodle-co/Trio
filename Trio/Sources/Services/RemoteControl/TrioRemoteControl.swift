@@ -72,8 +72,15 @@ class TrioRemoteControl: Injectable {
     }
 
     /// Rejection message for a command sent `timeDifference` seconds ago, or nil when it is within the window.
-    static func timestampRejection(timeDifference: TimeInterval) -> String? {
+    /// `watchHadOwnCopy`: the watch holds the pump and gets LoopFollow's commands straight (c378, 24 December: a 1 U
+    /// bolus the watch gave from its own copy at once, and this phone's copy, 15 minutes late, answered only
+    /// "rejected", as if nothing had been given).
+    static func timestampRejection(timeDifference: TimeInterval, watchHadOwnCopy: Bool = false) -> String? {
         if timeDifference > timeWindow {
+            if watchHadOwnCopy {
+                let minutes = max(1, Int((timeDifference / 60).rounded()))
+                return "This iPhone got the command \(minutes) min late, and didn't carry it out. The Apple Watch may have had its own copy: check LoopFollow's treatments before sending it again."
+            }
             return "Command rejected: the message is too old (sent \(Int(timeDifference)) seconds ago)."
         }
         if timeDifference < -futureTolerance {
@@ -129,7 +136,9 @@ class TrioRemoteControl: Injectable {
         let currentTime = Date().timeIntervalSince1970
         let timeDifference = currentTime - commandPayload.timestamp
 
-        if let rejection = Self.timestampRejection(timeDifference: timeDifference) {
+        let watchHadOwnCopy = !UntetheredGate.state.session.isIdle && commandPayload.commandType.reachesWatchInWatchMode
+            && !(UserDefaults.standard.string(forKey: BaseWatchManager.watchPushTokenKey) ?? "").isEmpty
+        if let rejection = Self.timestampRejection(timeDifference: timeDifference, watchHadOwnCopy: watchHadOwnCopy) {
             await logError(
                 rejection,
                 payload: commandPayload,
@@ -489,6 +498,29 @@ extension TrioRemoteControl.CommandType {
              .switchProfile:
             return true
         default:
+            return false
+        }
+    }
+}
+
+extension TrioRemoteControl.CommandType {
+    /// The commands the watch takes while it runs the loop (watch mode); the rest are refused then.
+    var reachesWatchInWatchMode: Bool {
+        switch self {
+        case .bolus,
+             .cancelOverride,
+             .cancelTempTarget,
+             .deleteMeal,
+             .editMeal,
+             .meal,
+             .startOverride,
+             .tempTarget:
+            return true
+        case .deleteProfile,
+             .saveProfile,
+             .saveScheduledSwitches,
+             .switchProfile,
+             .unknown:
             return false
         }
     }

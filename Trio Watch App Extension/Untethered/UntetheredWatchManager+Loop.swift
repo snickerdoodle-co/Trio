@@ -1375,6 +1375,8 @@ extension UntetheredWatchManager {
             scheduledHandbackWarning = nil
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.handbackUnconfirmedID])
         }
+        // c379: a stall of the phone's replies belongs to the session
+        if data.session.phase == .idle { resetReplyStall() }
         if data.session.phase != .idle {
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.phoneSilentID])
         }
