@@ -64,7 +64,6 @@ actor UntetheredNightscoutUploader {
         treatments: [UntetheredNightscout.Treatment] = [],
         now: Date = Date()
     ) async -> Outcome {
-        WatchNetworkPath.start()
         var outcome = Outcome()
         guard let credentials else {
             outcome.failure = "not set up"

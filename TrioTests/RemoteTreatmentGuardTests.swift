@@ -767,6 +767,14 @@ import Testing
         #expect(!Control.CommandType.switchProfile.reachesWatchInWatchMode)
     }
 
+    @Test("No answer in time: with its own copy the watch may have answered already (c380)") func noAnswerWithOwnCopy() {
+        typealias Control = TrioRemoteControl
+        let own = Control.noWatchAnswerMessage(watchHadOwnCopy: true)
+        #expect(own.hasPrefix("The Apple Watch didn't answer this iPhone in time"))
+        #expect(own.contains("check before sending again"))
+        #expect(Control.noWatchAnswerMessage(watchHadOwnCopy: false).hasPrefix("No answer from the Apple Watch yet"))
+    }
+
     private func payload(_ json: String) throws -> CommandPayload {
         try JSONDecoder().decode(CommandPayload.self, from: Data(json.utf8))
     }

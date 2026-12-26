@@ -474,8 +474,9 @@ final class UnsureGlucoseStore: ObservableObject {
 
     /// The newest flagged reading while fresh and newer than the newest reliable one.
     func current(after reliable: Date?, now: Date = Date()) -> UnsureGlucose? {
-        guard let latest, now.timeIntervalSince(latest.date) < Self.freshFor,
-              latest.date > (reliable ?? .distantPast)
+        // `>` before `<`: SwiftFormat 0.47 read "< Self.freshFor, latest.date > (" as generic brackets and broke the line
+        guard let latest, latest.date > reliable ?? .distantPast,
+              now.timeIntervalSince(latest.date) < Self.freshFor
         else { return nil }
         return latest
     }

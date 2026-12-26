@@ -1450,7 +1450,8 @@ import WidgetKit
     /// The watch has read the sensor itself within the last 15 minutes: the reader, or watch mode with the borrowed
     /// link (27 November: right after a hand-back, the reader's own last reading was the one before the session).
     var hasOwnReading: Bool {
-        [ownReadings.last?.dateString, UntetheredWatchManager.shared.ownReadingAt].compactMap { $0 }.max()
+        // c384: real readings only, not the time a session started or ended
+        [ownReadings.last?.dateString, UntetheredWatchManager.shared.realOwnReadingAt].compactMap { $0 }.max()
             .map { Date().timeIntervalSince($0) < 15 * 60 } ?? false
     }
 

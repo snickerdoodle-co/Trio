@@ -1733,6 +1733,8 @@ import WatchKit
             let host = WatchCGMHost.shared
             // no sensor from the phone yet, or watch mode has it: nothing to say
             guard host.isReadingDirectly, !host.isLent else { return nil }
+            // c384: found, but refusing the watch: not "paired yet", and no start
+            if host.isPairingBroken { return UntetheredWatchManager.sensorRefusalMessage }
             if !host.isPaired {
                 return String(
                     localized: "The watch isn't paired with this sensor yet. Open the sensor page in Trio on the watch near the sensor and wait for its first reading, then start."
@@ -2966,13 +2968,16 @@ extension UntetheredWatchManager {
         // the iPhone checks the watch reads its sensor by the sensor's name
         let reader = Self.onMain { () -> (on: Bool, sensor: String, ready: Bool) in
             let host = WatchCGMHost.shared
-            // ready: paired with this sensor; a missing recent reading is the watch's own start check
-            return (host.isReadingDirectly || host.isLent, host.sensorID ?? "", host.isLent || host.isPaired)
+            // ready: paired with this sensor, and it doesn't refuse the watch (c384); a missing recent reading is the
+            // watch's own start check
+            return (host.isReadingDirectly || host.isLent, host.sensorID ?? "", host.isLent || host.readsSensor)
         }
+        let refused = Self.onMain { WatchCGMHost.shared.isPairingBroken }
         var report: [String: Any] = [
             "readerOn": reader.on,
             "sensorName": reader.sensor,
-            "sensorReady": reader.on && reader.ready
+            "sensorReady": reader.on && reader.ready,
+            "sensorRefuses": reader.on && refused
         ]
         if let issuedAt = data.standingGrantIssuedAt, data.standingGrant != nil {
             report[Self.readinessGrantKey] = issuedAt.timeIntervalSince1970

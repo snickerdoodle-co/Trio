@@ -72,6 +72,21 @@ class TrioRemoteControl: Injectable {
     }
 
     /// Rejection message for a command sent `timeDifference` seconds ago, or nil when it is within the window.
+    /// The watch holds the pump and LoopFollow's command also went straight to it, which answers the sender itself.
+    static func watchGetsOwnCopy(of type: CommandType) -> Bool {
+        !UntetheredGate.state.session.isIdle && type.reachesWatchInWatchMode
+            && !(UserDefaults.standard.string(forKey: BaseWatchManager.watchPushTokenKey) ?? "").isEmpty
+    }
+
+    /// c380: the wait for the watch's answer ran out. With its own copy the watch may well have done it and answered the
+    /// sender already (25 December, fourth tester: the override started on the watch from its own push 1 s after
+    /// sending and its answer went out, and 75 s later this iPhone, out of the watch's reach, said "No answer").
+    static func noWatchAnswerMessage(watchHadOwnCopy: Bool) -> String {
+        watchHadOwnCopy
+            ? "The Apple Watch didn't answer this iPhone in time. It may also have got the command directly and answered you itself: if its answer came, it's done. Otherwise it may still carry this out within 10 minutes of sending: check before sending again."
+            : "No answer from the Apple Watch yet. It may still carry this out within 10 minutes of sending: check before sending again."
+    }
+
     /// `watchHadOwnCopy`: the watch holds the pump and gets LoopFollow's commands straight (c378, 24 December: a 1 U
     /// bolus the watch gave from its own copy at once, and this phone's copy, 15 minutes late, answered only
     /// "rejected", as if nothing had been given).
@@ -136,8 +151,7 @@ class TrioRemoteControl: Injectable {
         let currentTime = Date().timeIntervalSince1970
         let timeDifference = currentTime - commandPayload.timestamp
 
-        let watchHadOwnCopy = !UntetheredGate.state.session.isIdle && commandPayload.commandType.reachesWatchInWatchMode
-            && !(UserDefaults.standard.string(forKey: BaseWatchManager.watchPushTokenKey) ?? "").isEmpty
+        let watchHadOwnCopy = Self.watchGetsOwnCopy(of: commandPayload.commandType)
         if let rejection = Self.timestampRejection(timeDifference: timeDifference, watchHadOwnCopy: watchHadOwnCopy) {
             await logError(
                 rejection,
@@ -395,7 +409,7 @@ extension TrioRemoteControl {
         case .noAnswer:
             // not a failure: the watch may still get it, and acts on it until the command is 10 minutes old
             await logError(
-                "No answer from the Apple Watch yet. It may still carry this out within 10 minutes of sending: check before sending again.",
+                Self.noWatchAnswerMessage(watchHadOwnCopy: Self.watchGetsOwnCopy(of: payload.commandType)),
                 payload: payload
             )
         }

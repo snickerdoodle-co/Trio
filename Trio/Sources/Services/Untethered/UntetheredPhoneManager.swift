@@ -438,6 +438,10 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             missing.append(String(localized: "the iPhone doesn't read a G7 directly, so the watch has no sensor to read"))
         } else if !report.readerOn {
             missing.append(String(localized: "the watch's G7 reader is off: turn it on on the sensor page of Trio on the watch"))
+        } else if report.sensorRefuses, report.sensorName.suffix(2) == (g7?.state.sensorID ?? "").suffix(2) {
+            missing.append(
+                String(localized: "the sensor refuses the watch's pairing: on the watch, forget the DXCM device in Settings › Bluetooth, then pair again in Trio")
+            )
         } else if !report.sensorReady || report.sensorName.suffix(2) != (g7?.state.sensorID ?? "").suffix(2) {
             missing.append(
                 String(localized: "the watch isn't paired with this sensor yet: open Trio on the watch near the sensor until the first reading")
@@ -501,6 +505,12 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
               let sensor = g7.state.sensorID
         else { return nil }
         guard !report.sensorReady || report.sensorName.suffix(2) != sensor.suffix(2) else { return nil }
+        // c384: found, but refusing the watch: not "paired yet"
+        if report.sensorRefuses, report.sensorName.suffix(2) == sensor.suffix(2) {
+            return String(
+                localized: "The sensor refuses the watch's Bluetooth pairing. On the watch, forget the DXCM device in Settings › Bluetooth, then pair again in Trio on the watch and wait for its first reading, then start."
+            )
+        }
         return String(
             localized: "The watch isn't paired with this sensor yet. Open the sensor page in Trio on the watch near the sensor and wait for its first reading, then start."
         )
@@ -3503,6 +3513,8 @@ struct WatchReadiness {
     let readerOn: Bool
     let sensorName: String
     let sensorReady: Bool
+    /// c384: the watch has found the sensor, but it refuses the watch's pairing (older watch apps don't say).
+    let sensorRefuses: Bool
 
     private static let key = "untethered.watchReadiness"
 
@@ -3511,8 +3523,12 @@ struct WatchReadiness {
         let before = latest
         let on = payload["readerOn"] as? Bool ?? false, ready = payload["sensorReady"] as? Bool ?? false
         let pod = payload["podKnown"] as? Bool ?? false
-        if before?.readerOn != on || before?.sensorReady != ready || before?.podKnown != pod {
-            debug(.watch, "Untethered: the watch reports reader \(on ? "on" : "off"), sensor \(ready ? "ready" : "not ready"), pod \(pod ? "known" : "not known")")
+        let refuses = payload["sensorRefuses"] as? Bool ?? false
+        if before?.readerOn != on || before?.sensorReady != ready || before?.podKnown != pod || before?.sensorRefuses != refuses {
+            debug(
+                .watch,
+                "Untethered: the watch reports reader \(on ? "on" : "off"), sensor \(ready ? "ready" : refuses ? "refusing the watch's pairing" : "not ready"), pod \(pod ? "known" : "not known")"
+            )
         }
         var saved = payload
         saved["at"] = Date().timeIntervalSince1970
@@ -3527,7 +3543,8 @@ struct WatchReadiness {
             podKnown: saved["podKnown"] as? Bool ?? false,
             readerOn: saved["readerOn"] as? Bool ?? false,
             sensorName: saved["sensorName"] as? String ?? "",
-            sensorReady: saved["sensorReady"] as? Bool ?? false
+            sensorReady: saved["sensorReady"] as? Bool ?? false,
+            sensorRefuses: saved["sensorRefuses"] as? Bool ?? false
         )
     }
 }

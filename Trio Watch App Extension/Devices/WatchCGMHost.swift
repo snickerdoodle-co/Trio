@@ -23,8 +23,34 @@ import WatchKit
     /// asks again. Only forgetting the DXCM device in the watch's Bluetooth settings clears it; apps can't
     /// (12 December: refused from 09:16 to 09:39, paired at the first try after the device was forgotten).
     @ObservationIgnored private var encryptionRefusals: [Date] = []
-    @ObservationIgnored private var bluetoothPairingBroken = false
-    private static let brokenPairingNoticeID = "WatchCGMHost.forgetSensorInBluetooth"
+    /// c384: kept across relaunches, for the sensor it was seen with: a relaunched app counted four refusals again
+    /// before it knew, and a start's sensor check went green meanwhile (26 December, second tester: refused all night).
+    private var bluetoothPairingBroken: Bool {
+        get {
+            guard let sensorID, let broken = UserDefaults.standard.string(forKey: Self.brokenPairingSensorKey) else { return false }
+            return broken == sensorID
+        }
+        set {
+            if newValue {
+                // no sensor to name: not kept
+                guard let sensorID else { return }
+                UserDefaults.standard.set(sensorID, forKey: Self.brokenPairingSensorKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: Self.brokenPairingSensorKey)
+            }
+        }
+    }
+
+    private static let brokenPairingSensorKey = "WatchCGMHost.brokenPairingSensor"
+    /// c384: with watch mode's prefix, so the watch shows it while Trio is open too (`WatchNotificationHandler`) and
+    /// the log lists it; it was swallowed while Trio was open for a start (26 December).
+    private static let brokenPairingNoticeID = UntetheredWatchManager.notificationPrefix + "forgetSensorInBluetooth"
+    /// The sensor refuses the watch's encrypted link: the watch has found it but can't read it.
+    var isPairingBroken: Bool { bluetoothPairingBroken }
+
+    /// c384: the watch reads its sensor: paired, and the sensor doesn't refuse it. A sensor found but refusing passed as
+    /// paired, so the start's sensor check went green with the watch unable to read it.
+    var readsSensor: Bool { isPaired && !bluetoothPairingBroken }
     /// c310: a sensor the watch has no key for, waiting until Trio is in front: watchOS shows the sensor's pairing
     /// request only to an app in front, and a pairing nobody confirms leaves the sensor refusing every connection
     /// ("Failed to encrypt", 11 December 12:39 and 13:44: the setting turned on with Trio in the background).
@@ -457,6 +483,7 @@ extension WatchCGMHost: CGMManagerDelegate {
             localized: "The sensor refuses the watch. On the watch, open Settings › Bluetooth, tap ⓘ next to the DXCM device and choose Forget Device. Then open Trio on the watch and confirm the new pairing request."
         )
         content.sound = .default
+        content.interruptionLevel = .timeSensitive
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: Self.brokenPairingNoticeID, content: content, trigger: nil)
         )
@@ -468,7 +495,10 @@ extension WatchCGMHost: CGMManagerDelegate {
         guard bluetoothPairingBroken else { return }
         bluetoothPairingBroken = false
         WatchLogger.shared.info(.data, "The sensor accepts the watch's encrypted link again")
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.brokenPairingNoticeID])
+        // also one under the ID it had before c384
+        UNUserNotificationCenter.current().removeDeliveredNotifications(
+            withIdentifiers: [Self.brokenPairingNoticeID, "WatchCGMHost.forgetSensorInBluetooth"]
+        )
         updateStatus()
     }
 

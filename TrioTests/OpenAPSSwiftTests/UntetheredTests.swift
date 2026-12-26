@@ -702,6 +702,44 @@ import Testing
         #expect(abs(expected(from: 2.5) - 0.075) < 0.0001)
     }
 
+    @Test("audit: seconds between temps of whole-minute length count no scheduled basal (c381)") func auditSecondsBetweenTemps() {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let midnight = utc.startOfDay(for: t0)
+        // 25 December: temps set every 5 min 15 s, stored as 5 min each; the span starts 10 s after a temp, so a look
+        // once a minute met every 15 s gap and counted a whole minute of schedule
+        let history = (0 ..< 12).map { index in
+            PumpHistoryEvent(
+                id: "t\(index)",
+                type: .tempBasal,
+                timestamp: midnight.addingTimeInterval(Double(index) * 315),
+                amount: 0,
+                duration: 5,
+                deliveredUnits: 0
+            )
+        }
+        let parts = UntetheredAudit.expectedDeliveryParts(
+            from: midnight.addingTimeInterval(10),
+            to: midnight.addingTimeInterval(11 * 315 + 300),
+            history: history,
+            basalProfile: [BasalProfileEntry(start: "00:00", minutes: 0, rate: 1)],
+            bolusDeliveryRate: bolusDeliveryRate,
+            calendar: utc
+        )
+        #expect(parts.scheduledBasal == 0)
+        // a real gap of 2 min is still the schedule's, exactly
+        let gap = [
+            PumpHistoryEvent(id: "a", type: .tempBasal, timestamp: midnight, amount: 0, duration: 5, deliveredUnits: 0),
+            PumpHistoryEvent(id: "b", type: .tempBasal, timestamp: midnight + 420, amount: 0, duration: 5, deliveredUnits: 0)
+        ]
+        let gapParts = UntetheredAudit.expectedDeliveryParts(
+            from: midnight, to: midnight + 720, history: gap,
+            basalProfile: [BasalProfileEntry(start: "00:00", minutes: 0, rate: 3)],
+            bolusDeliveryRate: bolusDeliveryRate, calendar: utc
+        )
+        #expect(abs(NSDecimalNumber(decimal: gapParts.scheduledBasal - 0.1).doubleValue) < 0.0001)
+    }
+
     @Test("audit: the verdict leaves the tolerance alone and names the difference") func auditVerdict() {
         // in hundredths: a float literal would not be exact as a Decimal
         func units(_ hundredths: Int) -> Decimal { Decimal(hundredths) / 100 }

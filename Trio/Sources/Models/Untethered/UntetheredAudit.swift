@@ -118,11 +118,16 @@ enum UntetheredAudit {
         }
 
         let tempEvents = events.filter { $0.type == .tempBasal && $0.isScheduledBasal != true }
-        // a temp runs to its own end or until the next one starts, whichever comes first
+        // a temp runs to its own end or until the next one starts, whichever comes first. c381: its stored length is
+        // in whole minutes, so a few seconds fall between one temp and the next; under a minute the earlier one still
+        // covers them, as in TDD's scheduled-basal sweep (25 December, fourth tester: 0.31 U of scheduled basal in the
+        // records after 23.5 h of watch mode, the pod had delivered none and TDD found 0.00 U)
         let temps = tempEvents.enumerated().map { index, event in
             let ownEnd = event.timestamp.addingTimeInterval(Double(event.duration ?? 0) * 60)
             let next = index + 1 < tempEvents.count ? tempEvents[index + 1].timestamp : ownEnd
-            return (start: event.timestamp, end: min(ownEnd, next), rate: event.amount ?? 0, reported: event.deliveredUnits)
+            var end = min(ownEnd, next)
+            if next > end, next.timeIntervalSince(end) < ScheduledBasalInference.minGapSeconds { end = next }
+            return (start: event.timestamp, end: end, rate: event.amount ?? 0, reported: event.deliveredUnits)
         }
         let reportedTemps = temps.reduce(Decimal(0)) { sum, temp in
             guard let reported = temp.reported, temp.end > temp.start else { return sum }
@@ -133,11 +138,30 @@ enum UntetheredAudit {
         let suspensions = events.filter { $0.type == .pumpSuspend || $0.type == .pumpResume }
         let profile = basalProfile.sorted { $0.minutes < $1.minutes }
 
+        // c381: measured between the moments something changes, not a minute at a time: a minute's look that met a gap
+        // of seconds counted the whole minute
+        var boundaries = Set([start, end])
+        for temp in temps {
+            boundaries.insert(temp.start)
+            boundaries.insert(temp.end)
+        }
+        suspensions.forEach { boundaries.insert($0.timestamp) }
+        var day = calendar.startOfDay(for: start)
+        while day < end {
+            for entry in profile {
+                if let boundary = calendar.date(bySettingHour: entry.minutes / 60, minute: entry.minutes % 60, second: 0, of: day) {
+                    boundaries.insert(boundary)
+                }
+            }
+            guard let nextDay = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = nextDay
+        }
+        let moments = boundaries.filter { $0 >= start && $0 <= end }.sorted()
+
         var unreportedTemps: Decimal = 0
         var scheduled: Decimal = 0
-        var time = start
-        while time < end {
-            let step = min(60, end.timeIntervalSince(time))
+        for (time, next) in zip(moments, moments.dropFirst()) {
+            let step = next.timeIntervalSince(time)
             if suspensions.last(where: { $0.timestamp <= time })?.type == .pumpSuspend {
                 // nothing delivered
             } else if let temp = temps.last(where: { $0.start <= time }), time < temp.end {
@@ -148,7 +172,6 @@ enum UntetheredAudit {
                 let rate = profile.last(where: { $0.minutes <= minute })?.rate ?? profile.first?.rate ?? 0
                 scheduled += rate * Decimal(step) / 3600
             }
-            time = time.addingTimeInterval(step)
         }
         let unreportedCount = temps.filter { $0.reported == nil && $0.end > start && $0.start < end }.count
         return ExpectedParts(
