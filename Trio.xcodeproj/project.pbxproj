@@ -127,7 +127,6 @@
 		195D80BB2AF6980B00D25097 /* DynamicSettingsStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 195D80BA2AF6980B00D25097 /* DynamicSettingsStateModel.swift */; };
 		1967DFBE29D052C200759F30 /* Icons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1967DFBD29D052C200759F30 /* Icons.swift */; };
 		1967DFC029D053AC00759F30 /* IconSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1967DFBF29D053AC00759F30 /* IconSelection.swift */; };
-		1967DFC229D053D300759F30 /* IconImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1967DFC129D053D300759F30 /* IconImage.swift */; };
 		19A910362A24D6D700C8951B /* DateFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A910352A24D6D700C8951B /* DateFilter.swift */; };
 		19D466A329AA2B80004D5F33 /* MealSettingsDataFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D466A229AA2B80004D5F33 /* MealSettingsDataFlow.swift */; };
 		19D466A529AA2BD4004D5F33 /* MealSettingsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D466A429AA2BD4004D5F33 /* MealSettingsProvider.swift */; };
@@ -1033,6 +1032,7 @@
 		CA02000000000000000010C2 /* DeliveryLimitsSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA02000000000000000010C1 /* DeliveryLimitsSyncTests.swift */; };
 		CA03000000000000000010C2 /* AlertCatalogRegistryOmniFaultTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA03000000000000000010C1 /* AlertCatalogRegistryOmniFaultTests.swift */; };
 		5162495E6FF85C3BB3440BAE /* WatchBatteryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79DAAE43D20E527E0096B88B /* WatchBatteryTests.swift */; };
+		5453A31D559C5C2C51016F97 /* IconDesignTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13BDB38D94F550465453A31D /* IconDesignTests.swift */; };
 		B5D0326A4C78D56A56CB6E10 /* G6SensorKitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA8AE525EE8E6D17A84E6D7 /* G6SensorKitTests.swift */; };
 		826220ADC36EFB0F1C5B9222 /* WatchNightscoutUploadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68590B49A7E8B86873CA5573 /* WatchNightscoutUploadTests.swift */; };
 		3DC26DD9E0CE23A21841731F /* AlertCatalogRegistryTandemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09392B3656792761F314CD35 /* AlertCatalogRegistryTandemTests.swift */; };
@@ -1615,7 +1615,6 @@
 		195D80BA2AF6980B00D25097 /* DynamicSettingsStateModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DynamicSettingsStateModel.swift; sourceTree = "<group>"; };
 		1967DFBD29D052C200759F30 /* Icons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Icons.swift; sourceTree = "<group>"; };
 		1967DFBF29D053AC00759F30 /* IconSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconSelection.swift; sourceTree = "<group>"; };
-		1967DFC129D053D300759F30 /* IconImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconImage.swift; sourceTree = "<group>"; };
 		19A910352A24D6D700C8951B /* DateFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateFilter.swift; sourceTree = "<group>"; };
 		19D466A229AA2B80004D5F33 /* MealSettingsDataFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSettingsDataFlow.swift; sourceTree = "<group>"; };
 		19D466A429AA2BD4004D5F33 /* MealSettingsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSettingsProvider.swift; sourceTree = "<group>"; };
@@ -2417,6 +2416,7 @@
 		CA02000000000000000010C1 /* DeliveryLimitsSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveryLimitsSyncTests.swift; sourceTree = "<group>"; };
 		CA03000000000000000010C1 /* AlertCatalogRegistryOmniFaultTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertCatalogRegistryOmniFaultTests.swift; sourceTree = "<group>"; };
 		79DAAE43D20E527E0096B88B /* WatchBatteryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchBatteryTests.swift; path = TrioTests/WatchBatteryTests.swift; sourceTree = SOURCE_ROOT; };
+		13BDB38D94F550465453A31D /* IconDesignTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = IconDesignTests.swift; path = TrioTests/IconDesignTests.swift; sourceTree = SOURCE_ROOT; };
 		AFA8AE525EE8E6D17A84E6D7 /* G6SensorKitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = G6SensorKitTests.swift; path = TrioTests/G6SensorKitTests.swift; sourceTree = SOURCE_ROOT; };
 		68590B49A7E8B86873CA5573 /* WatchNightscoutUploadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchNightscoutUploadTests.swift; path = TrioTests/WatchNightscoutUploadTests.swift; sourceTree = SOURCE_ROOT; };
 		09392B3656792761F314CD35 /* AlertCatalogRegistryTandemTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AlertCatalogRegistryTandemTests.swift; path = TrioTests/AlertCatalogRegistryTandemTests.swift; sourceTree = SOURCE_ROOT; };
@@ -3159,7 +3159,6 @@
 			isa = PBXGroup;
 			children = (
 				19E1F7EE29D08EBA005C8D20 /* IconConfigRootWiew.swift */,
-				1967DFC129D053D300759F30 /* IconImage.swift */,
 				1967DFBF29D053AC00759F30 /* IconSelection.swift */,
 			);
 			path = View;
@@ -4164,6 +4163,7 @@
 				BD8FC0702D661B0000B95AED /* TidepoolTherapySettingsTests.swift */,
 				CA03000000000000000010C1 /* AlertCatalogRegistryOmniFaultTests.swift */,
 				79DAAE43D20E527E0096B88B /* WatchBatteryTests.swift */,
+				13BDB38D94F550465453A31D /* IconDesignTests.swift */,
 				AFA8AE525EE8E6D17A84E6D7 /* G6SensorKitTests.swift */,
 				68590B49A7E8B86873CA5573 /* WatchNightscoutUploadTests.swift */,
 				09392B3656792761F314CD35 /* AlertCatalogRegistryTandemTests.swift */,
@@ -6546,7 +6546,6 @@
 				38B4F3C325E2A20B00E76A18 /* PumpSetupView.swift in Sources */,
 				38E4453C274E411700EC9A94 /* Disk+Codable.swift in Sources */,
 				19E1F7EF29D08EBA005C8D20 /* IconConfigRootWiew.swift in Sources */,
-				1967DFC229D053D300759F30 /* IconImage.swift in Sources */,
 				382C134B25F14E3700715CE1 /* BGTargets.swift in Sources */,
 				38AEE75725F0F18E0013F05B /* CarbsStorage.swift in Sources */,
 				E73259BE7A7D1AFB93D6B8DF /* CarbEntryMutationService.swift in Sources */,
@@ -7472,6 +7471,7 @@
 				BD8FC0712D661B0000B95AED /* TidepoolTherapySettingsTests.swift in Sources */,
 				CA03000000000000000010C2 /* AlertCatalogRegistryOmniFaultTests.swift in Sources */,
 				5162495E6FF85C3BB3440BAE /* WatchBatteryTests.swift in Sources */,
+				5453A31D559C5C2C51016F97 /* IconDesignTests.swift in Sources */,
 				B5D0326A4C78D56A56CB6E10 /* G6SensorKitTests.swift in Sources */,
 				826220ADC36EFB0F1C5B9222 /* WatchNightscoutUploadTests.swift in Sources */,
 				3DC26DD9E0CE23A21841731F /* AlertCatalogRegistryTandemTests.swift in Sources */,
@@ -7983,7 +7983,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(APP_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = "$(DEVELOPER_TEAM)";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
@@ -7998,7 +7998,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = "$(APP_VERSION)";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).LiveActivity";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -8017,7 +8017,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(APP_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = "$(DEVELOPER_TEAM)";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
@@ -8032,7 +8032,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = "$(APP_VERSION)";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).LiveActivity";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
