@@ -80,6 +80,28 @@ extension Treatments {
         var fattyMealFactor: Decimal = 0
         var useFattyMealCorrectionFactor: Bool = false
         var displayPresets: Bool = true
+        var showMealTime: Bool = true
+        var showMealNote: Bool = true
+        var showExternalInsulin: Bool = true
+        // the sheet's optional parts (Settings › Treatments › Treatment Sheet)
+        var showTreatmentChart: Bool = true
+        var treatmentSheetRows: [TreatmentSheetRow] = TreatmentSheetRow.defaultOrder
+        var treatmentSheetPills: [TreatmentSheetPill] = TreatmentSheetPill.defaultPills
+
+        /// The rows the sheet shows: chosen, and their feature on.
+        var visibleSheetRows: [TreatmentSheetRow] {
+            treatmentSheetRows.filter { row in
+                switch row {
+                case .fatProtein: useFPUconversion
+                case .bolusOptions: fattyMeals || sweetMeals
+                case .mealReminder: mealTimeReminderEnabled
+                default: true
+                }
+            }
+        }
+
+        /// Fat and protein can be entered and are chosen for the sheet.
+        var showsFatProtein: Bool { visibleSheetRows.contains(.fatProtein) }
         var confirmBolus: Bool = false
 
         var currentBasal: Decimal = 0
@@ -392,6 +414,12 @@ extension Treatments {
 
             mealTimeReminderPresets = TrioSettings.normalizedMealTimeReminderPresets(settings.settings.mealTimeReminderPresets)
             displayPresets = settings.settings.displayPresets
+            showMealTime = settings.settings.showMealTime
+            showMealNote = settings.settings.showMealNote
+            showExternalInsulin = settings.settings.showExternalInsulin
+            showTreatmentChart = settings.settings.showTreatmentChart
+            treatmentSheetRows = settings.settings.treatmentSheetRows
+            treatmentSheetPills = settings.settings.treatmentSheetPills
             confirmBolus = settings.settings.confirmBolus
             forecastDisplayType = settings.settings.forecastDisplayType
             lowGlucose = settingsManager.settings.low

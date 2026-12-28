@@ -13,7 +13,15 @@ extension BolusCalculatorConfig {
         @Published var mealTimeReminderEnabled: Bool = false
         @Published var mealTimeReminderPresets: [Decimal] = [15, 30]
         @Published var displayPresets: Bool = true
+        @Published var showMealTime: Bool = true
+        @Published var showMealNote: Bool = true
+        @Published var showExternalInsulin: Bool = true
         @Published var confirmBolusWhenVeryLowGlucose: Bool = false
+        @Published var showTreatmentChart: Bool = true
+        @Published var treatmentSheetRows: [TreatmentSheetRow] = TreatmentSheetRow.defaultOrder
+        @Published var treatmentSheetPills: [TreatmentSheetPill] = TreatmentSheetPill.defaultPills
+        /// Read only here: whether fat and protein can be entered at all (Meal Settings).
+        @Published var useFPUconversion: Bool = false
 
         override func subscribe() {
             units = settingsManager.settings.units
@@ -21,6 +29,9 @@ extension BolusCalculatorConfig {
             subscribeSetting(\.overrideFactor, on: $overrideFactor) { overrideFactor = $0 }
             subscribeSetting(\.fattyMeals, on: $fattyMeals) { fattyMeals = $0 }
             subscribeSetting(\.displayPresets, on: $displayPresets) { displayPresets = $0 }
+            subscribeSetting(\.showMealTime, on: $showMealTime) { showMealTime = $0 }
+            subscribeSetting(\.showMealNote, on: $showMealNote) { showMealNote = $0 }
+            subscribeSetting(\.showExternalInsulin, on: $showExternalInsulin) { showExternalInsulin = $0 }
             subscribeSetting(\.fattyMealFactor, on: $fattyMealFactor) { fattyMealFactor = $0 }
             subscribeSetting(\.sweetMeals, on: $sweetMeals) { sweetMeals = $0 }
             subscribeSetting(\.sweetMealFactor, on: $sweetMealFactor) { sweetMealFactor = $0 }
@@ -31,6 +42,10 @@ extension BolusCalculatorConfig {
                 Task { await self.mealTimeReminderService.requestAuthorization() }
             }
             subscribeSetting(\.mealTimeReminderPresets, on: $mealTimeReminderPresets) { mealTimeReminderPresets = $0 }
+            subscribeSetting(\.showTreatmentChart, on: $showTreatmentChart) { showTreatmentChart = $0 }
+            subscribeSetting(\.treatmentSheetRows, on: $treatmentSheetRows) { treatmentSheetRows = $0 }
+            subscribeSetting(\.treatmentSheetPills, on: $treatmentSheetPills) { treatmentSheetPills = $0 }
+            useFPUconversion = settingsManager.settings.useFPUconversion
         }
     }
 }
@@ -38,5 +53,6 @@ extension BolusCalculatorConfig {
 extension BolusCalculatorConfig.StateModel: SettingsObserver {
     func settingsDidChange(_: TrioSettings) {
         units = settingsManager.settings.units
+        useFPUconversion = settingsManager.settings.useFPUconversion
     }
 }

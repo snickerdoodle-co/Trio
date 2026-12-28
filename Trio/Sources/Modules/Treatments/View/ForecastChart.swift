@@ -28,11 +28,15 @@ struct ForecastChart: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            forecastChartLabels
+            if !state.treatmentSheetPills.isEmpty {
+                forecastChartLabels
+            }
             forecastChart
         }
     }
 
+    /// The pills above the chart, in the order chosen in Settings › Treatments › Treatment Sheet.
+    /// As in dev: the largest text that fits in one row.
     private var forecastChartLabels: some View {
         ViewThatFits(in: .horizontal) {
             forecastChartPills(font: .subheadline)
@@ -44,52 +48,50 @@ struct ForecastChart: View {
     }
 
     private func forecastChartPills(font: Font) -> some View {
-        let cobText = (Formatter.decimalFormatterWithTwoFractionDigits.string(
-            from: NSNumber(value: state.cob)
-        ) ?? "0") + String(localized: " g", comment: "gram of carbs")
-
-        return HStack {
-            HStack {
-                Image(systemName: "syringe.fill")
-                Text(state.iob.formattedIOB() + String(localized: " U", comment: "Insulin unit"))
+        HStack {
+            ForEach(Array(state.treatmentSheetPills.enumerated()), id: \.element) { index, pill in
+                if index > 0 { Spacer() }
+                forecastChartPill(pill, font: font)
             }
-            .font(font)
-            .foregroundStyle(.blue)
-            .padding(8)
-            .background {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.blue.opacity(0.2))
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Insulin on board"))
-            .accessibilityValue(Text(state.iob.formattedIOB() + " " + UnitSpelling.spoken("U")))
+        }
+    }
 
-            Spacer()
+    private func pillBackground(_ color: Color) -> some View {
+        RoundedRectangle(cornerRadius: 10).fill(color.opacity(0.2))
+    }
 
+    @ViewBuilder private func forecastChartPill(_ pill: TreatmentSheetPill, font: Font) -> some View {
+        switch pill {
+        case .carbs:
+            // Check if this is a backdated entry by comparing with the default date using a tolerance
+            let isBackdated = abs(state.date.timeIntervalSince(state.defaultDate)) > 1.0
+            // When backdated, display no carbs as this label is only supposed to show current entered carbs
+            let displayedCarbs = isBackdated ? 0 : state.carbs
             HStack {
                 Image(systemName: "fork.knife")
-                Text(cobText)
+                Text("\(displayedCarbs.description) g")
             }
             .font(font)
             .foregroundStyle(.orange)
             .padding(8)
-            .background {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.orange.opacity(0.2))
+            .background { pillBackground(.orange) }
+
+        case .currentGlucose:
+            HStack {
+                Image(systemName: "drop.fill")
+                Text(state.currentBG.formatted(withUnits: state.units))
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Carbs on board"))
-            .accessibilityValue(Text(cobText))
+            .font(font)
+            .foregroundStyle(.blue)
+            .padding(8)
+            .background { pillBackground(.blue) }
 
-            Spacer()
-
+        case .eventualGlucose:
             HStack {
                 Image(systemName: "arrow.right.circle")
 
-                if let simulatedDetermination = state.simulatedDetermination, let eventualBG = simulatedDetermination.eventualBG {
+                if let eventualBG {
                     eventualGlucoseBadge(for: eventualBG, font: font)
-                } else if let lastDetermination = state.determination.first, let eventualBG = lastDetermination.eventualBG {
-                    eventualGlucoseBadge(for: Int(truncating: eventualBG), font: font)
                 } else {
                     (Text("---") + Text(" \(state.units.rawValue)").foregroundColor(.secondary))
                         .font(font)
@@ -99,16 +101,44 @@ struct ForecastChart: View {
             .font(font)
             .foregroundStyle(.primary)
             .padding(8)
-            .background {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.primary.opacity(0.2))
-            }
+            .background { pillBackground(.primary) }
+            // VoiceOver as dev's eventual glucose pill
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Eventual glucose"))
             .accessibilityValue(Text(
                 eventualBG.map { $0.formatted(for: state.units) + " " + state.units.spokenValue }
                     ?? String(localized: "Unavailable")
             ))
+
+        case .iob:
+            // text and VoiceOver as dev's IOB pill (23d4c5766)
+            HStack {
+                Image(systemName: "syringe")
+                Text(state.iob.formattedIOB() + String(localized: " U", comment: "Insulin unit"))
+            }
+            .font(font)
+            .foregroundStyle(Color.insulin)
+            .padding(8)
+            .background { pillBackground(Color.insulin) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Insulin on board"))
+            .accessibilityValue(Text(state.iob.formattedIOB() + " " + UnitSpelling.spoken("U")))
+
+        case .cob:
+            // text and VoiceOver as dev's COB pill (23d4c5766)
+            let cobText = (Formatter.decimalFormatterWithTwoFractionDigits.string(from: NSNumber(value: state.cob)) ?? "0")
+                + String(localized: " g", comment: "gram of carbs")
+            HStack {
+                Image(systemName: "fork.knife.circle")
+                Text(cobText)
+            }
+            .font(font)
+            .foregroundStyle(Color.loopYellow)
+            .padding(8)
+            .background { pillBackground(Color.loopYellow) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Carbs on board"))
+            .accessibilityValue(Text(cobText))
         }
     }
 

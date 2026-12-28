@@ -1945,6 +1945,8 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     /// `late`. Main queue only.
     private var remoteTreatmentWaits: [UUID: CheckedContinuation<RemoteTreatmentAnswer, Never>] = [:]
     private var remoteTreatmentLate: [UUID: (RemoteTreatmentAnswer) -> Void] = [:]
+    /// c385: commands from the iPhone's own screens still waiting for the watch's real answer
+    private var phoneScreenCommands: Set<UUID> = []
     /// c341: commands whose answer was already handled. The watch sends each answer on two routes (message and
     /// queue), so a second copy is expected and only noted as such.
     private var remoteTreatmentAnswered: Set<UUID> = []
@@ -1985,6 +1987,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         let epoch = state.session.epoch
         info(.remote, "Untethered: passing a remote command to the watch: \(summary)")
         remoteTreatmentLate[id] = late
+        if fromPhoneScreen { phoneScreenCommands.insert(id) }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(Self.remoteTreatmentWait * 1_000_000_000))
             self.answerRemoteTreatment(id, .noAnswer)
@@ -1993,6 +1996,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             self.remoteTreatmentLate[id] = nil
             self.remoteTreatmentAnswered.remove(id)
             self.phoneCommandsQueuedOnly.remove(id)
+            self.phoneScreenCommands.remove(id)
         }
         return await withCheckedContinuation { continuation in
             remoteTreatmentWaits[id] = continuation
@@ -2159,6 +2163,15 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     }
 
     @MainActor private func answerRemoteTreatment(_ id: UUID, _ answer: RemoteTreatmentAnswer) {
+        // c385: an empty answer is the watch's word that another copy of the command came first. For a command from
+        // the iPhone's own screens that copy answers this iPhone too, so the real answer is still to come: an empty
+        // one ends nothing. On 27 December (fourth tester, 9:14) it came first and was shown as "Done on the Apple
+        // Watch: bolus 2.7 U, carbs 50 g", and the watch's refusal (max IOB, carbs logged) after it was dropped.
+        if case .delivered("") = answer, phoneScreenCommands.contains(id) {
+            debug(.remote, "Untethered: the watch had another copy of a command from the iPhone's screens; waiting for its answer")
+            return
+        }
+        if case .noAnswer = answer {} else { phoneScreenCommands.remove(id) }
         if let wait = remoteTreatmentWaits.removeValue(forKey: id) {
             if case .noAnswer = answer {} else { remoteTreatmentAnswered.insert(id) }
             wait.resume(returning: answer)

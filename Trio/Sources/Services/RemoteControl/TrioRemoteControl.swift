@@ -407,11 +407,16 @@ extension TrioRemoteControl {
             // c370: only for commands from the iPhone's screens; kept for completeness
             await logError(message, payload: payload, ack: refusedAck)
         case .noAnswer:
+            // c386: with its own copy the watch answers the sender itself, and LoopFollow says so when no answer
+            // comes at all ("No Confirmation From Trio", after 60 s). A failure from here would only contradict it:
+            // on 26 December (fourth tester) 9 of 26 commands were done and answered by the watch, and this iPhone
+            // still sent "Command Failed" for each
+            if Self.watchGetsOwnCopy(of: payload.commandType) {
+                info(.remote, "No answer from the Apple Watch to this iPhone in time; it had its own copy and answers the sender itself")
+                return
+            }
             // not a failure: the watch may still get it, and acts on it until the command is 10 minutes old
-            await logError(
-                Self.noWatchAnswerMessage(watchHadOwnCopy: Self.watchGetsOwnCopy(of: payload.commandType)),
-                payload: payload
-            )
+            await logError(Self.noWatchAnswerMessage(watchHadOwnCopy: false), payload: payload)
         }
     }
 }

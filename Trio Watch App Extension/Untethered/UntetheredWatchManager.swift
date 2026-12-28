@@ -82,6 +82,14 @@ import WatchKit
     @ObservationIgnored var phoneBehindLogged = false
     /// How long the uploads may fail before the watch shows it.
     static let nightscoutNoteAfter: TimeInterval = 10 * 60
+    /// c387: once the uploads have failed this long, the watch tries only every `nightscoutBackoffInterval`, without the
+    /// retry: each try keeps the radio searching for up to 12 s. On 25 December (fourth tester) there was no service
+    /// and no Wi-Fi for hours, the watch tried twice a loop, 83 times, and its battery went from 65 % to 5 % in under
+    /// 4 hours. Every upload carries what went before, so nothing is lost by trying less often.
+    static let nightscoutBackoffAfter: TimeInterval = 15 * 60
+    static let nightscoutBackoffInterval: TimeInterval = 15 * 60
+    /// c387: when the watch last tried to upload.
+    @ObservationIgnored var nightscoutTriedAt: Date?
     func nightscoutNoteSince(now: Date) -> Date? {
         guard isActive, let since = nightscoutFailingSince, now.timeIntervalSince(since) >= Self.nightscoutNoteAfter else { return nil }
         return since
