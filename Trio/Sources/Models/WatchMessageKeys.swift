@@ -100,6 +100,9 @@ enum WatchMessageKeys {
     static let phoneOwnGlucoseDate = "phoneOwnGlucoseDate"
     /// When the phone last enacted a temp basal or bolus: with its own readings, what tells the watch the phone loops.
     static let phoneLastDoseDate = "phoneLastDoseDate"
+    /// c391: the iPhone's Bluetooth is off for Trio, so it reaches neither pod nor sensor. Control Center's button keeps
+    /// the watch link, so the watch still hears a phone that can't loop.
+    static let phoneBluetoothOff = "phoneBluetoothOff"
     /// While the watch has the pump: the phone's own newest reading (date, mg/dL, direction), for a session whose
     /// own sensor link failed.
     static let untetheredPhoneReading = "untetheredPhoneReading"

@@ -148,6 +148,15 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
             }
             .store(in: &subscriptions)
 
+        // c391: the iPhone's Bluetooth went off or on: the watch decides by it whether the phone can loop
+        Foundation.NotificationCenter.default.publisher(for: .phoneBluetoothDidChange)
+            .receive(on: DispatchQueue.global(qos: .background))
+            .sink { [weak self] _ in
+                guard let self = self, let session = self.session, self.watchNeedsState(session) else { return }
+                self.pushWatchState()
+            }
+            .store(in: &subscriptions)
+
         // the meal-time reminder was set or cleared: its countdown on the watch follows at once
         Foundation.NotificationCenter.default.publisher(for: .mealTimeReminderDidChange)
             .receive(on: DispatchQueue.global(qos: .background))
@@ -774,6 +783,7 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
         if let dose = PhoneLastDose.date {
             dictionary[WatchMessageKeys.phoneLastDoseDate] = dose.timeIntervalSince1970
         }
+        dictionary[WatchMessageKeys.phoneBluetoothOff] = PhoneBluetooth.isOff
         dictionary[WatchMessageKeys.showUnreliableG7] = UnsureGlucoseStore.isEnabled
         let unsureReadings = UnsureGlucoseStore.shared.snapshot
         if let unsure = unsureReadings.last,

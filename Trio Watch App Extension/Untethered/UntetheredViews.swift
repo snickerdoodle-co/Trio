@@ -26,7 +26,15 @@ struct UntetheredStatusView: View {
     private var data: UntetheredWatchData { manager.data }
     private var phase: UntetheredSession.Phase { data.session.phase }
     private var unsynced: Int { data.pending.values.reduce(0) { $0 + $1.count } }
-    private var isPhoneReachable: Bool { WatchState.shared.isReachable }
+    // c391: a phone with its Bluetooth off is heard but can't reach the pod: as good as not there
+    private var isPhoneReachable: Bool { WatchState.shared.isReachable && !WatchPhoneSigns.shared.phoneCantReachDevices }
+
+    /// c391: a hand-back to a phone that said its Bluetooth is off asks first; it can't take the pump until it's on
+    private var handBackTitle: Text {
+        WatchPhoneSigns.shared.phoneCantReachDevices
+            ? Text("The iPhone said its Bluetooth is off, so it can't take the pump until it's on. Hand back anyway?")
+            : Text("Hand the pump back to the phone?")
+    }
 
     var body: some View {
         // by the second while a start is under way, so its seconds count up
@@ -106,11 +114,11 @@ struct UntetheredStatusView: View {
         .confirmationDialog("Pair the watch with the sensor again?", isPresented: $confirmPairAgain) {
             Button("Pair Again", role: .destructive) { manager.pairSensorAgain() }
         }
-        .confirmationDialog("Hand the pump back to the phone?", isPresented: $confirmEnd) {
+        .confirmationDialog(handBackTitle, isPresented: $confirmEnd) {
             Button("Hand Back") { manager.end() }
         }
         .confirmationDialog(
-            "Start from the phone's copy of \(Int((manager.standingGrantAge ?? 0) / 60)) min ago? Only if the phone is off or out of reach; it stops dosing once it hears from the watch.",
+            "Start from the phone's copy of \(Int((manager.standingGrantAge ?? 0) / 60)) min ago? Only if the phone is off, out of reach or its Bluetooth is off; it stops dosing once it hears from the watch.",
             isPresented: $confirmStartWithoutPhone
         ) {
             Button("Start Without Phone") { manager.startWithoutPhone() }
@@ -1369,9 +1377,10 @@ struct WatchModeSheet: View {
 
     private var data: UntetheredWatchData { manager.data }
     private var phase: UntetheredSession.Phase { data.session.phase }
-    private var isPhoneReachable: Bool { WatchState.shared.isReachable }
+    // c391: a phone with its Bluetooth off is heard but can't reach the pod: as good as not there
+    private var isPhoneReachable: Bool { WatchState.shared.isReachable && !WatchPhoneSigns.shared.phoneCantReachDevices }
     /// For a start: a link that keeps dropping still lets one through.
-    private var isPhoneNearby: Bool { WatchState.shared.wasReachableRecently }
+    private var isPhoneNearby: Bool { WatchState.shared.wasReachableRecently && !WatchPhoneSigns.shared.phoneCantReachDevices }
     /// No phone nearby, but the phone's copy is good to start from and the watch knows its pod.
     private var startsWithoutPhone: Bool {
         !isPhoneReachable && WatchState.shared.allowUntetheredStartWithoutPhone
@@ -1462,6 +1471,12 @@ struct WatchModeSheet: View {
                 String(localized: "iPhone"),
                 String(localized: "The link keeps dropping. Keep both close: the start waits for it.")
             )
+        } else if WatchPhoneSigns.shared.phoneCantReachDevices, startsWithoutPhone, let age = manager.standingGrantAge {
+            line(
+                ok: nil,
+                String(localized: "iPhone"),
+                String(localized: "Its Bluetooth is off. Starts from its copy of \(Int(age / 60)) min ago; it stops dosing once it hears from the watch.")
+            )
         } else if startsWithoutPhone, let age = manager.standingGrantAge {
             line(
                 ok: nil,
@@ -1490,7 +1505,9 @@ struct WatchModeSheet: View {
         if let at = data.lastLoopDate {
             line(ok: true, String(localized: "Loop"), String(localized: "Last at \(at.formatted(date: .omitted, time: .shortened))."))
         }
-        if !isPhoneReachable {
+        if WatchPhoneSigns.shared.phoneCantReachDevices {
+            line(ok: nil, String(localized: "iPhone"), String(localized: "Its Bluetooth is off: hand back once it's on."))
+        } else if !isPhoneReachable {
             line(ok: nil, String(localized: "iPhone"), String(localized: "Not nearby: hand back once it is."))
         }
     }

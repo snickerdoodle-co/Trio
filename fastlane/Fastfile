@@ -139,28 +139,53 @@ platform :ios do
       api_key: api_key,
     )
 
-    # Two build systems can upload this app now: this GitHub build and Xcode Cloud. The newest upload is then not
-    # always the highest number (an Xcode Cloud build can start first and upload last), and fastlane's number above is
-    # the newest upload's. TestFlight refuses a number that isn't above the highest for the app version, so take the
-    # highest of all uploads, failed ones too (their numbers are used up), and the next whole number after it. Whole
-    # numbers, as on main: main and older branches count on with "+ 1", which only works on a whole number.
-    # An in-between number left by an earlier build of this branch (57.1) counts as its whole part, so the next is 58.
-    highest = previous_build_number.to_s.split(".").first.to_i
-    begin
-      app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
-      uploads = Spaceship::ConnectAPI.get_build_uploads(
-        app_id: app.id,
-        filter: { state: "PROCESSING,FAILED,COMPLETE" },
-        limit: 200
-      ).all_pages.flat_map(&:to_models)
-      numbers = uploads.map { |u| u.cf_build_version.to_s.split(".").first.to_i }
-      highest = [highest, *numbers].max
-      UI.message("Build number: newest upload #{previous_build_number}, highest of #{uploads.count} uploads #{highest}")
-    rescue => e
-      UI.important("Build number: couldn't list all uploads (#{e.message}); counting on from the newest, #{previous_build_number}")
+    # Only in Kristin's own fork: in-between numbers, so its GitHub and Xcode Cloud builds can take turns without
+    # setting a number by hand. Everyone else's fork (the testers') builds as Trio's dev does, below, so the official
+    # setup guide holds for them. Xcode Cloud counts whole numbers on its own (1000, 1001, ...); this build takes only
+    # the in-between number after the highest upload: 1000 -> 1000.1 -> 1000.2. TestFlight compares the parts one by
+    # one, so 1000.2 > 1000.1 > 1000, and Xcode Cloud's next 1001 is higher than all of them. The highest of all
+    # uploads, failed ones too, not only the newest: an Xcode Cloud build can start first and upload last.
+    if ENV["GITHUB_REPOSITORY_OWNER"].to_s.downcase == "kristinkand"
+      parse = ->(v) { w, rest = v.to_s.split(".", 2); [w.to_i, rest.to_s.split(".").first.to_i] }
+      highest = parse.(previous_build_number)
+      begin
+        app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+        uploads = Spaceship::ConnectAPI.get_build_uploads(
+          app_id: app.id,
+          filter: { state: "PROCESSING,FAILED,COMPLETE" },
+          limit: 200
+        ).all_pages.flat_map(&:to_models)
+        highest = [highest, *uploads.map { |u| parse.(u.cf_build_version) }].max
+        UI.message("Build number (in-between): newest upload #{previous_build_number}, highest of #{uploads.count} uploads #{highest.join('.')}")
+      rescue => e
+        UI.important("Build number: couldn't list all uploads (#{e.message}); counting on from the newest, #{previous_build_number}")
+      end
+      current_build_number = "#{highest[0]}.#{highest[1] + 1}"
+      UI.message("Build number for this build: #{current_build_number}")
+    else
+      # Two build systems can upload this app now: this GitHub build and Xcode Cloud. The newest upload is then not
+      # always the highest number (an Xcode Cloud build can start first and upload last), and fastlane's number above is
+      # the newest upload's. TestFlight refuses a number that isn't above the highest for the app version, so take the
+      # highest of all uploads, failed ones too (their numbers are used up), and the next whole number after it. Whole
+      # numbers, as on main: main and older branches count on with "+ 1", which only works on a whole number.
+      # An in-between number left by an earlier build of this branch (57.1) counts as its whole part, so the next is 58.
+      highest = previous_build_number.to_s.split(".").first.to_i
+      begin
+        app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+        uploads = Spaceship::ConnectAPI.get_build_uploads(
+          app_id: app.id,
+          filter: { state: "PROCESSING,FAILED,COMPLETE" },
+          limit: 200
+        ).all_pages.flat_map(&:to_models)
+        numbers = uploads.map { |u| u.cf_build_version.to_s.split(".").first.to_i }
+        highest = [highest, *numbers].max
+        UI.message("Build number: newest upload #{previous_build_number}, highest of #{uploads.count} uploads #{highest}")
+      rescue => e
+        UI.important("Build number: couldn't list all uploads (#{e.message}); counting on from the newest, #{previous_build_number}")
+      end
+      current_build_number = highest + 1
+      UI.message("Build number for this build: #{current_build_number}")
     end
-    current_build_number = highest + 1
-    UI.message("Build number for this build: #{current_build_number}")
 
     increment_build_number(
       xcodeproj: "#{GITHUB_WORKSPACE}/Trio.xcodeproj",

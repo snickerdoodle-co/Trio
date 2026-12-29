@@ -15,6 +15,9 @@ import Observation
     private(set) var phoneGlucoseDate: Date?
     /// When the phone last enacted a temp basal or bolus, from its state. Nil from a phone build without it.
     private(set) var phoneDoseDate: Date?
+    /// c391: since when the phone has said its Bluetooth is off for Trio. Nil while it's on, and from a phone build
+    /// without the key.
+    private(set) var phoneBluetoothOffSince: Date?
     private(set) var units: String
     private(set) var urgentLowMgDL: Double
     private(set) var lowMgDL: Double?
@@ -30,6 +33,7 @@ import Observation
         static let lastPhoneContact = "watchG7.lastPhoneContact"
         static let phoneGlucoseDate = "watchG7.phoneGlucoseDate"
         static let phoneDoseDate = "watchG7.phoneDoseDate"
+        static let phoneBluetoothOffSince = "untethered.phoneBluetoothOffSince"
     }
 
     private init() {
@@ -40,6 +44,16 @@ import Observation
         lastPhoneContact = defaults.object(forKey: Key.lastPhoneContact) as? Date
         phoneGlucoseDate = defaults.object(forKey: Key.phoneGlucoseDate) as? Date
         phoneDoseDate = defaults.object(forKey: Key.phoneDoseDate) as? Date
+        phoneBluetoothOffSince = defaults.object(forKey: Key.phoneBluetoothOffSince) as? Date
+    }
+
+    /// c391: the phone can't reach the pod or the sensor, as it says itself: its Bluetooth is off for Trio (Control
+    /// Center's button keeps the watch link). A reading of its own newer than that says it's back on, even before its
+    /// next state does. Such a phone counts as gone for watch mode, however well the watch hears it.
+    var phoneCantReachDevices: Bool {
+        guard let since = phoneBluetoothOffSince else { return false }
+        if let reading = phoneGlucoseDate, reading > since { return false }
+        return true
     }
 
     /// The newest sign that the phone loops: its own newest reading or its last dose, whichever is newer. Contact
@@ -109,6 +123,15 @@ import Observation
             phoneGlucoseDate = date
             defaults.set(date, forKey: Key.phoneGlucoseDate)
             phoneReading = date
+        }
+        if let off = payload[WatchMessageKeys.phoneBluetoothOff] as? Bool {
+            if !off {
+                phoneBluetoothOffSince = nil
+            } else if phoneBluetoothOffSince == nil {
+                let made = (payload[WatchMessageKeys.date] as? TimeInterval).map(Date.init(timeIntervalSince1970:)) ?? Date()
+                phoneBluetoothOffSince = min(made, Date())
+            }
+            defaults.set(phoneBluetoothOffSince, forKey: Key.phoneBluetoothOffSince)
         }
         if let dose = payload[WatchMessageKeys.phoneLastDoseDate] as? TimeInterval {
             let date = Date(timeIntervalSince1970: dose)

@@ -1553,7 +1553,8 @@ import WatchKit
     /// phone in a pot showed up for 5 s at the very second of the start, which then didn't begin).
     func startWithoutPhone(phoneReachableIsNoPhone: Bool = false) {
         guard WatchState.shared.untetheredMode, WatchState.shared.allowUntetheredStartWithoutPhone,
-              data.session.phase == .idle, !isBusy, phoneReachableIsNoPhone || !WCSession.default.isReachable,
+              data.session.phase == .idle, !isBusy,
+              phoneReachableIsNoPhone || !WCSession.default.isReachable || WatchPhoneSigns.shared.phoneCantReachDevices,
               standingGrantAge != nil, Self.batteryTooLow == nil,
               let grant = data.standingGrant
         else { return }
@@ -1633,7 +1634,8 @@ import WatchKit
             scheduleFallbackHandback()
             return
         }
-        guard !data.phoneReturnNoted else { return }
+        // c391: heard, but with its Bluetooth off it can't take the pump: asked once it's on
+        guard !data.phoneReturnNoted, !WatchPhoneSigns.shared.phoneCantReachDevices else { return }
         store.update { $0.phoneReturnNoted = true }
         notify(
             id: "untethered.phoneBack",
@@ -1682,6 +1684,19 @@ import WatchKit
             // c306: the refusal in the log too
             Task { await WatchLogger.shared.log("⌚️ Untethered: start refused: \(reason)", force: true) }
             setError(reason)
+            return
+        }
+        // c391: a phone with its Bluetooth off can't read the pod for a hand-over (28 December, 16:28 and 16:33: "The
+        // pump doesn't answer"): the watch starts from the phone's copy instead, as Start Without Phone does
+        if WatchPhoneSigns.shared.phoneCantReachDevices {
+            guard WatchState.shared.allowUntetheredStartWithoutPhone, startWithoutPhoneUnavailable == nil,
+                  standingGrantAge != nil
+            else {
+                setError(String(localized: "The iPhone's Bluetooth is off, so it can't hand over the pump. Turn it on, or allow Start Without Phone."))
+                return
+            }
+            Task { await WatchLogger.shared.log("⌚️ Untethered: the iPhone's Bluetooth is off: starting from its copy", force: true) }
+            startWithoutPhone()
             return
         }
         guard WCSession.default.isReachable || WatchState.shared.wasReachableRecently else {
@@ -2699,7 +2714,9 @@ extension UntetheredWatchManager {
             loggedFallbackSetting = fallbackOn
             Task { await WatchLogger.shared.log("⌚️ Untethered: Start by Itself is \(fallbackOn ? "on" : "off")", force: true) }
         }
-        guard fallbackOn, data.session.phase == .idle, !isBusy, !WCSession.default.isReachable,
+        // c391: a phone that says its Bluetooth is off counts as gone, however well the watch hears it
+        let phoneGone = !WCSession.default.isReachable || WatchPhoneSigns.shared.phoneCantReachDevices
+        guard fallbackOn, data.session.phase == .idle, !isBusy, phoneGone,
               versionMismatch == nil, standingGrantAge != nil
         else { return }
         // The phone's newest reading or its last dose, not any contact: on 22 October at 17:05 the phone, Bluetooth
@@ -2773,7 +2790,9 @@ extension UntetheredWatchManager {
             try? await Task.sleep(nanoseconds: UInt64(Self.fallbackProbeDelay * 1_000_000_000))
             // the phone may have been heard meanwhile, been at the pod (a pause), be in reach, or a session begun
             guard self.data.session.phase == .idle, (WatchPhoneSigns.shared.phoneLoopSign ?? .distantPast) == phoneNewest,
-                  self.fallbackLooksPaused == nil, !WCSession.default.isReachable, !self.isBusy, !self.lookAbandoned
+                  self.fallbackLooksPaused == nil,
+                  !WCSession.default.isReachable || WatchPhoneSigns.shared.phoneCantReachDevices,
+                  !self.isBusy, !self.lookAbandoned
             else { return }
             let minutes = Int(Date().timeIntervalSince(phoneNewest) / 60)
             switch await self.lookAtPod(readingAt: readingAt) {
@@ -3356,6 +3375,8 @@ extension UntetheredWatchManager {
     /// 10 minutes. While the watch reads none either, it goes back as before: then neither loops, and the phone is
     /// where the pump can be used by hand. Ending by hand or the phone's take-back are unaffected.
     private func phoneCanLoop(now: Date = Date()) -> Bool {
+        // c391: its Bluetooth off, the phone can neither loop nor use the pump by hand
+        if WatchPhoneSigns.shared.phoneCantReachDevices { return false }
         let window: TimeInterval = 10 * 60
         if let phone = WatchPhoneSigns.shared.phoneGlucoseDate, now.timeIntervalSince(phone) < window { return true }
         guard let own = ownReadingAt, now.timeIntervalSince(own) < window else { return true }

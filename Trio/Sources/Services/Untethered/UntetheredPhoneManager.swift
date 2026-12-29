@@ -321,6 +321,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         Task { @MainActor in
             // the home screen's banner warns while the iPhone's Bluetooth is off (the state manager is main-actor)
             self.apsManager.bluetoothManager?.addBluetoothObserver(self, queue: .main)
+            if let state = self.apsManager.bluetoothManager?.bluetoothState { PhoneBluetooth.note(state) }
             await self.forwardCancellations()
             if UntetheredGate.isLocked {
                 self.setError(String(localized: "Trio can't read its watch mode state until the iPhone is unlocked. The iPhone doesn't dose until then."))
@@ -3513,9 +3514,40 @@ extension UntetheredPhoneManager: SettingsObserver, PreferencesObserver, PumpSet
 }
 
 extension UntetheredPhoneManager: BluetoothObserver {
-    func bluetoothDidUpdateState(_: BluetoothState) {
+    func bluetoothDidUpdateState(_ state: BluetoothState) {
         objectWillChange.send()
+        PhoneBluetooth.note(state)
     }
+}
+
+/// c391: whether the iPhone's Bluetooth is off for Trio. The watch state carries it: Control Center's Bluetooth button
+/// cuts the pod and the sensor off but keeps the watch link (28 December, 15:45 to 16:35: the watch heard the phone at
+/// each reading and so never took over, and its start by hand went through the phone, which couldn't reach the pod).
+enum PhoneBluetooth {
+    private static let lock = NSLock()
+    private static var off = false
+
+    static var isOff: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return off
+    }
+
+    /// Takes in a state; a change goes to the watch at once.
+    static func note(_ state: BluetoothState) {
+        let nowOff = state == .poweredOff
+        lock.lock()
+        let changed = nowOff != off
+        off = nowOff
+        lock.unlock()
+        guard changed else { return }
+        debug(.watch, "Untethered: the iPhone's Bluetooth is \(nowOff ? "off" : "on") for Trio; telling the watch")
+        Foundation.NotificationCenter.default.post(name: .phoneBluetoothDidChange, object: nil)
+    }
+}
+
+extension Notification.Name {
+    static let phoneBluetoothDidChange = Notification.Name("phoneBluetoothDidChange")
 }
 
 /// What the watch last said a start without the iPhone needs (its `readinessReport`), sent with its battery.
