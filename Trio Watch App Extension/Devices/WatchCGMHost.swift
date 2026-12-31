@@ -54,7 +54,7 @@ import WatchKit
     /// c310: a sensor the watch has no key for, waiting until Trio is in front: watchOS shows the sensor's pairing
     /// request only to an app in front, and a pairing nobody confirms leaves the sensor refusing every connection
     /// ("Failed to encrypt", 11 December 12:39 and 13:44: the setting turned on with Trio in the background).
-    @ObservationIgnored private var pairingWaitsForFront: SharedDeviceConfiguration?
+    @ObservationIgnored private var pairingWaitsForFront: SharedPluginConfiguration?
     /// Trio's screen is up. The scene's phase, not only the app's state: on 12 December the app's state still read
     /// active 5 s after the scene went to the background (wrist lowered), and the pairing started unseen.
     private static var trioIsInFront: Bool {
@@ -140,7 +140,7 @@ import WatchKit
         guard swap == nil, !isLent else { return }
         guard state.watchReadsSensor, let data = state.sensorConfiguration,
               let raw = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
-              let configuration = SharedDeviceConfiguration(rawValue: raw)
+              let configuration = SharedPluginConfiguration(rawValue: raw)
         else {
             dropPairingWait()
             if cgmManager != nil {
@@ -180,7 +180,7 @@ import WatchKit
         }
     }
 
-    private func build(from configuration: SharedDeviceConfiguration) {
+    private func build(from configuration: SharedPluginConfiguration) {
         // the watch's own key for this sensor when it has one (watch mode's or G7Direct's): no pairing again
         let known = UntetheredWatchManager.shared.knownSensorManager(for: configuration) as? any WatchReadableCGM
         if known != nil {
@@ -214,7 +214,7 @@ import WatchKit
         cgmManager?.fetchNewDataIfNeeded { _ in }
     }
 
-    private func waitForFrontToPair(_ configuration: SharedDeviceConfiguration) {
+    private func waitForFrontToPair(_ configuration: SharedPluginConfiguration) {
         let first = pairingWaitsForFront == nil
         pairingWaitsForFront = configuration
         builtFrom = nil
@@ -244,7 +244,7 @@ import WatchKit
 
     /// Watch mode takes the sensor: this manager when it reads the same sensor, else nil and watch mode builds its
     /// own. Either way nothing is built here until `takeBack`.
-    func lend(for configuration: SharedDeviceConfiguration) -> CGMManager? {
+    func lend(for configuration: SharedPluginConfiguration) -> CGMManager? {
         isLent = true
         guard swap == nil, let manager = cgmManager else { return nil }
         guard let builtFrom, manager.pluginIdentifier == configuration.managerIdentifier,
@@ -280,7 +280,6 @@ import WatchKit
     }
 
     private func install(_ manager: any WatchReadableCGM) {
-        manager.delegateQueue = .main
         manager.cgmManagerDelegate = self
         cgmManager = manager
         manager.addStatusObserver(self, queue: .main)
@@ -371,50 +370,48 @@ import WatchKit
 extension WatchCGMHost: CGMManagerDelegate {
     nonisolated func startDateToFilterNewData(for _: CGMManager) -> Date? { nil }
 
-    nonisolated func cgmManager(_: CGMManager, hasNew readingResult: CGMReadingResult) {
-        MainActor.assumeIsolated {
-            switch readingResult {
-            case let .newData(samples):
-                noteEncryptionWorks()
-                let live = samples.filter { !$0.isBackfill && !$0.wasUserEntered }.map(\.date)
-                noteLive(live)
-                let readings = Self.readings(from: samples)
-                guard !readings.isEmpty else { return }
-                WatchLogger.shared.info(.data, "Direct reading: \(readings.count) sample(s)")
-                Task { await WatchLogger.shared.log("⌚️ Reader: \(readings.count) reading(s), newest \(readings.last?.glucose ?? 0) mg/dL") }
-                updateStatus()
-                WatchState.shared.applyOwnReadings(readings)
-                // the Trio complication's graph, as G7Direct fed it
-                for reading in readings {
-                    guard let glucose = reading.glucose else { continue }
-                    UntetheredComplicationStore.add(date: reading.dateString, glucose: glucose, trend: reading.direction?.rawValue)
-                }
-                WatchAlarms.shared.check(own: readings)
-                // the phone's readings go by the phone's alarms; the strong one is the watch's, on every reading
-                if let newest = readings.max(by: { $0.dateString < $1.dateString }), let value = newest.glucose ?? newest.sgv,
-                   WatchState.shared.phoneReadingsAreFresh(at: Date())
-                {
-                    WatchAlarms.shared.checkStrongHigh(mgdl: Double(value), at: newest.dateString, direction: newest.direction)
-                }
-                if let newest = readings.map(\.dateString).max() { WatchAlarms.shared.bookNoReadings(after: newest) }
-                WatchAlarms.shared.clearNewSensorNotice()
-                scheduleAcquisitionBackstop()
-                // each live reading is a wake for watch mode, as G7Direct's were: until 10 December nothing called these
-                // since G7Direct went (27 November), so Start by Itself never took over (9 December, third tester:
-                // the phone out of reach for 40 minutes, the watch reading, "No Word From iPhone" and no takeover)
-                if !live.isEmpty {
-                    UntetheredWatchManager.shared.checkFallback(readerReadings: liveReadingDates)
-                    UntetheredWatchManager.shared.resendOwnershipAnswerIfUnconfirmed()
-                }
-            case .unreliableData:
-                noteSensorProblem(true)
-            case let .error(error):
-                WatchLogger.shared.warning(.data, "CGM reading failed", error: error)
-                // a reading the sensor withholds arrives as an error
-                updateStatus()
-            case .noData:
-                break
+    func cgmManager(_: CGMManager, hasNew readingResult: CGMReadingResult) async {
+        switch readingResult {
+        case let .newData(samples):
+            noteEncryptionWorks()
+            let live = samples.filter { !$0.isBackfill && !$0.wasUserEntered }.map(\.date)
+            noteLive(live)
+            let readings = Self.readings(from: samples)
+            guard !readings.isEmpty else { return }
+            WatchLogger.shared.info(.data, "Direct reading: \(readings.count) sample(s)")
+            Task { await WatchLogger.shared.log("⌚️ Reader: \(readings.count) reading(s), newest \(readings.last?.glucose ?? 0) mg/dL") }
+            updateStatus()
+            WatchState.shared.applyOwnReadings(readings)
+            // the Trio complication's graph, as G7Direct fed it
+            for reading in readings {
+                guard let glucose = reading.glucose else { continue }
+                UntetheredComplicationStore.add(date: reading.dateString, glucose: glucose, trend: reading.direction?.rawValue)
             }
+            WatchAlarms.shared.check(own: readings)
+            // the phone's readings go by the phone's alarms; the strong one is the watch's, on every reading
+            if let newest = readings.max(by: { $0.dateString < $1.dateString }), let value = newest.glucose ?? newest.sgv,
+               WatchState.shared.phoneReadingsAreFresh(at: Date())
+            {
+                WatchAlarms.shared.checkStrongHigh(mgdl: Double(value), at: newest.dateString, direction: newest.direction)
+            }
+            if let newest = readings.map(\.dateString).max() { WatchAlarms.shared.bookNoReadings(after: newest) }
+            WatchAlarms.shared.clearNewSensorNotice()
+            scheduleAcquisitionBackstop()
+            // each live reading is a wake for watch mode, as G7Direct's were: until 10 December nothing called these
+            // since G7Direct went (27 November), so Start by Itself never took over (9 December, third tester:
+            // the phone out of reach for 40 minutes, the watch reading, "No Word From iPhone" and no takeover)
+            if !live.isEmpty {
+                UntetheredWatchManager.shared.checkFallback(readerReadings: liveReadingDates)
+                UntetheredWatchManager.shared.resendOwnershipAnswerIfUnconfirmed()
+            }
+        case .unreliableData:
+            noteSensorProblem(true)
+        case let .error(error):
+            WatchLogger.shared.warning(.data, "CGM reading failed", error: error)
+            // a reading the sensor withholds arrives as an error
+            updateStatus()
+        case .noData:
+            break
         }
     }
 
@@ -423,20 +420,19 @@ extension WatchCGMHost: CGMManagerDelegate {
     /// The phone owns the sensor; a manager passed its configuration lets go when the phone stops sharing.
     nonisolated func cgmManagerWantsDeletion(_: CGMManager) async {}
 
-    nonisolated func cgmManagerDidUpdateState(_ manager: CGMManager) {
-        MainActor.assumeIsolated {
-            guard let cgmManager, manager === cgmManager else { return }
-            save(cgmManager)
-            updateStatus()
-        }
+    func cgmManagerDidUpdateState(_ manager: CGMManager) async {
+        guard let cgmManager, manager === cgmManager else { return }
+        save(cgmManager)
+        updateStatus()
     }
 
     nonisolated func credentialStoragePrefix(for _: CGMManager) -> String {
         "org.nightscout.Trio.WatchCGMHost"
     }
 
+    /// Called from any thread.
     nonisolated func cgmManager(_ manager: CGMManager, didUpdate _: CGMManagerStatus) {
-        MainActor.assumeIsolated {
+        Task { @MainActor in
             guard let cgmManager, manager === cgmManager else { return }
             updateStatus()
         }
@@ -462,7 +458,6 @@ extension WatchCGMHost: CGMManagerDelegate {
             MainActor.assumeIsolated { self.appendLog("\(type): \(message)") }
         }
         guard type == .connection else { return }
-        // in order with the manager's other news, which comes on main
         DispatchQueue.main.async {
             MainActor.assumeIsolated { self.noteLink(afterLog: message) }
         }

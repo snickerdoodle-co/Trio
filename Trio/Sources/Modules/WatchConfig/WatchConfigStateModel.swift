@@ -82,7 +82,7 @@ extension WatchConfig {
             // off while the watch reads with its own reader (G7Direct): see PluginSource.supportsWatchDirectRead
             cgmSharesWithWatch = false
             cgmName = cgm?.localizedTitle ?? ""
-            watchReadsSensor = (cgm as? DeviceConfigurationSharing)?.isConfigurationSharingEnabled ?? false
+            watchReadsSensor = (cgm as? PluginConfigurationSharing)?.isConfigurationSharingEnabled ?? false
             watchReadsG7Directly = (cgm as? G7CGMManager)
                 .map { $0.state.sessionMode == .direct && $0.state.sensorID != nil } ?? false
         }

@@ -580,6 +580,14 @@ enum ChristmasSeason {
     }
 }
 
+/// Whether the winter look is in season: 7 January to the end of February, after the Christmas look.
+enum WinterSeason {
+    static func isNow(_ date: Date = Date()) -> Bool {
+        let parts = Calendar.current.dateComponents([.month, .day], from: date)
+        return (parts.month == 1 && (parts.day ?? 0) >= 7) || parts.month == 2
+    }
+}
+
 /// Three tiers, a trunk, a star and twinkling lights, in the glucose's color. Decorative only.
 struct ChristmasTreeView: View {
     let color: Color

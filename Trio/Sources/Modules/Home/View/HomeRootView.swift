@@ -200,6 +200,8 @@ extension Home {
 
         /// The Christmas look is on and in season (1 December to 6 January).
         var isChristmasLook: Bool { state.christmasLook && ChristmasSeason.isNow(state.timerDate) }
+        /// The winter look is on and in season (7 January to the end of February): snow, the bubble as it is.
+        var isWinterLook: Bool { state.winterLook && WinterSeason.isNow(state.timerDate) }
 
         @ViewBuilder func mainViewElements(_ geo: GeometryProxy) -> some View {
             // viewport-sized content: rubber-bands for the pull-down, never scrolls
@@ -228,7 +230,7 @@ extension Home {
             .background {
                 ZStack {
                     appState.trioBackgroundColor(for: colorScheme)
-                    if isChristmasLook {
+                    if isChristmasLook || isWinterLook {
                         SnowfallView()
                     }
                 }

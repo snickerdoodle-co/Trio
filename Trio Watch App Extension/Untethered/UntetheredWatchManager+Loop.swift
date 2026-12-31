@@ -831,7 +831,7 @@ enum UntetheredWatchError: LocalizedError {
 extension PumpManager {
     func enactTempBasal(unitsPerHour: Double, for duration: TimeInterval) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            enactTempBasal(decisionId: nil, unitsPerHour: unitsPerHour, for: duration) { error in
+            enactTempBasal(doseId: UUID(), unitsPerHour: unitsPerHour, for: duration) { error in
                 if let error { continuation.resume(throwing: error) } else { continuation.resume() }
             }
         }
@@ -839,7 +839,7 @@ extension PumpManager {
 
     func enactBolus(units: Double, automatic: Bool) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            enactBolus(decisionId: nil, units: units, activationType: automatic ? .automatic : .manualRecommendationAccepted) { error in
+            enactBolus(doseId: UUID(), units: units, activationType: automatic ? .automatic : .manualRecommendationAccepted) { error in
                 if let error { continuation.resume(throwing: error) } else { continuation.resume() }
             }
         }
@@ -1932,98 +1932,94 @@ extension UntetheredWatchManager: PumpManagerDelegate {
 
     func pumpManager(_: PumpManager, didUpdatePumpRecordsBasalProfileStartEvents _: Bool) {}
 
-    func pumpManager(_ manager: PumpManager, didError error: PumpManagerError) {
-        guard isSessionPump(manager as AnyObject) else {
-            Task { await WatchLogger.shared.log("⌚️ Untethered: fallback — the look's pump: \(error.localizedDescription)", force: true) }
-            return
+    func pumpManager(_ manager: PumpManager, didError error: PumpManagerError) async {
+        await MainActor.run {
+            guard isSessionPump(manager as AnyObject) else {
+                Task { await WatchLogger.shared.log("⌚️ Untethered: fallback — the look's pump: \(error.localizedDescription)", force: true) }
+                return
+            }
+            setError(error.localizedDescription)
         }
-        setError(error.localizedDescription)
     }
 
     func pumpManager(
         _ manager: PumpManager,
         hasNewPumpEvents events: [NewPumpEvent],
         lastReconciliation _: Date?,
-        replacePendingEvents: Bool,
-        completion: @escaping (Error?) -> Void
-    ) {
-        // the look only reads the pod; its records are the phone's
-        guard isSessionPump(manager as AnyObject) else { return completion(nil) }
-        let increment = data.grant?.preferences.bolusIncrement ?? 0.05
-        let epoch = data.session.epoch
-        let identifiers = events.map { event in
-            event.dose?.syncIdentifier.flatMap { $0.isEmpty ? nil : $0 } ?? event.raw.map { String(format: "%02x", $0) }.joined()
-        }
-        // a bolus that ends, or is cancelled, is booked with what it delivered: IOB and the forecast follow at once
-        let wasMutable = store.data.mutablePumpEventIDs
-        let bolusFinalized = zip(events, identifiers).contains { event, id in
-            event.type == .bolus && event.dose?.isMutable == false && wasMutable.contains(id)
-        }
-        // one save for all of them: the pod's session waits for this completion with its connection open, and each
-        // save writes the full session state
-        store.update { saved in
-            if replacePendingEvents {
-                let dropped = saved.mutablePumpEventIDs.subtracting(identifiers)
-                saved.removePumpEvents(dropped)
-                saved.mutablePumpEventIDs = []
-                for id in dropped {
-                    saved.keep(
-                        UntetheredRecord(key: UntetheredRecord.pumpEventKey(id), date: Date(), kind: .pumpEventDropped(id)),
-                        epoch: epoch
+        replacePendingEvents: Bool
+    ) async throws {
+        await MainActor.run {
+            // the look only reads the pod; its records are the phone's
+            guard isSessionPump(manager as AnyObject) else { return }
+            let increment = data.grant?.preferences.bolusIncrement ?? 0.05
+            let epoch = data.session.epoch
+            let identifiers = events.map { event in
+                event.dose?.syncIdentifier.flatMap { $0.isEmpty ? nil : $0 } ?? event.raw.map { String(format: "%02x", $0) }.joined()
+            }
+            // a bolus that ends, or is cancelled, is booked with what it delivered: IOB and the forecast follow at once
+            let wasMutable = store.data.mutablePumpEventIDs
+            let bolusFinalized = zip(events, identifiers).contains { event, id in
+                event.type == .bolus && event.dose?.isMutable == false && wasMutable.contains(id)
+            }
+            // one save for all of them: the pod's session waits for this call with its connection open, and each save
+            // writes the full session state
+            store.update { saved in
+                if replacePendingEvents {
+                    let dropped = saved.mutablePumpEventIDs.subtracting(identifiers)
+                    saved.removePumpEvents(dropped)
+                    saved.mutablePumpEventIDs = []
+                    for id in dropped {
+                        saved.keep(
+                            UntetheredRecord(key: UntetheredRecord.pumpEventKey(id), date: Date(), kind: .pumpEventDropped(id)),
+                            epoch: epoch
+                        )
+                    }
+                }
+                for (event, identifier) in zip(events, identifiers) {
+                    if event.dose?.isMutable == true { saved.mutablePumpEventIDs.insert(identifier) }
+                    saved.upsertPumpEvent(
+                        id: identifier,
+                        history: UntetheredAlgorithm.historyEvents(event, id: identifier, bolusIncrement: increment),
+                        tdd: UntetheredAlgorithm.tddEvent(event, id: identifier, bolusIncrement: increment)
                     )
+                    if let raw = try? PropertyListSerialization.data(fromPropertyList: event.rawValue, format: .binary, options: 0) {
+                        saved.keep(
+                            UntetheredRecord(key: UntetheredRecord.pumpEventKey(identifier), date: event.date, kind: .pumpEvent(raw)),
+                            epoch: epoch
+                        )
+                    }
                 }
             }
-            for (event, identifier) in zip(events, identifiers) {
-                if event.dose?.isMutable == true { saved.mutablePumpEventIDs.insert(identifier) }
-                saved.upsertPumpEvent(
-                    id: identifier,
-                    history: UntetheredAlgorithm.historyEvents(event, id: identifier, bolusIncrement: increment),
-                    tdd: UntetheredAlgorithm.tddEvent(event, id: identifier, bolusIncrement: increment)
-                )
-                if let raw = try? PropertyListSerialization.data(fromPropertyList: event.rawValue, format: .binary, options: 0) {
-                    saved.keep(
-                        UntetheredRecord(key: UntetheredRecord.pumpEventKey(identifier), date: event.date, kind: .pumpEvent(raw)),
-                        epoch: epoch
-                    )
-                }
-            }
+            refresh()
+            if bolusFinalized { DispatchQueue.main.async { self.runLoop(.treatment) } }
         }
-        refresh()
-        completion(nil)
-        if bolusFinalized { DispatchQueue.main.async { self.runLoop(.treatment) } }
     }
 
     func pumpManager(
         _ manager: PumpManager,
         didReadReservoirValue units: Double,
-        at date: Date,
-        completion: @escaping (Result<
-            (newValue: ReservoirValue, lastValue: ReservoirValue?, areStoredValuesContinuous: Bool),
-            Error
-        >)
-            -> Void
-    ) {
-        if isSessionPump(manager as AnyObject) { store.update { $0.reservoir = Decimal(units) } }
-        completion(.success((
+        at date: Date
+    ) async throws -> (newValue: ReservoirValue, lastValue: ReservoirValue?, areStoredValuesContinuous: Bool) {
+        await MainActor.run {
+            if self.isSessionPump(manager as AnyObject) { self.store.update { $0.reservoir = Decimal(units) } }
+        }
+        return (
             newValue: WatchReservoir(startDate: date, unitVolume: units),
             lastValue: nil,
             areStoredValuesContinuous: true
-        )))
+        )
     }
 
     func pumpManager(_: PumpManager, didAdjustPumpClockBy _: TimeInterval) {}
 
-    func pumpManagerDidUpdateState(_: PumpManager) {
-        savePumpState()
+    func pumpManagerDidUpdateState(_: PumpManager) async {
+        await MainActor.run { self.savePumpState() }
     }
 
     func pumpManager(
         _: PumpManager,
-        didRequestBasalRateScheduleChange _: BasalRateSchedule,
-        completion: @escaping (Error?) -> Void
-    ) {
-        completion(nil)
-    }
+        didRequestBasalRateScheduleChange _: BasalRateSchedule
+    ) async throws {}
 
     func startDateToFilterNewPumpEvents(for _: PumpManager) -> Date {
         Date().addingTimeInterval(-24 * 60 * 60)
@@ -2037,9 +2033,18 @@ extension UntetheredWatchManager: PumpManagerDelegate {
     var automatedTreatmentState: AutomatedTreatmentState? { nil }
 
     func pumpManager(_ manager: PumpManager, didUpdate status: PumpManagerStatus, oldStatus _: PumpManagerStatus) {
-        guard isSessionPump(manager as AnyObject) else { return }
-        updateBolusState(status)
-        refresh()
+        // LoopKit#696: delegates are called from any context now, no longer on the delegate queue (main)
+        Self.onMainSoon {
+            guard self.isSessionPump(manager as AnyObject) else { return }
+            self.updateBolusState(status)
+            self.refresh()
+        }
+    }
+
+    /// LoopKit#696: device managers call their delegates from any context now; what was on main before stays there.
+    /// Not `onMain`: that one runs its body at once and returns its value, for main-actor callers.
+    static func onMainSoon(_ work: @escaping () -> Void) {
+        if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
     }
 
     func deviceManager(
@@ -2134,7 +2139,12 @@ extension UntetheredWatchManager: PumpManagerDelegate {
     // MARK: Alerts
 
     /// A scheduled alert (the G7 schedules its session-end warnings days ahead) shows from when it is due.
-    func issueAlert(_ alert: LoopKit.Alert) {
+    /// LoopKit#696: the kits issue alerts from their own Tasks now; the store and the session state are main's.
+    func issueAlert(_ alert: LoopKit.Alert) async {
+        await MainActor.run { self.issueAlertOnMain(alert) }
+    }
+
+    private func issueAlertOnMain(_ alert: LoopKit.Alert) {
         // the fallback's look reads the pod's alerts too; they are the phone's to show
         guard pumpManager != nil || !isWitnessingPod else { return }
         let content = alert.foregroundContent ?? alert.backgroundContent
@@ -2180,7 +2190,11 @@ extension UntetheredWatchManager: PumpManagerDelegate {
         }
     }
 
-    func retractAlert(identifier: LoopKit.Alert.Identifier) {
+    func retractAlert(identifier: LoopKit.Alert.Identifier) async {
+        await MainActor.run { self.retractAlertOnMain(identifier: identifier) }
+    }
+
+    private func retractAlertOnMain(identifier: LoopKit.Alert.Identifier) {
         let id = identifier.managerIdentifier + "." + identifier.alertIdentifier
         store.update { $0.pendingPumpAlerts.removeAll { $0.id == id } }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.notificationID(id)])
@@ -2192,7 +2206,9 @@ extension UntetheredWatchManager: PumpManagerDelegate {
     static func notificationID(_ alertID: String) -> String { notificationPrefix + alertID }
 
     func doesIssuedAlertExist(identifier: LoopKit.Alert.Identifier) async throws -> Bool {
-        data.pendingPumpAlerts.contains { $0.id == identifier.managerIdentifier + "." + identifier.alertIdentifier }
+        await MainActor.run {
+            self.data.pendingPumpAlerts.contains { $0.id == identifier.managerIdentifier + "." + identifier.alertIdentifier }
+        }
     }
 
     func lookupAllUnretracted(managerIdentifier _: String) async throws -> [PersistedAlert] { [] }
@@ -2205,8 +2221,8 @@ extension UntetheredWatchManager: PumpManagerDelegate {
 // MARK: - CGM
 
 extension UntetheredWatchManager: CGMManagerDelegate {
-    func startDateToFilterNewData(for _: CGMManager) -> Date? {
-        sensorGlucose.map(\.dateString).max()
+    func startDateToFilterNewData(for _: CGMManager) async -> Date? {
+        await MainActor.run { self.sensorGlucose.map(\.dateString).max() }
     }
 
     /// The most a loop holds the app awake: a pod command, retries included, is done well within it.
@@ -2822,27 +2838,29 @@ extension UntetheredWatchManager: CGMManagerDelegate {
         )
     }
 
-    func cgmManager(_ manager: CGMManager, hasNew readingResult: CGMReadingResult) {
-        // a value the sensor marks unreliable: shown greyed with a warning, never looped on
-        if isActive, let unsure = watchCGMUnreliableReading(manager) {
-            WatchState.shared.noteUnsureGlucose(mgdl: unsure.mgdl, date: unsure.date)
-        }
-        // outside a session the link only stays warm; the phone reads the same sensor
-        guard isActive, case let .newData(samples) = readingResult, !samples.isEmpty else { return }
-        Self.trace("reading in: \(samples.count) sample(s), newest from \(samples.map(\.date).max()?.formatted(date: .omitted, time: .standard) ?? "-")")
-        sensorPairingDone()
-        if let newest = samples.filter({ !$0.wasUserEntered }).map(\.date).max() {
-            DispatchQueue.main.async {
-                if newest > (self.ownSessionReadingDate ?? .distantPast) { self.ownSessionReadingDate = newest }
+    func cgmManager(_ manager: CGMManager, hasNew readingResult: CGMReadingResult) async {
+        await MainActor.run {
+            // a value the sensor marks unreliable: shown greyed with a warning, never looped on
+            if isActive, let unsure = watchCGMUnreliableReading(manager) {
+                WatchState.shared.noteUnsureGlucose(mgdl: unsure.mgdl, date: unsure.date)
             }
+            // outside a session the link only stays warm; the phone reads the same sensor
+            guard isActive, case let .newData(samples) = readingResult, !samples.isEmpty else { return }
+            Self.trace("reading in: \(samples.count) sample(s), newest from \(samples.map(\.date).max()?.formatted(date: .omitted, time: .standard) ?? "-")")
+            sensorPairingDone()
+            if let newest = samples.filter({ !$0.wasUserEntered }).map(\.date).max() {
+                DispatchQueue.main.async {
+                    if newest > (self.ownSessionReadingDate ?? .distantPast) { self.ownSessionReadingDate = newest }
+                }
+            }
+            takeReadings(samples.filter { !$0.wasUserEntered }.map {
+                SessionReading(
+                    date: $0.date,
+                    mgdl: Int($0.quantity.doubleValue(for: .milligramsPerDeciliter)),
+                    direction: .untethered($0.trend)
+                )
+            })
         }
-        takeReadings(samples.filter { !$0.wasUserEntered }.map {
-            SessionReading(
-                date: $0.date,
-                mgdl: Int($0.quantity.doubleValue(for: .milligramsPerDeciliter)),
-                direction: .untethered($0.trend)
-            )
-        })
     }
 
     struct SessionReading {
@@ -3021,8 +3039,10 @@ extension UntetheredWatchManager: CGMManagerDelegate {
 
     func cgmManagerWantsDeletion(_: CGMManager) {}
 
-    func cgmManagerDidUpdateState(_: CGMManager) {
-        saveCGMState()
+    func cgmManagerDidUpdateState(_: CGMManager) async {
+        await MainActor.run {
+            saveCGMState()
+        }
     }
 
     func credentialStoragePrefix(for _: CGMManager) -> String { "untethered" }

@@ -1130,7 +1130,7 @@ import Testing
             date: start,
             dose: DoseEntry(
                 type: .tempBasal, startDate: start, endDate: start + 30 * 60, value: 2, unit: .unitsPerHour,
-                decisionId: nil, deliveredUnits: 0.6, syncIdentifier: "t"
+                deliveredUnits: 0.6, syncIdentifier: "t"
             ),
             raw: Data([1]),
             title: "temp",
@@ -1148,7 +1148,7 @@ import Testing
         let bolus = NewPumpEvent(
             date: start,
             dose: DoseEntry(
-                type: .bolus, startDate: start, value: 1.27, unit: .units, decisionId: nil, deliveredUnits: 1.27,
+                type: .bolus, startDate: start, value: 1.27, unit: .units, deliveredUnits: 1.27,
                 automatic: false
             ),
             raw: Data([2]),

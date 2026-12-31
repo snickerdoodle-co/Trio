@@ -75,7 +75,7 @@ import Testing
         }
     }
 
-    private func dosingValues(of id: UUID) async throws -> (NSDecimalNumber?, TimeInterval?, NSDecimalNumber?)? {
+    private func dosingValues(of id: UUID) async throws -> (NSDecimalNumber?, TimeInterval?, NSDecimalNumber?, UUID, UUID)? {
         try await BaseAPSManager.dosingValues(ofDeterminationWithID: id, on: coreDataStack.newTaskContext())
     }
 

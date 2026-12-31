@@ -2218,7 +2218,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
                 )
             )
         }
-        guard let cgm = fetchGlucoseManager.cgmManager, cgm is DeviceConfigurationSharing else {
+        guard let cgm = fetchGlucoseManager.cgmManager, cgm is PluginConfigurationSharing else {
             throw UntetheredError.unavailable(
                 String(localized: "This CGM can't be read by the watch. Watch mode supports Dexcom G7.")
             )
@@ -2273,7 +2273,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             try? await Task.sleep(nanoseconds: 500_000_000)
         }
         guard let pump = apsManager.pumpManager as? ExclusiveDeviceControl,
-              let cgm = fetchGlucoseManager.cgmManager as? DeviceConfigurationSharing
+              let cgm = fetchGlucoseManager.cgmManager as? PluginConfigurationSharing
         else { throw UntetheredError.unavailable(String(localized: "The pump or CGM can't be handed to the watch.")) }
 
         let now = Date()
@@ -2380,7 +2380,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         )
     }
 
-    private static func plist(_ configuration: SharedDeviceConfiguration) throws -> Data {
+    private static func plist(_ configuration: SharedPluginConfiguration) throws -> Data {
         try PropertyListSerialization.data(fromPropertyList: configuration.rawValue, format: .binary, options: 0)
     }
 
@@ -2796,7 +2796,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             endDate: date,
             value: NSDecimalNumber(decimal: units).doubleValue,
             unit: .units,
-            decisionId: nil,
+           
             deliveredUnits: NSDecimalNumber(decimal: units).doubleValue,
             syncIdentifier: identifier
         )

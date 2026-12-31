@@ -62,6 +62,9 @@ struct TrioSettings: JSON, Equatable, Encodable {
     /// From 1 December to 6 January: snow behind the Home screen and the glucose bubble as a Christmas tree in the
     /// glucose's color.
     var christmasLook: Bool = true
+    /// From 7 January to the end of February: snow behind the Home screen and a skier on the glucose curve; the glucose
+    /// bubble stays as it is.
+    var winterLook: Bool = true
     var bolusDisplayThreshold: BolusDisplayThreshold = .allUnits
     var forecastDisplayType: ForecastDisplayType = .cone
     var maxCarbs: Decimal = 250
@@ -355,6 +358,10 @@ extension TrioSettings: Decodable {
 
         if let christmasLook = try? container.decode(Bool.self, forKey: .christmasLook) {
             settings.christmasLook = christmasLook
+        }
+
+        if let winterLook = try? container.decode(Bool.self, forKey: .winterLook) {
+            settings.winterLook = winterLook
         }
 
         if let bolusDisplayThreshold = try? container.decode(BolusDisplayThreshold.self, forKey: .bolusDisplayThreshold) {

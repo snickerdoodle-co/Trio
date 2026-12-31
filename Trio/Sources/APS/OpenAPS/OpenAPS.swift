@@ -69,6 +69,8 @@ final class OpenAPS {
                 newOrefDetermination.timestamp = enactedAt
                 newOrefDetermination.enacted = true
             }
+            newOrefDetermination.tempBasalDoseId = UUID()
+            newOrefDetermination.smbDoseId = UUID()
 
             if let predictions = determination.predictions {
                 ["iob": predictions.iob, "zt": predictions.zt, "cob": predictions.cob, "uam": predictions.uam]

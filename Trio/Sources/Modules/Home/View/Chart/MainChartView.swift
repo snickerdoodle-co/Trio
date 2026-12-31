@@ -1034,9 +1034,11 @@ extension MainChartCanvas {
             "cob": Color.orange
         ])
         .chartOverlay { proxy in
-            // c342: with the Christmas look, a sleigh rides along the last hours of the curve now and then
-            if state.christmasLook, ChristmasSeason.isNow(state.timerDate) {
+            // c342: with the Christmas look, a sleigh rides along the last hours of the curve now and then;
+            // with the winter look, a skier
+            if let rider = SleighRideOverlay.rider(christmas: state.christmasLook, winter: state.winterLook, at: state.timerDate) {
                 SleighRideOverlay(
+                    rider: rider,
                     proxy: proxy,
                     points: glucose.compactMap { item -> (date: Date, value: Decimal)? in
                         guard let date = item.date, !item.isManual else { return nil }
@@ -1053,8 +1055,19 @@ extension MainChartCanvas {
 
 /// c342: two reindeer and a sleigh with Santa ride along the last 3 hours of the glucose curve to the newest reading,
 /// in about 10 s, tilting with the curve; then a minute's pause, so nothing redraws in between. Only with the
-/// Christmas look in season, never with Reduce Motion. Decorative only: never takes a touch, hidden from VoiceOver.
+/// Christmas look in season (the winter look: a skier instead), never with Reduce Motion. Decorative only: never takes
+/// a touch, hidden from VoiceOver.
 struct SleighRideOverlay: View {
+    enum Rider { case sleigh, skier }
+
+    /// The sleigh in the Christmas season, the skier in the winter season, each only with its look on.
+    static func rider(christmas: Bool, winter: Bool, at date: Date) -> Rider? {
+        if christmas, ChristmasSeason.isNow(date) { return .sleigh }
+        if winter, WinterSeason.isNow(date) { return .skier }
+        return nil
+    }
+
+    var rider: Rider = .sleigh
     let proxy: ChartProxy
     let points: [(date: Date, value: Decimal)]
 
@@ -1073,7 +1086,7 @@ struct SleighRideOverlay: View {
                     TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
                         let progress: Double = context.date.timeIntervalSince(rideStart) / Self.rideSeconds
                         if progress >= 0, progress <= 1, let spot = Self.spot(along: path, at: progress) {
-                            team
+                            figure
                                 .rotationEffect(.radians(spot.angle))
                                 .position(spot.point)
                         }
@@ -1139,6 +1152,23 @@ struct SleighRideOverlay: View {
             remaining -= length
         }
         return nil
+    }
+
+    @ViewBuilder private var figure: some View {
+        switch rider {
+        case .sleigh: team
+        case .skier: skier
+        }
+    }
+
+    /// Winter look: the skier emoji, on its skis just above the curve. Apple's skier goes down to the left; turned, it
+    /// goes the way the curve runs.
+    private var skier: some View {
+        Text("⛷️")
+            .font(.system(size: 18))
+            .scaleEffect(x: -1, y: 1)
+            .fixedSize()
+            .offset(y: -11)
     }
 
     /// Reindeer in front (turned to face the way they go), the sleigh with Santa behind, just above the curve.

@@ -276,7 +276,7 @@ extension PumpManager {
     /// Cancels whatever temp basal the pod runs, one this controller set or another's.
     func cancelTempBasal() async -> PumpManagerError? {
         await withCheckedContinuation { continuation in
-            enactTempBasal(decisionId: nil, unitsPerHour: 0, for: 0) { continuation.resume(returning: $0) }
+            enactTempBasal(doseId: UUID(), unitsPerHour: 0, for: 0) { continuation.resume(returning: $0) }
         }
     }
 
@@ -286,7 +286,7 @@ extension PumpManager {
               let duration = temp.remainingDuration(at: Date(), supportedDurations: durations)
         else { return nil }
         return await withCheckedContinuation { continuation in
-            enactTempBasal(decisionId: nil, unitsPerHour: temp.unitsPerHour, for: duration) { continuation.resume(returning: $0) }
+            enactTempBasal(doseId: UUID(), unitsPerHour: temp.unitsPerHour, for: duration) { continuation.resume(returning: $0) }
         }
     }
 }
@@ -295,7 +295,7 @@ extension PumpManager {
 /// Everything the watch needs to run the loop: the pump and CGM, therapy settings and 24 h of history.
 struct UntetheredGrant: Codable, Equatable {
     let leaseExpiresAt: Date
-    /// LoopKit `SharedDeviceConfiguration.rawValue`, as binary property lists.
+    /// LoopKit `SharedPluginConfiguration.rawValue`, as binary property lists.
     let pumpConfiguration: Data
     let cgmConfiguration: Data
 

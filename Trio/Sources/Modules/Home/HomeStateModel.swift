@@ -115,6 +115,7 @@ extension Home {
         var glucoseFromPersistence: [GlucoseStored] = []
         var latestTwoGlucoseValues: [GlucoseStored] = []
         var christmasLook: Bool = true
+        var winterLook: Bool = true
         var carbsFromPersistence: [CarbEntryStored] = []
         var fpusFromPersistence: [CarbEntryStored] = []
         var determinationsFromPersistence: [OrefDetermination] = []
@@ -752,6 +753,7 @@ extension Home {
             bolusDisplayThreshold = settingsManager.settings.bolusDisplayThreshold
             thresholdLines = settingsManager.settings.rulerMarks
             christmasLook = settingsManager.settings.christmasLook
+            winterLook = settingsManager.settings.winterLook
             showCarbsRequiredBadge = settingsManager.settings.showCarbsRequiredBadge
             enableQuickPickTreatments = settingsManager.settings.enableQuickPickTreatments
             forecastDisplayType = settingsManager.settings.forecastDisplayType
@@ -813,17 +815,14 @@ extension Home {
         }
 
         func deleteCGM() {
-            fetchGlucoseManager.performOnCGMManagerQueue {
-                // Call plugin functionality on the manager queue (or at least attempt to)
-                Task {
-                    await self.fetchGlucoseManager?.deleteGlucoseSource()
+            Task {
+                await self.fetchGlucoseManager?.deleteGlucoseSource()
 
-                    // UI updates go back to Main
-                    await MainActor.run {
-                        self.shouldDisplayCGMSetupSheet = false
-                        self.broadcaster.notify(GlucoseObserver.self, on: .main) {
-                            $0.glucoseDidUpdate([])
-                        }
+                // UI updates go back to Main
+                await MainActor.run {
+                    self.shouldDisplayCGMSetupSheet = false
+                    self.broadcaster.notify(GlucoseObserver.self, on: .main) {
+                        $0.glucoseDidUpdate([])
                     }
                 }
             }
@@ -1060,6 +1059,7 @@ extension Home.StateModel:
         displayYgridLines = settingsManager.settings.yGridLines
         thresholdLines = settingsManager.settings.rulerMarks
         christmasLook = settingsManager.settings.christmasLook
+        winterLook = settingsManager.settings.winterLook
         bolusDisplayThreshold = settingsManager.settings.bolusDisplayThreshold
         showCarbsRequiredBadge = settingsManager.settings.showCarbsRequiredBadge
         enableQuickPickTreatments = settingsManager.settings.enableQuickPickTreatments

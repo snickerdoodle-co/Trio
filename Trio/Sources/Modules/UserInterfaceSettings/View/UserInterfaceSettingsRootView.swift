@@ -199,6 +199,19 @@ extension UserInterfaceSettings {
                 }
                     .settingsSearchTarget(label: String(localized: "Christmas Look"))
 
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Toggle("Winter Look", isOn: $state.winterLook)
+                        Text(
+                            "From 7 January to the end of February, snow falls behind the Home screen and now and then a skier rides down the last hours of your glucose curve. The glucose bubble stays as it is. No snow and no skier with Reduce Motion on."
+                        )
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }.padding(.vertical)
+                }
+                    .settingsSearchTarget(label: String(localized: "Winter Look"))
+
                 SettingInputSection(
                     decimalValue: $decimalPlaceholder,
                     booleanValue: $state.rulerMarks,

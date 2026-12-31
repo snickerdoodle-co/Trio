@@ -29,6 +29,7 @@ final class BaseBolusCalculationManager: BolusCalculationManager, Injectable {
 
     private struct GlucoseVariables {
         var currentBG: Decimal
+        var rawBG: Decimal
         var deltaBG: Decimal
     }
 
@@ -168,14 +169,23 @@ final class BaseBolusCalculationManager: BolusCalculationManager, Injectable {
     }
 
     /// Updates glucose-related variables based on recent readings
-    /// - Parameter objects: Array of GlucoseStored objects
+    /// - Parameters:
+    ///   - objects: Array of GlucoseStored objects
+    ///   - shouldSmoothGlucose: Whether to use smoothed glucose, as oref does
     /// - Returns: GlucoseVariables containing current blood glucose and delta
-    private func updateGlucoseVariables(with objects: [GlucoseStored]) -> GlucoseVariables {
+    private func updateGlucoseVariables(with objects: [GlucoseStored], shouldSmoothGlucose: Bool) -> GlucoseVariables {
+        // dev #1951: smoothed glucose, as oref uses it, for the current value and the delta; the raw reading for the
+        // under-54 guard
         let glucose = BolusCalculator.glucoseVariables(
-            newestFirst: objects.map { (date: $0.date, glucose: Decimal($0.glucose)) },
+            newestFirst: objects.map {
+                (
+                    date: $0.date,
+                    glucose: Decimal(BaseGlucoseStorage.algorithmGlucoseValue(for: $0, shouldSmoothGlucose: shouldSmoothGlucose))
+                )
+            },
             now: Date()
         )
-        return GlucoseVariables(currentBG: glucose.currentBG, deltaBG: glucose.deltaBG)
+        return GlucoseVariables(currentBG: glucose.currentBG, rawBG: Decimal(objects.first?.glucose ?? 0), deltaBG: glucose.deltaBG)
     }
 
     /// Updates bolus calculator variables based on recent determinations and current settings
@@ -260,7 +270,10 @@ final class BaseBolusCalculationManager: BolusCalculationManager, Injectable {
                 context: glucoseFetchContext
             )
             let glucoseVars = await glucoseFetchContext.perform {
-                self.updateGlucoseVariables(with: glucoseObjects)
+                self.updateGlucoseVariables(
+                    with: glucoseObjects,
+                    shouldSmoothGlucose: self.settingsManager.settings.smoothGlucose
+                )
             }
 
             // Fetch determination data
@@ -307,6 +320,7 @@ final class BaseBolusCalculationManager: BolusCalculationManager, Injectable {
                 maxIOB: maxIOB,
                 maxCOB: maxCOB,
                 minPredBG: minPredBG ?? bolusVars.minPredBG,
+                rawBG: glucoseVars.rawBG,
                 lastLoopDate: lastLoopDate
             )
         } catch {

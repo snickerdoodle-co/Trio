@@ -1124,7 +1124,6 @@ import WatchKit
 
     func install(_ pump: PumpManager & ExclusiveDeviceControl) {
         pump.pumpManagerDelegate = self
-        pump.delegateQueue = .main
         pumpManager = pump
         updateBolusState(pump.status)
         savePumpState()
@@ -1256,8 +1255,8 @@ import WatchKit
     /// bond, which the watch can only complete with Trio in front. Nil when the reader has no key for it; nothing is
     /// built then, so the caller's adopt is the only manager.
     private static func sensorPairedByReader(
-        _ configuration: SharedDeviceConfiguration,
-        type: (CGMManager & DeviceConfigurationSharing).Type
+        _ configuration: SharedPluginConfiguration,
+        type: (CGMManager & PluginConfigurationSharing).Type
     ) -> CGMManager? {
         guard var state = watchCGMReaderState(configuration),
               RetiredReaderPairing.hasWatchKey, let slotKey = WatchG7SlotKey.current,
@@ -1288,7 +1287,7 @@ import WatchKit
 
     /// A manager for this sensor with the watch's own key, from a watch mode session's saved state or G7Direct's
     /// pairing, for the reader's first build: nil when the watch has none for it.
-    func knownSensorManager(for configuration: SharedDeviceConfiguration) -> CGMManager? {
+    func knownSensorManager(for configuration: SharedPluginConfiguration) -> CGMManager? {
         guard let type = watchCGMManagers[configuration.managerIdentifier] else { return nil }
         if let saved = Self.dictionary(store.data.cgmBuiltFrom),
            watchCGMManagersByIdentifier[configuration.managerIdentifier]?.sameSensor(saved, configuration.state) == true,
@@ -1301,7 +1300,6 @@ import WatchKit
 
     func install(_ cgm: CGMManager) {
         cgm.cgmManagerDelegate = self
-        cgm.delegateQueue = .main
         cgmManager = cgm
         saveCGMState()
         // a CGM set up with Trio in front checks its acquisition at once, as on every wake
@@ -1587,7 +1585,7 @@ import WatchKit
     /// the watch's own history only: the phone has the real records of it.
     private func bookUnexplainedSinceCopy(
         _ status: UntetheredPodStatus,
-        copy: SharedDeviceConfiguration,
+        copy: SharedPluginConfiguration,
         pump: PumpDeliveryOdometer?
     ) {
         guard let grant = data.grant else { return }
@@ -2376,9 +2374,9 @@ import WatchKit
 
     // MARK: - Persistence of the devices
 
-    static func configuration(_ data: Data) -> SharedDeviceConfiguration? {
+    static func configuration(_ data: Data) -> SharedPluginConfiguration? {
         (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any])
-            .flatMap(SharedDeviceConfiguration.init(rawValue:))
+            .flatMap(SharedPluginConfiguration.init(rawValue:))
     }
 
     private static func plist(_ value: [String: Any]?) -> Data? {
@@ -2424,7 +2422,7 @@ import WatchKit
         }
         store.update {
             $0.cgmRawValue = Self.plist(["managerIdentifier": cgm.pluginIdentifier, "state": cgm.rawState])
-            if let sharing = cgm as? DeviceConfigurationSharing, let local = Self.plist(sharing.localState) {
+            if let sharing = cgm as? PluginConfigurationSharing, let local = Self.plist(sharing.localState) {
                 $0.localStates[cgm.pluginIdentifier] = local
             }
         }
@@ -2673,9 +2671,13 @@ extension UntetheredWatchManager {
     /// The second look counts only this long after the first: a phone that loops talks to the pod in between.
     static let fallbackWitnessGap: TimeInterval = 3 * 60
     /// Each look waits this long after the reading, so the phone's loop for the same reading is already done.
+    /// A phone the watch can't hear reaches the pod about 5 to 12 s after the reading; a look sooner than 15 s would
+    /// more often land in the phone's turn and hold the phone's next loop.
     static let fallbackProbeDelay: TimeInterval = 15
-    /// How long a look keeps trying to reach the pod, as a takeover does (reads 8 s apart).
+    /// How long a look keeps trying to reach the pod (reads `lookReadInterval` apart).
     static let fallbackLookPatience: TimeInterval = 32
+    /// A look reads every 4 s, not a takeover's 8: more tries in the background time it has.
+    static let lookReadInterval: UInt64 = 4_000_000_000
     /// The wait, the look and a start fit in it.
     static let fallbackWitnessHold: TimeInterval = 70
     /// After a look found the phone at the pod, no look until the second reading after: about 10 minutes, measured from
@@ -2897,7 +2899,6 @@ extension UntetheredWatchManager {
             else { return .notReached("no copy of the pod to look from") }
             // its link messages reach the log; its events and status are kept apart (isSessionPump)
             made.pumpManagerDelegate = self
-            made.delegateQueue = .main
             pump = made
         }
         // A pod this watch never connected to has no handle here, and finding it takes a search, which watchOS
@@ -2920,7 +2921,7 @@ extension UntetheredWatchManager {
             read = await readPump(pump)
             if read != nil { readAt = Date() }
             guard read == nil, !lookAbandoned, Date().timeIntervalSince(started) < Self.fallbackLookPatience else { break }
-            try? await Task.sleep(nanoseconds: Self.takeoverReadInterval)
+            try? await Task.sleep(nanoseconds: Self.lookReadInterval)
         }
         if !pump.isControlReleased { pump.releaseControl() }
         // laid over the phone's pod slot in the logs: a look in it can keep the phone's loop from the pod
@@ -3074,7 +3075,6 @@ extension UntetheredWatchManager {
         isMeetingPod = true
         // its link messages reach the log; its events and status are kept apart (isSessionPump)
         pump.pumpManagerDelegate = self
-        pump.delegateQueue = .main
         meetingPump = pump
         Task { await WatchLogger.shared.log("⌚️ Untethered: Trio in front, looking for the pod the watch doesn't know yet", force: true) }
         let releaseHold = Self.holdProcess(reason: "Untethered: looking for the new pod", upTo: Self.fallbackWitnessHold)

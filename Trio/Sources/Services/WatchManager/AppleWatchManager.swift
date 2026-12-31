@@ -353,15 +353,14 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
 
                 // the watch reads the sensor itself while the CGM shares its configuration (G7: Read on Apple Watch),
                 // as LoopKit/Loop#2545's WatchDataManager does
-                let sharingCGM = self.fetchGlucoseManager.cgmManager as? DeviceConfigurationSharing
+                let sharingCGM = self.fetchGlucoseManager.cgmManager as? PluginConfigurationSharing
                 watchState.watchReadsSensor = sharingCGM?.isConfigurationSharingEnabled ?? false
                 if let cgm = sharingCGM, cgm.isConfigurationSharingEnabled {
                     // without the export's time, so an unchanged sensor leaves the watch state unchanged
                     let export = cgm.exportConfiguration()
-                    let configuration = SharedDeviceConfiguration(
+                    let configuration = SharedPluginConfiguration(
                         managerIdentifier: export.managerIdentifier,
                         asOf: .distantPast,
-                        deliveredUnits: nil,
                         state: export.state
                     )
                     watchState.watchSensorConfiguration = try? PropertyListSerialization.data(
@@ -505,7 +504,7 @@ final class BaseWatchManager: NSObject, WCSessionDelegate, Injectable, WatchMana
                    g7.state.sensorID != nil
                 {
                     let export = g7.exportConfiguration()
-                    let configuration = SharedDeviceConfiguration(
+                    let configuration = SharedPluginConfiguration(
                         managerIdentifier: export.managerIdentifier,
                         asOf: .distantPast,
                         deliveredUnits: nil,
