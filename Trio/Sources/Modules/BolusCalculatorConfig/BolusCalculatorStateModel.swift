@@ -11,6 +11,7 @@ extension BolusCalculatorConfig {
         @Published var sweetMeals: Bool = false
         @Published var sweetMealFactor: Decimal = 0
         @Published var mealTimeReminderEnabled: Bool = false
+        @Published var requireBolusAuthentication: Bool = true
         @Published var mealTimeReminderPresets: [Decimal] = [15, 30]
         @Published var displayPresets: Bool = true
         @Published var showMealTime: Bool = true
@@ -42,6 +43,7 @@ extension BolusCalculatorConfig {
                 Task { await self.mealTimeReminderService.requestAuthorization() }
             }
             subscribeSetting(\.mealTimeReminderPresets, on: $mealTimeReminderPresets) { mealTimeReminderPresets = $0 }
+            subscribeSetting(\.requireBolusAuthentication, on: $requireBolusAuthentication) { requireBolusAuthentication = $0 }
             subscribeSetting(\.showTreatmentChart, on: $showTreatmentChart) { showTreatmentChart = $0 }
             subscribeSetting(\.treatmentSheetRows, on: $treatmentSheetRows) { treatmentSheetRows = $0 }
             subscribeSetting(\.treatmentSheetPills, on: $treatmentSheetPills) { treatmentSheetPills = $0 }

@@ -189,6 +189,43 @@ extension BolusCalculatorConfig {
                 }
                 .settingsSearchTarget(label: String(localized: "Enable Meal-Time Reminder Option"))
 
+                Section {
+                    VStack {
+                        HStack {
+                            Toggle(isOn: $state.requireBolusAuthentication) {
+                                Text("Require Face ID or Touch ID")
+                            }
+                        }.padding(.top)
+
+                        SettingHintRow(
+                            miniHint: String(
+                                localized: "Ask for Face ID, Touch ID or the passcode before a bolus, logging external insulin or deleting insulin."
+                            ),
+                            shouldDisplayHint: $shouldDisplayHint,
+                            selectedVerboseHint: Binding(
+                                get: { selectedVerboseHint },
+                                set: {
+                                    selectedVerboseHint = $0.map { AnyView($0) }
+                                    hintLabel = String(localized: "Require Face ID or Touch ID")
+                                }
+                            ),
+                            verboseHint: VStack(alignment: .leading, spacing: 10) {
+                                Text("Default: ON").bold()
+                                Text(
+                                    "When on, a bolus from the treatment screen, a quick-pick bolus, logging external insulin and deleting insulin in the history ask for Face ID, Touch ID or the iPhone's passcode first."
+                                )
+                                Text(
+                                    "When off, they go without that check: anyone holding the unlocked iPhone can bolus. Boluses from the Apple Watch and remote boluses are not affected either way."
+                                )
+                            },
+                            label: String(localized: "Require Face ID or Touch ID")
+                        )
+                    }
+                } header: {
+                    Text("Authentication")
+                }
+                .settingsSearchTarget(label: String(localized: "Require Face ID or Touch ID"))
+
                 if state.mealTimeReminderEnabled {
                     Section {
                         ForEach($state.mealTimeReminderPresets, id: \.self) { $preset in

@@ -228,7 +228,8 @@ enum SettingItems {
                 "Super Bolus Factor",
                 "Very Low Glucose Warning",
                 "Enable Meal-Time Reminder Option",
-                "Remind Me to Eat"
+                "Remind Me to Eat",
+                "Require Face ID or Touch ID"
             ],
             scrollTargetLabels: [
                 "Enable Reduced Bolus Factor": "Enable Reduced Bolus Option",
