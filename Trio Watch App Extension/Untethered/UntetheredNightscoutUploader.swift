@@ -62,6 +62,7 @@ actor UntetheredNightscoutUploader {
         glucose: [BloodGlucose],
         status: Data?,
         treatments: [UntetheredNightscout.Treatment] = [],
+        sessionRunning: (@Sendable () async -> Bool)? = nil,
         now: Date = Date()
     ) async -> Outcome {
         var outcome = Outcome()
@@ -98,7 +99,15 @@ actor UntetheredNightscoutUploader {
         // after the status: a failure here keeps neither the readings nor the loop from followers
         var uploaded = (UserDefaults.standard.dictionary(forKey: Self.uploadedTreatmentsKey) as? [String: Double] ?? [:])
             .filter { now.timeIntervalSince1970 - $0.value < UntetheredNightscout.entriesWindow }
-        let fresh = treatments.filter { uploaded[$0.fingerprint] == nil }
+        var fresh = treatments.filter { uploaded[$0.fingerprint] == nil }
+        // The running session's entry, built while the session ran and sent after it ended, replaces the phone's entry
+        // with the end, and followers see watch mode on (third tester, 1 January: a 7-minute session, the watch's
+        // upload 5 s after the phone's end, and LoopFollow showed watch mode for 9 hours). Asked just before sending.
+        if let sessionRunning, fresh.contains(where: { $0.eventType == UntetheredNightscout.sessionEventType }),
+           !(await sessionRunning())
+        {
+            fresh.removeAll { $0.eventType == UntetheredNightscout.sessionEventType }
+        }
         if !fresh.isEmpty {
             do {
                 let body = try JSONCoding.encoder.encode(fresh)

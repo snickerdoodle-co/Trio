@@ -390,7 +390,12 @@ extension UntetheredWatchManager {
                 status: nil,
                 treatments: treatments.filter { $0.insulin != nil || $0.carbs != nil }
             )
-            : await UntetheredNightscoutUploader.shared.upload(glucose: data.glucose, status: status, treatments: treatments)
+            : await UntetheredNightscoutUploader.shared.upload(
+                glucose: data.glucose,
+                status: status,
+                treatments: treatments,
+                sessionRunning: { [weak self] in await MainActor.run { self?.data.session.phase == .active } }
+            )
         if outcome.statusUploaded, let deliverAt = loop?.determination.deliverAt {
             store.record(
                 UntetheredRecord(key: UntetheredRecord.nightscoutKey(deliverAt), date: Date(), kind: .nightscoutUploaded(deliverAt)),

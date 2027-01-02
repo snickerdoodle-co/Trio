@@ -174,6 +174,27 @@ enum UntetheredAlgorithm {
         return TempBasal(duration: max(0, minutes - elapsed), rate: rate, temp: .absolute, timestamp: now)
     }
 
+    /// The phone's history once the temp basal it ran was cancelled at `date`: one programmed past that ends there, in
+    /// whole minutes as `historyEvents` stores it. Takes both shapes, the algorithm's and the TDD's.
+    static func endingTempBasals(_ history: [PumpHistoryEvent], at date: Date) -> [PumpHistoryEvent] {
+        history.map { event in
+            guard event.type == .tempBasal || event.type == .tempBasalDuration, event.isScheduledBasal != true,
+                  event.timestamp <= date
+            else { return event }
+            let ran = Int((date.timeIntervalSince(event.timestamp) / 60).rounded())
+            guard max(event.duration ?? 0, event.durationMin ?? 0) > ran else { return event }
+            return PumpHistoryEvent(
+                id: event.id, type: event.type, timestamp: event.timestamp, amount: event.amount,
+                duration: event.duration.map { min($0, ran) }, durationMin: event.durationMin.map { min($0, ran) },
+                rate: event.rate, temp: event.temp, carbInput: event.carbInput, fatInput: event.fatInput,
+                proteinInput: event.proteinInput, note: event.note, isSMB: event.isSMB, isExternal: event.isExternal,
+                isExternalInsulin: event.isExternalInsulin, isScheduledBasal: event.isScheduledBasal,
+                deliveredUnits: event.deliveredUnits, programmedAmount: event.programmedAmount,
+                insulinType: event.insulinType
+            )
+        }
+    }
+
     /// As `OpenAPS.fetchOrphanedResumes`: a resume without its suspend in the last day would end a suspension
     /// that never started, and oref would read negative IOB from it.
     static func withoutOrphanedResumes(_ history: [PumpHistoryEvent]) -> [PumpHistoryEvent] {

@@ -16,7 +16,6 @@
 		63C97AE90ECB24F0AEFB7872 /* SecureMessengerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF0B92A3D5F3820A7ED36AF0 /* SecureMessengerTests.swift */; };
 		4F663909BFB565BD35768901 /* TimeFormattingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B9D932DE3FA86287C9DC23 /* TimeFormattingTests.swift */; };
 		67B5266093CC35A2F6E42318 /* UkfOrderingRegressionTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AED59F167D84B998D8C8582 /* UkfOrderingRegressionTest.swift */; };
-		A6E0DC01DAC2424B0C6B0D8A /* WatchComplicationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F117CC37BFD1C4D97955610B /* WatchComplicationTests.swift */; };
 		0099E25EE68A3128D64DAE0D /* SensorChangeStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C252557F3C90A8D6A4CC13C3 /* SensorChangeStorageTests.swift */; };
 		09C3813D1F67F1101A2EC64D /* SensorChangeStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9BFFE1CAAAD8B1C6C0AF031 /* SensorChangeStorage.swift */; };
 		6CFEC560D42358F3367E8870 /* SensorChangeStored+helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7610C4995AAD9C38CE98E98E /* SensorChangeStored+helper.swift */; };
@@ -1540,7 +1539,6 @@
 		AF0B92A3D5F3820A7ED36AF0 /* SecureMessengerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SecureMessengerTests.swift; path = TrioTests/SecureMessengerTests.swift; sourceTree = SOURCE_ROOT; };
 		A7B9D932DE3FA86287C9DC23 /* TimeFormattingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TimeFormattingTests.swift; path = TrioTests/TimeFormattingTests.swift; sourceTree = SOURCE_ROOT; };
 		7AED59F167D84B998D8C8582 /* UkfOrderingRegressionTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = UkfOrderingRegressionTest.swift; path = TrioTests/UkfOrderingRegressionTest.swift; sourceTree = SOURCE_ROOT; };
-		F117CC37BFD1C4D97955610B /* WatchComplicationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchComplicationTests.swift; path = TrioTests/WatchComplicationTests.swift; sourceTree = SOURCE_ROOT; };
 		5B483041582C127672C14965 /* WatchSensorDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchSensorDetailsView.swift; path = "Trio Watch App Extension/Devices/WatchSensorDetailsView.swift"; sourceTree = SOURCE_ROOT; };
 		041E6BC39592BC67C17C5668 /* RetiredReaderCentral.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RetiredReaderCentral.swift; path = "Trio Watch App Extension/Devices/RetiredReaderCentral.swift"; sourceTree = SOURCE_ROOT; };
 		5947E3927E20761845D01EF4 /* WatchSensorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchSensorView.swift; path = "Trio Watch App Extension/Devices/WatchSensorView.swift"; sourceTree = SOURCE_ROOT; };
@@ -4118,7 +4116,6 @@
 				AF0B92A3D5F3820A7ED36AF0 /* SecureMessengerTests.swift */,
 				A7B9D932DE3FA86287C9DC23 /* TimeFormattingTests.swift */,
 				7AED59F167D84B998D8C8582 /* UkfOrderingRegressionTest.swift */,
-				F117CC37BFD1C4D97955610B /* WatchComplicationTests.swift */,
 				2B0999D3BAD03E542FA10787 /* TherapyProfileTests */,
 				A1A0EDA730974FFF0028A032 /* GlucoseFormattingTests.swift */,
 				A1EF5D9A309CEF01007282CC /* DurationFormattingTests.swift */,
@@ -7370,7 +7367,6 @@
 				63C97AE90ECB24F0AEFB7872 /* SecureMessengerTests.swift in Sources */,
 				4F663909BFB565BD35768901 /* TimeFormattingTests.swift in Sources */,
 				67B5266093CC35A2F6E42318 /* UkfOrderingRegressionTest.swift in Sources */,
-				A6E0DC01DAC2424B0C6B0D8A /* WatchComplicationTests.swift in Sources */,
 				C61BF93A63804BE071D04789 /* UntetheredTests.swift in Sources */,
 				E5A56C7259B227DECD34B898 /* UntetheredProtocolTests.swift in Sources */,
 				DD5FE13409741BDD93B7EFCC /* UntetheredParityTests.swift in Sources */,

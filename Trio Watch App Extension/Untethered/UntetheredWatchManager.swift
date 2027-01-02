@@ -490,7 +490,11 @@ import WatchKit
                 }
             }
             apply(.received(envelope.message, epoch: envelope.epoch), reply: replyHandler) {
-                if $0.session.phase == .starting, $0.session.epoch == envelope.epoch { $0.handover = handover }
+                if $0.session.phase == .starting, $0.session.epoch == envelope.epoch {
+                    $0.handover = handover
+                    // the grant's history was copied before the phone cancelled its temp basal
+                    if let end = handover.tempBasalCancelledAt { $0.endTempBasals(at: end) }
+                }
             }
 
         case let .standingGrant(grant, issuedAt):
@@ -731,9 +735,13 @@ import WatchKit
         // a hand-back's last stage stops boluses and remote commands (`isFinalizing`); it belongs to that hand-back
         // only. Left over, a whole later session refused them while it looped (third tester, 1 December: "The watch
         // doesn't have the pump" for a bolus from the watch and a remote temp target right after the start).
+        // A hand-back that just finished (ending → idle) clears it quietly; only one really left over is logged, since
+        // the line read as a fault at every normal hand-back (fourth tester, 31 December)
         if isFinalizing, store.data.session.phase != .ending {
             isFinalizing = false
-            Task { await WatchLogger.shared.log("⌚️ Untethered: a hand-back's last stage left over, cleared", force: true) }
+            if phaseBefore != .ending {
+                Task { await WatchLogger.shared.log("⌚️ Untethered: a hand-back's last stage left over, cleared", force: true) }
+            }
         }
         let epoch = store.data.session.epoch
         // a start that never got going, as when the phone's commit was lost and it took the pump back (2026-10-20
@@ -1782,6 +1790,9 @@ import WatchKit
 
     /// From the wrist, or because the linked override is over. Needs the phone close by.
     func end() {
+        // the log named no Hand Back from the watch, so a session ended on the watch looked as if it ended by itself
+        // (fourth tester, 31 December, right after a dinner bolus)
+        Task { await WatchLogger.shared.log("⌚️ Untethered: Hand Back tapped on the watch", force: true) }
         if isBolusing {
             Task {
                 await WatchLogger.shared.log("⌚️ Untethered: End tapped during a bolus — handing back, the bolus goes on on the pod", force: true)

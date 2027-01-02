@@ -2,6 +2,9 @@ import Foundation
 #if canImport(LoopKit)
     import LoopKit
 #endif
+#if canImport(MockKit)
+    @testable import MockKit
+#endif
 import Testing
 @testable import Trio
 
@@ -1121,6 +1124,102 @@ import Testing
         #expect(running.duration == 20)
         #expect(UntetheredAlgorithm.historyTempBasal([], now: t0).duration == 0)
     }
+
+    /// A temp basal as the grant carries it: the algorithm's two rows and the TDD's one.
+    private func tempRows(_ id: String, at start: Date, rate: Decimal, minutes: Int) -> [PumpHistoryEvent] {
+        [
+            PumpHistoryEvent(id: id, type: .tempBasalDuration, timestamp: start, durationMin: minutes),
+            PumpHistoryEvent(id: UntetheredAlgorithm.rateID(id), type: .tempBasal, timestamp: start, rate: rate, temp: .absolute),
+            PumpHistoryEvent(id: id, type: .tempBasal, timestamp: start, amount: rate, duration: minutes)
+        ]
+    }
+
+    @Test("handover: the temp basal the phone cancelled ends there in the watch's copy") func cancelledTempBasalEnds() {
+        let bolus = PumpHistoryEvent(id: "b", type: .bolus, timestamp: t0 + 60, amount: 0.1, duration: 0)
+        let scheduled = PumpHistoryEvent(
+            id: "s", type: .tempBasal, timestamp: t0, amount: 1, duration: 60, isScheduledBasal: true
+        )
+        let earlier = tempRows("e", at: t0 - 600, rate: 0, minutes: 10)
+        let running = tempRows("t", at: t0, rate: 0.3, minutes: 30)
+        let end = t0 + 366
+        let history = earlier + running + [bolus, scheduled]
+
+        let ended = UntetheredAlgorithm.endingTempBasals(history, at: end)
+        #expect(Array(ended.prefix(3)) == earlier)
+        #expect(Array(ended[3 ..< 6]) == tempRows("t", at: t0, rate: 0.3, minutes: 6))
+        #expect(Array(ended.suffix(2)) == [bolus, scheduled])
+        // a commit sent again changes nothing more
+        #expect(UntetheredAlgorithm.endingTempBasals(ended, at: end) == ended)
+        #expect(UntetheredAlgorithm.historyTempBasal(Array(ended[3 ..< 5]), now: end).duration == 0)
+    }
+
+    @Test("handover: a cancelled high temp no longer counts as insulin on board") func cancelledTempBasalIOB() throws {
+        // 1 January 2027, 13:12: 0.2 U/h above the schedule from 13:06 for 30 min, cancelled by the phone after 6 min;
+        // the watch's first loop at 13:15 counted it to then, 0.05 U too much for the whole session
+        let history = Array(tempRows("t", at: t0 - 9 * 60, rate: 1.2, minutes: 30).prefix(2))
+        let before = try #require(try iob(history))
+        let after = try #require(try iob(UntetheredAlgorithm.endingTempBasals(history, at: t0 - 3 * 60)))
+        #expect(before > 0.04)
+        #expect(after == 0)
+    }
+
+    private func iob(_ history: [PumpHistoryEvent]) throws -> Decimal? {
+        let grant = grant()
+        let glucose = (0 ..< 288).map { index -> BloodGlucose in
+            let date = t0.addingTimeInterval(Double(-index) * 300)
+            return BloodGlucose(
+                sgv: 120, direction: .flat, date: Decimal(Int(date.timeIntervalSince1970 * 1000)),
+                dateString: date, unfiltered: 120, glucose: 120, type: "sgv"
+            )
+        }
+        var autosens = Autosens(ratio: 1, newisf: nil)
+        autosens.timestamp = t0
+        return try UntetheredAlgorithm.determine(UntetheredAlgorithm.Inputs(
+            grant: grant, pumpHistory: history, glucose: glucose, carbs: [], tempTargets: [], activeTempTarget: nil,
+            override: nil, autosens: autosens, tdd: grant.tdd, hasSufficientTDD: true,
+            currentTemp: TempBasal(duration: 0, rate: 0, temp: .absolute, timestamp: t0),
+            supportedBasalRates: (0 ... 60).map { Decimal($0) * 0.05 }, now: t0
+        ))?.0.iob
+    }
+
+    @Test("handover: a commit without the cancel time still reads") func commitWithoutCancelTime() throws {
+        var commit = UntetheredHandover(pumpConfiguration: Data([3]), tempBasal: nil)
+        commit.tempBasalCancelledAt = t0
+        let encoded = try JSONEncoder().encode(commit)
+        #expect(try JSONDecoder().decode(UntetheredHandover.self, from: encoded) == commit)
+        var fields = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        fields["tempBasalCancelledAt"] = nil
+        let older = try JSONDecoder().decode(
+            UntetheredHandover.self, from: JSONSerialization.data(withJSONObject: fields)
+        )
+        #expect(older.tempBasalCancelledAt == nil && older.pumpConfiguration == Data([3]))
+    }
+
+    #if canImport(MockKit)
+    @Test("handover: a refused cancel sends no time", arguments: [0.3, 0.0]) func cancelTime(rate: Double) async throws {
+        let pump = MockPumpManager()
+        let none = await pump.handOverTempBasal(scheduledRate: 0.1, cancellingHigh: true)
+        #expect(none.cancelledAt == nil && none.resume == nil)
+
+        #expect(await withCheckedContinuation { continuation in
+            pump.enactTempBasal(doseId: UUID(), unitsPerHour: rate, for: 30 * 60) {
+                continuation.resume(returning: $0 == nil)
+            }
+        })
+        // the pump refuses the cancel: the temp basal runs on, and the watch must keep counting it
+        pump.state.tempBasalEnactmentShouldError = true
+        let refused = await pump.handOverTempBasal(scheduledRate: 0.1, cancellingHigh: true)
+        #expect(refused.cancelledAt == nil && refused.resume == nil)
+
+        pump.state.tempBasalEnactmentShouldError = false
+        let start = Date()
+        let taken = await pump.handOverTempBasal(scheduledRate: 0.1, cancellingHigh: true)
+        let cancelledAt = try #require(taken.cancelledAt)
+        #expect(cancelledAt >= start && cancelledAt <= Date())
+        // a low one goes on with the watch, a high one doesn't
+        #expect((taken.resume != nil) == (rate <= 0.1))
+    }
+    #endif
 
     #if canImport(LoopKit)
     @Test("algorithm: pump events in the algorithm's shape and the TDD's") func pumpEventShapes() {

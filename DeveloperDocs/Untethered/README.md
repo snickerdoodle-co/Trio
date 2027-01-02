@@ -79,7 +79,7 @@ Each session has an **epoch** (seconds since 1970 when it started). Every messag
 
 1. The phone sends a **grant** with a short lease (2 minutes).
 2. The watch checks it and answers **prepared**.
-3. The phone finishes any loop in flight, hands a running temp basal over (a high one is cancelled), releases the pod and sends **commit**.
+3. The phone finishes any loop in flight, hands a running temp basal over (a high one is cancelled), releases the pod and sends **commit**. The commit says when the running temp basal was cancelled, and the watch ends it there in the history it was given.
 4. The watch takes the pod and reads it. Only after a successful read does it report **takeover complete**.
 
 If the watch is silent, the phone keeps the pod. If the lease runs out mid-takeover, the watch lets go. If the phone loses track of the watch, it asks once and, without an answer, takes the pod back and audits.

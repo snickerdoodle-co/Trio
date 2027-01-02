@@ -229,6 +229,9 @@ struct UntetheredHandover: Codable, Equatable {
     /// When the phone sent the commit, by its clock: with the deadline, the watch logs how far the two clocks and the
     /// delivery put it from the phone's view, should a start ever fail at the edge of the lease.
     var committedAt: Date? = nil
+    /// When the phone cancelled the temp basal that ran at its release, low or high; nil when none ran or the pump
+    /// didn't take the cancel. The grant's history is older and still holds that temp at its programmed length.
+    var tempBasalCancelledAt: Date? = nil
 }
 
 /// A temp basal handed over: the side letting go cancels it, so its record ends where the pod stopped it; the side
@@ -260,17 +263,17 @@ extension PumpManager {
     /// The running temp basal at a hand-over. A low or zero one is cancelled and returned to be set again on the other
     /// side. A high one is never set again: cancelled here when `cancellingHigh`, otherwise left running and returned
     /// as `leftRunning` for the phone to cancel once it has the pod, as LoopKit/Loop#2545 does. Both nil when none ran,
-    /// or when the pump didn't take the cancel, which leaves it running as before.
+    /// or when the pump didn't take the cancel, which leaves it running as before. `cancelledAt`: when one was cancelled.
     func handOverTempBasal(
         scheduledRate: Decimal,
         cancellingHigh: Bool
-    ) async -> (resume: UntetheredTempBasal?, leftRunning: UntetheredTempBasal?) {
-        guard case let .tempBasal(dose) = status.basalDeliveryState, dose.endDate > Date() else { return (nil, nil) }
+    ) async -> (resume: UntetheredTempBasal?, leftRunning: UntetheredTempBasal?, cancelledAt: Date?) {
+        guard case let .tempBasal(dose) = status.basalDeliveryState, dose.endDate > Date() else { return (nil, nil, nil) }
         let temp = UntetheredTempBasal(unitsPerHour: dose.unitsPerHour, endsAt: dose.endDate, syncIdentifier: dose.syncIdentifier)
         let isHigh = temp.isHigh(scheduledRate: scheduledRate)
-        if isHigh, !cancellingHigh { return (nil, temp) }
-        guard await cancelTempBasal() == nil else { return (nil, nil) }
-        return (isHigh ? nil : temp, nil)
+        if isHigh, !cancellingHigh { return (nil, temp, nil) }
+        guard await cancelTempBasal() == nil else { return (nil, nil, nil) }
+        return (isHigh ? nil : temp, nil, Date())
     }
 
     /// Cancels whatever temp basal the pod runs, one this controller set or another's.

@@ -98,6 +98,12 @@ extension UntetheredWatchData {
         if let tdd { tddPumpHistory.append(tdd) }
     }
 
+    /// The phone cancelled the temp basal its history still holds at the programmed length.
+    mutating func endTempBasals(at date: Date) {
+        pumpHistory = UntetheredAlgorithm.endingTempBasals(pumpHistory, at: date)
+        tddPumpHistory = UntetheredAlgorithm.endingTempBasals(tddPumpHistory, at: date)
+    }
+
     /// Keeps a new version for the phone and in the checksums.
     mutating func keep(_ record: UntetheredRecord, epoch: Int) {
         pending[epoch, default: [:]][record.key] = record
